@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 
 const routes: [RegExp, string, string?][] = [
   [/^\/api\/health$/, '../api/health.js'],
-  [/^\/api\/auth$/, '../api/auth.js'],
+  [/^\/api\/auth\/(\w+)$/, '../api/auth/[action].js', 'action'],
   [/^\/api\/dashboard$/, '../api/dashboard.js'],
   [/^\/api\/market$/, '../api/market.js'],
   [/^\/api\/watchlist$/, '../api/watchlist/index.js'],

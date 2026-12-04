@@ -2,34 +2,72 @@
 import type { AnyBulkWriteOperation, Db } from 'mongodb';
 import {
   COLLECTIONS, historyToRows, historyUpdate, monthsBack,
-  type AlertDoc, type CardDoc, type SetCardDoc, type HistoryDoc, type PriceRow, type WatchDoc,
+  type AlertDoc, type CardDoc, type SetCardDoc, type UserDoc, type HistoryDoc, type PriceRow, type WatchDoc,
 } from './model.js';
 
 const C = COLLECTIONS;
 
 /* ---------- Watchlist ---------- */
 
-export const listWatch = (db: Db) =>
-  db.collection<WatchDoc>(C.watchlist).find().sort({ addedAt: 1, _id: 1 }).toArray();
+const wid = (user: string, card: string) => `${user}|${card}`;
+export const cardOf = (w: WatchDoc) => w.card ?? w._id;
 
-export async function addWatch(db: Db, w: Partial<WatchDoc>, now: string) {
-  const { _id, ...fields } = w;
+/** Watchlist d'un utilisateur. */
+export const listWatch = (db: Db, user: string) =>
+  db.collection<WatchDoc>(C.watchlist).find({ user }).sort({ addedAt: 1, _id: 1 }).toArray();
+
+/** Toutes les cartes suivies par au moins un utilisateur (pour la collecte de nuit), sans doublon. */
+export async function allWatched(db: Db) {
+  const docs = await db.collection<WatchDoc>(C.watchlist).find().sort({ addedAt: 1 }).toArray();
+  const seen = new Map<string, WatchDoc>();
+  for (const d of docs) if (!seen.has(cardOf(d))) seen.set(cardOf(d), d);
+  return [...seen.values()];
+}
+
+export async function addWatch(db: Db, user: string, card: string, fields: Partial<WatchDoc>, now: string) {
+  const { _id, ...rest } = fields;
   const res = await db.collection<WatchDoc>(C.watchlist).updateOne(
-    { _id: _id! },
-    { $set: fields, $setOnInsert: { addedAt: now } },
+    { _id: wid(user, card) },
+    { $set: { ...rest, user, card }, $setOnInsert: { addedAt: now } },
     { upsert: true },
   );
   return res.upsertedCount === 1 ? 'created' : 'updated';
 }
 
-export async function updateWatch(db: Db, id: string, fields: Partial<WatchDoc>) {
-  const res = await db.collection<WatchDoc>(C.watchlist).findOneAndUpdate({ _id: id }, { $set: fields }, { returnDocument: 'after' });
-  return res;
+export async function updateWatch(db: Db, user: string, card: string, fields: Partial<WatchDoc>) {
+  return db.collection<WatchDoc>(C.watchlist).findOneAndUpdate({ _id: wid(user, card) }, { $set: fields }, { returnDocument: 'after' });
 }
 
-export async function removeWatch(db: Db, id: string) {
-  return (await db.collection<WatchDoc>(C.watchlist).deleteOne({ _id: id })).deletedCount === 1;
+export async function removeWatch(db: Db, user: string, card: string) {
+  return (await db.collection<WatchDoc>(C.watchlist).deleteOne({ _id: wid(user, card) })).deletedCount === 1;
 }
+
+/** Rattache l'ancienne watchlist partagée (sans propriétaire) à un utilisateur. */
+export async function claimLegacy(db: Db, user: string) {
+  const col = db.collection<WatchDoc>(C.watchlist);
+  const legacy = await col.find({ user: { $exists: false } }).toArray();
+  if (!legacy.length) return 0;
+  await col.bulkWrite(legacy.map(({ _id, ...w }) => ({
+    replaceOne: { filter: { _id: wid(user, _id) }, replacement: { ...w, _id: wid(user, _id), user, card: _id }, upsert: true },
+  })));
+  await col.deleteMany({ _id: { $in: legacy.map((l) => l._id) } });
+  return legacy.length;
+}
+
+/* ---------- Utilisateurs ---------- */
+
+/** Crée ou met à jour un compte ; renvoie true s'il vient d'être créé. */
+export async function upsertUser(db: Db, u: { _id: string; name: string; avatar?: string | null }, now: string) {
+  const r = await db.collection<UserDoc>(C.users).updateOne(
+    { _id: u._id },
+    { $set: { name: u.name, avatar: u.avatar ?? null, lastLogin: now }, $setOnInsert: { createdAt: now } },
+    { upsert: true },
+  );
+  return r.upsertedCount === 1;
+}
+
+export const getUser = (db: Db, id: string) => db.collection<UserDoc>(C.users).findOne({ _id: id });
+export const countUsers = (db: Db) => db.collection<UserDoc>(C.users).countDocuments();
 
 /* ---------- Historique ---------- */
 

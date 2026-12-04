@@ -1,5 +1,4 @@
 // Petits utilitaires HTTP communs aux fonctions /api (format Vercel Node : req, res).
-import { timingSafeEqual, createHash } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 export type Req = IncomingMessage & { query?: Record<string, string | string[]>; body?: unknown };
@@ -39,16 +38,6 @@ export async function jsonBody(req: Req): Promise<any> {
   }
 }
 
-const digest = (s: string) => createHash('sha256').update(s).digest();
-
-/** Vérifie le code d'accès (en-tête Authorization: Bearer <code>), en temps constant. */
-export function requireAccess(req: Req) {
-  const expected = process.env.ACCESS_CODE;
-  if (!expected) throw new HttpError(503, "ACCESS_CODE non configuré sur le serveur");
-  const header = req.headers.authorization || '';
-  const given = header.startsWith('Bearer ') ? header.slice(7) : '';
-  if (!given || !timingSafeEqual(digest(given), digest(expected))) throw new HttpError(401, "code d'accès invalide");
-}
 
 /** Enveloppe un handler : méthodes autorisées + erreurs → JSON. */
 export function handler(methods: Record<string, (req: Req, res: Res) => Promise<void>>) {

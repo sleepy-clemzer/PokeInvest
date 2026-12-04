@@ -20,9 +20,11 @@ GitHub Actions (jobs Java, chaque nuit)            │
  └─ sync export → collecte / scan → sync import ───┘
 ```
 
-- **API** (`dashboard/api`, `dashboard/server`) : `GET /api/health`, `GET /api/auth`, `GET /api/dashboard` (privé),
-  `POST /api/watchlist`, `PATCH|DELETE /api/watchlist/:id` (privé), `GET /api/market`, `GET /api/history/:id`.
-  Routes privées : en-tête `Authorization: Bearer <ACCESS_CODE>`.
+- **API** (`dashboard/api`, `dashboard/server`) : `GET /api/health`, `/api/auth/login|callback|me|logout`,
+  `GET /api/dashboard`, `POST /api/watchlist`, `PATCH|DELETE /api/watchlist/:id` (connecté), `GET /api/market`,
+  `GET /api/history/:id`, `GET /api/pullrates[/:set]`.
+- **Comptes** : connexion avec Discord (OAuth2, scope `identify`), session signée dans un cookie HttpOnly (30 jours).
+  Chaque compte a sa watchlist ; le premier compte créé a récupéré l'ancienne watchlist partagée.
 - **MongoDB** : `cards` (marché ≥ 10 €), `history` (un document par carte et par mois), `watchlist`, `alerts`, `meta`.
 - **Jobs Java** inchangés : `dashboard/scripts/sync.ts` exporte de Mongo les fichiers dont ils ont besoin et réimporte leurs résultats.
 - **MongoDB est la source de vérité** depuis le 4 décembre 2026 (migration faite). Les anciens fichiers `data/` ont été
@@ -31,12 +33,13 @@ GitHub Actions (jobs Java, chaque nuit)            │
 
 ### Mise en route du backend
 
-1. Vercel → projet → **Storage** → MongoDB Atlas (offre gratuite) : crée `MONGODB_URI`.
-2. Vercel → **Settings → Environment Variables** : `ACCESS_CODE` (ton code d'accès).
+1. Vercel → projet → **Storage** → MongoDB Atlas (offre gratuite) : crée `MONGODB_URI` (ou `MONGODB_URL`).
+2. Discord Developer Portal → application → **OAuth2** : redirect `https://<site>/api/auth/callback`.
+   Vercel → **Environment Variables** : `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `SESSION_SECRET` (≥ 32 caractères), `APP_URL`.
 3. GitHub → **Settings → Secrets and variables → Actions** : `MONGODB_URI` (même valeur).
 4. GitHub → **Actions → Migration des fichiers vers MongoDB → Run workflow** (une seule fois).
 
-En local : `cd dashboard && MONGODB_URI=... ACCESS_CODE=... npm run dev:api` puis `npm run dev` dans un autre terminal.
+En local : `cd dashboard && MONGODB_URI=... SESSION_SECRET=... DISCORD_CLIENT_ID=... DISCORD_CLIENT_SECRET=... APP_URL=http://localhost:5173 npm run dev:api` puis `npm run dev` dans un autre terminal.
 
 ## Fonctionnement (jobs)
 

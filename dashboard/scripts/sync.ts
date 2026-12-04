@@ -19,10 +19,13 @@ const q = (s: string) => `"${s.replace(/"/g, "'")}"`;
 
 export async function exportFiles(db: Db, dir: string) {
   mkdirSync(dir, { recursive: true });
-  const watch = await repo.listWatch(db);
-  writeFileSync(join(dir, 'watchlist.json'), JSON.stringify(watch.map(({ _id, addedAt, ...w }) => ({ id: _id, ...w })), null, 2) + '\n');
+  // toutes les cartes suivies par au moins un utilisateur (seuils d'alerte : ceux du premier à l'avoir ajoutée)
+  const watch = await repo.allWatched(db);
+  writeFileSync(join(dir, 'watchlist.json'), JSON.stringify(watch.map((w) => ({
+    id: repo.cardOf(w), nom: w.nom, achat: null, alerte: w.alerte ?? null, prixMax: null,
+  })), null, 2) + '\n');
 
-  const rows = watch.length ? await repo.priceRows(db, watch.map((w) => w._id), today(), 45) : [];
+  const rows = watch.length ? await repo.priceRows(db, watch.map(repo.cardOf), today(), 45) : [];
   writeFileSync(join(dir, 'prices.csv'), ['date,card_id,source,metric,price,currency',
     ...rows.map((r) => `${r.date},${r.card_id},${r.source},${r.metric},${r.price.toFixed(2)},${r.currency}`)].join('\n') + '\n');
 

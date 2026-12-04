@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadData } from './loader.js';
-import { ApiError, api, detectMode, getToken, setToken } from './api.js';
+import { ApiError, LOGIN_URL, authApi, detectMode } from './api.js';
 import { buildRows, indexPrices, portfolio, recentAlerts } from '../shared/data.js';
 import CardModal from './CardModal.jsx';
 import { CollectionsView, SearchView, SetView, WatchlistView } from './views.jsx';
@@ -24,27 +24,32 @@ export default function App() {
   const [pullSet, setPullSet] = useState(null);
 
   const [mode, setMode] = useState(null); // 'api' | 'static'
-  const [needCode, setNeedCode] = useState(false);
+  const [needCode, setNeedCode] = useState(false); // = connexion requise
+  const [user, setUser] = useState(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => { detectMode().then(setMode); }, []);
 
   useEffect(() => {
     if (!mode) return;
-    if (mode === 'api' && !getToken()) { setNeedCode(true); setData(EMPTY_DATA); return; }
+    (mode === 'api' ? authApi.me() : Promise.resolve(null)).then((u) => {
+    setUser(u);
+    if (mode === 'api' && !u) { setNeedCode(true); setData(EMPTY_DATA); return; }
     loadData(mode)
       .then((d) => { setData(d); setNeedCode(false); setError(null); })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) { setNeedCode(true); setData(EMPTY_DATA); }
         else setError(e.message);
       });
+    });
   }, [mode, version]);
 
   const backend = useMemo(() => ({
     mode: mode || 'static',
-    canWrite: mode === 'api' && !needCode,
+    canWrite: mode === 'api' && !needCode && Boolean(user),
+    loggedIn: Boolean(user),
     reload: () => setVersion((v) => v + 1),
-  }), [mode, needCode]);
+  }), [mode, needCode, user]);
 
   // Recherche lancée 350 ms après la dernière frappe (2 caractères minimum).
   useEffect(() => {
@@ -87,6 +92,15 @@ export default function App() {
             <input type="search" value={input} onChange={(e) => setInput(e.target.value)}
                    placeholder={t("Chercher une carte ou une collection (Charizard, me6, 30th…)")} aria-label={t("Rechercher")} />
           </form>
+          {mode === 'api' && (user ? (
+            <div className="account">
+              {user.avatar && <img src={user.avatar} alt="" className="avatar" />}
+              <span className="account-name">{user.name}</span>
+              <button type="button" className="link small" onClick={() => authApi.logout().finally(() => setVersion((v) => v + 1))}>{t('Se déconnecter')}</button>
+            </div>
+          ) : (
+            <a className="btn btn-discord" href={LOGIN_URL}>{t('Se connecter')}</a>
+          ))}
           <div className="langs" role="group" aria-label={t('Langue')}>
             {Object.entries(LANGS).map(([k, l]) => (
               <button key={k} type="button" className={lang === k ? 'on' : ''} aria-pressed={lang === k} title={l.name}
@@ -117,7 +131,7 @@ export default function App() {
         )}
         {!query && tab === 'watchlist' && (
           error ? <p className="error state">{t('Impossible de charger la watchlist : {e}', { e: error })}</p>
-            : needCode ? <AccessGate onDone={() => setVersion((v) => v + 1)} />
+            : needCode ? <LoginGate />
               : !computed ? <p className="muted state">{t('Chargement des prix…')}</p>
                 : <WatchlistView {...computed} onOpen={setCardId} />
         )}
@@ -133,9 +147,6 @@ export default function App() {
         )}
 
         <footer className="muted small">
-          {mode === 'api' && !needCode && (
-            <button type="button" className="link small" onClick={() => { setToken(''); setVersion((v) => v + 1); }}>{t('Se déconnecter')}</button>
-          )}{' '}
           {t('Données')} <a href="https://tcgdex.dev">TCGdex</a>{t('footer.prices')}
         </footer>
       </main>
@@ -148,34 +159,14 @@ export default function App() {
   );
 }
 
-/** Écran du code d'accès (une seule fois par navigateur). */
-function AccessGate({ onDone }) {
-  const [code, setCode] = useState('');
-  const [err, setErr] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const submit = async (e) => {
-    e.preventDefault();
-    setBusy(true); setErr(null);
-    setToken(code.trim());
-    try {
-      await api('/auth', { auth: true });
-      onDone();
-    } catch (ex) {
-      setToken('');
-      setErr(ex.status === 401 ? t('Code incorrect.') : ex.message);
-    } finally {
-      setBusy(false);
-    }
-  };
+/** Écran de connexion : chaque compte Discord a sa propre watchlist. */
+function LoginGate() {
   return (
-    <form className="gate card-box" onSubmit={submit}>
-      <h2>{t('Ta watchlist est privée')}</h2>
-      <p className="muted">{t("Entre ton code d'accès (variable ACCESS_CODE sur Vercel). Il est gardé dans ce navigateur.")}</p>
-      <input className="input" type="password" autoComplete="current-password" value={code} onChange={(e) => setCode(e.target.value)}
-             aria-label={t("Code d'accès")} placeholder={t("Code d'accès")} />
-      <button type="submit" className="btn btn-primary" disabled={!code.trim() || busy}>{busy ? t('Vérification…') : t('Déverrouiller')}</button>
-      {err && <p className="error">{err}</p>}
-      <p className="muted small">{t('Les onglets Collections et Investir restent accessibles sans code.')}</p>
-    </form>
+    <div className="gate card-box">
+      <h2>{t('Ta watchlist, ton portefeuille')}</h2>
+      <p className="muted">{t('Connecte-toi avec Discord : chacun a sa propre watchlist, privée. PokeInvest ne reçoit que ton pseudo et ton avatar.')}</p>
+      <a className="btn btn-discord" href={LOGIN_URL}>{t('Se connecter avec Discord')}</a>
+      <p className="muted small">{t('Les onglets Collections, Investir et Taux de drop restent accessibles sans compte.')}</p>
+    </div>
   );
 }
