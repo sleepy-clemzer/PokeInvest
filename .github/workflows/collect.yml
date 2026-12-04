@@ -32,9 +32,15 @@ jobs:
       - name: Collecte TCGdex
         run: java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -jar collector/target/collector.jar data/watchlist.json data/prices.csv
 
+      - name: Alertes (Discord si le secret DISCORD_WEBHOOK_URL est défini)
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp collector/target/collector.jar fr.pokeinvest.collector.AlertsApp data/watchlist.json data/prices.csv data/alerts.csv
+
       - name: Commit de l'instantané du jour
         run: |
-          if git diff --quiet -- data/; then
+          # git status voit aussi les fichiers nouveaux (git diff les ignore)
+          if [ -z "$(git status --porcelain -- data/)" ]; then
             echo "Aucun nouveau prix."
             exit 0
           fi

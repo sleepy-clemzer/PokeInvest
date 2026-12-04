@@ -12,12 +12,14 @@ et (étape 3) un dashboard React statique sur GitHub Pages.
 ```
 GitHub Actions (06:17 UTC)
   └─ collector/ (Java 21)  ──►  API TCGdex (gratuite, sans clé)
-        └─ ajoute l'instantané du jour à data/prices.csv  ──►  commit automatique
+        ├─ ajoute l'instantané du jour à data/prices.csv
+        └─ calcule les alertes → data/alerts.csv + message Discord  ──►  commit automatique
 ```
 
 | Fichier | Rôle |
 |---|---|
-| `data/watchlist.json` | Cartes suivies : `id` TCGdex, `nom`, `achat` (prix d'achat, EUR), `alerte` (% sur 7 j) |
+| `data/watchlist.json` | Cartes suivies : `id` TCGdex, `nom`, `achat` (prix payé, EUR), `alerte` (% sur 7 j, 15 par défaut), `prixMax` (prix d'achat visé, EUR) |
+| `data/alerts.csv` | Alertes déclenchées : `date,card_id,type,price,variation_pct,message` |
 | `data/prices.csv` | Historique : `date,card_id,source,metric,price,currency`, une ligne par carte, source, métrique et jour |
 
 Métriques collectées :
@@ -26,6 +28,23 @@ Métriques collectées :
 - `tcgplayer` (USD) : `market-<variante>`, `low-<variante>` (ex. `market-holofoil`)
 
 La collecte est idempotente : la relancer le même jour n'ajoute pas de doublons.
+
+## Alertes
+
+Calculées chaque jour sur le prix **Cardmarket trend** (EUR), après la collecte :
+
+| Type | Règle |
+|---|---|
+| 📈 HAUSSE | +`alerte` % sur 7 jours, **confirmée 3 jours de suite** (filtre le bruit) ; envoyée une fois |
+| 📉 BAISSE | −`alerte` % sur 7 jours ; envoyée le premier jour |
+| 🎯 SEUIL | prix passé sous `prixMax` ; envoyée le jour du franchissement |
+
+Les cartes sous 5 € sont ignorées pour les variations. Les premières alertes de variation
+arrivent après 7 jours d'historique.
+
+**Brancher Discord** : sur ton serveur, *Paramètres du salon → Intégrations → Webhooks → Nouveau webhook*,
+copie l'URL, puis sur GitHub *Settings → Secrets and variables → Actions → New repository secret*
+nommé `DISCORD_WEBHOOK_URL`. Sans ce secret, les alertes sont seulement écrites dans `data/alerts.csv`.
 
 ## Ajouter une carte
 
@@ -45,7 +64,7 @@ Lancement manuel sur GitHub : onglet **Actions** → *Collecte quotidienne des p
 ## Roadmap
 
 - [x] Étape 1 – Collecte quotidienne
-- [ ] Étape 2 – Alertes Discord (variation sur 7 jours)
+- [x] Étape 2 – Alertes Discord (variation sur 7 jours, seuil de prix)
 - [ ] Étape 3 – Dashboard React sur GitHub Pages
 - [ ] Étape 4 – Portefeuille détaillé, classements, arbitrage EU/US (après 60 jours d'historique)
 

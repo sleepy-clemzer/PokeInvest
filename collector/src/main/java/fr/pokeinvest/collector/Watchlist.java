@@ -18,10 +18,11 @@ public final class Watchlist {
      * @param id     identifiant TCGdex (obligatoire), ex. sv03.5-199
      * @param nom    nom lisible, pour soi
      * @param achat  prix d'achat éventuel (EUR)
-     * @param alerte seuil d'alerte en % sur 7 jours (utilisé à l'étape 2)
+     * @param alerte  seuil d'alerte en % sur 7 jours (15 par défaut)
+     * @param prixMax prix d'achat visé (EUR) : alerte quand le prix Cardmarket passe dessous
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Entry(String id, String nom, BigDecimal achat, BigDecimal alerte) {
+    public record Entry(String id, String nom, BigDecimal achat, BigDecimal alerte, BigDecimal prixMax) {
     }
 
     private Watchlist() {
