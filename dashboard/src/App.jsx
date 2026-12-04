@@ -3,6 +3,7 @@ import { loadData } from './loader.js';
 import { buildRows, indexPrices, portfolio, recentAlerts } from './data.js';
 import CardModal from './CardModal.jsx';
 import { CollectionsView, SearchView, SetView, WatchlistView } from './views.jsx';
+import InvestView from './InvestView.jsx';
 
 const NONE = new Set();
 const EMPTY = new Map();
@@ -68,6 +69,9 @@ export default function App() {
           <button type="button" className={!query && tab === 'collections' ? 'on' : ''} onClick={() => goTab('collections')}>
             Collections
           </button>
+          <button type="button" className={!query && tab === 'invest' ? 'on' : ''} onClick={() => goTab('invest')}>
+            Investir
+          </button>
           {query && <span className="tab-search">Résultats pour « {query} » <button type="button" className="link" onClick={() => setInput('')}>effacer</button></span>}
         </nav>
       </header>
@@ -86,6 +90,8 @@ export default function App() {
             ? <SetView setId={openSet} trackedIds={tracked} onBack={() => setOpenSet(null)} onOpen={setCardId} />
             : <CollectionsView onOpenSet={showSet} />
         )}
+
+        {!query && tab === 'invest' && <InvestView trackedIds={tracked} onOpen={setCardId} />}
 
         <footer className="muted small">
           Données <a href="https://tcgdex.dev">TCGdex</a> : prix Cardmarket (EUR) et TCGplayer (USD).
