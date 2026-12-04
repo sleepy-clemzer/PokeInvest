@@ -2,7 +2,9 @@
 
 Suivi du marché Pokémon TCG pour décider **quoi acheter, à quel prix, et quand revendre**.
 Version 1 à 0 € : un job Java lancé chaque jour par GitHub Actions, un CSV comme base de données,
-et (étape 3) un dashboard React statique sur GitHub Pages.
+et un dashboard React statique sur GitHub Pages.
+
+**Dashboard : https://sleepy-clemzer.github.io/PokeInvest/**
 
 > Outil d'aide à la décision, pas un conseil financier. Les frais réels (commission, port, gradation)
 > mangent souvent 15 à 25 % de la plus-value.
@@ -46,6 +48,21 @@ arrivent après 7 jours d'historique.
 copie l'URL, puis sur GitHub *Settings → Secrets and variables → Actions → New repository secret*
 nommé `DISCORD_WEBHOOK_URL`. Sans ce secret, les alertes sont seulement écrites dans `data/alerts.csv`.
 
+## Dashboard
+
+`dashboard/` (React + Vite + Recharts + Papa Parse), déployé sur GitHub Pages à chaque push qui le modifie.
+Il lit `data/` directement sur `raw.githubusercontent.com` : les nouveaux prix apparaissent après
+le commit quotidien, sans redéploiement (cache GitHub de quelques minutes).
+
+- Indicateurs : valeur du portefeuille, plus-value nette (15 % de frais de revente estimés), alertes sur 7 jours
+- Courbe Cardmarket (trend + moyenne 30 j) et TCGplayer d'une carte (clic sur une ligne)
+- Top hausses / baisses sur 7 jours, alertes récentes
+- Watchlist triable : prix, variations 7 j / 30 j, écart avec le prix d'achat
+
+```bash
+cd dashboard && npm install && npm run dev   # utilise la copie locale de data/
+```
+
 ## Ajouter une carte
 
 1. Trouver son identifiant TCGdex : `https://api.tcgdex.net/v2/en/cards/<set>-<numéro>`
@@ -65,7 +82,7 @@ Lancement manuel sur GitHub : onglet **Actions** → *Collecte quotidienne des p
 
 - [x] Étape 1 – Collecte quotidienne
 - [x] Étape 2 – Alertes Discord (variation sur 7 jours, seuil de prix)
-- [ ] Étape 3 – Dashboard React sur GitHub Pages
+- [x] Étape 3 – Dashboard React sur GitHub Pages
 - [ ] Étape 4 – Portefeuille détaillé, classements, arbitrage EU/US (après 60 jours d'historique)
 
 Données : [TCGdex](https://tcgdex.dev) (prix Cardmarket et TCGplayer). Usage personnel, quotas respectés.
