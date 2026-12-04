@@ -56,7 +56,7 @@ function WatchEditor({ entry, backend, onDone }) {
       </div>
       <div className="actions">
         <button type="submit" className="btn btn-primary">{t('Enregistrer')}</button>
-        <button type="button" className="btn btn-danger" onClick={remove}>{t('Ne plus suivre')}</button>
+        <button type="button" className="btn btn-danger" onClick={remove}>{t("Relâcher (ne plus suivre)")}</button>
       </div>
       {msg && <p className="hint">{msg}</p>}
     </form>
@@ -80,7 +80,7 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
 
   useEffect(() => {
     setCard(null); setError(null);
-    getCard(cardId).then((c) => (c ? setCard(c) : setError(t('carte introuvable')))).catch(setError);
+    getCard(cardId).then((c) => (c ? setCard(c) : setError(t("cette carte s'est enfuie !")))).catch(setError);
   }, [cardId, lang]);
 
   useEffect(() => {
@@ -122,7 +122,7 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
       <div className="modal" role="dialog" aria-modal="true" aria-label={card?.name || t('Fiche carte')}>
         <button ref={closeRef} type="button" className="modal-close" onClick={onClose} aria-label={t("Fermer")}>×</button>
         {error && <ErrorMsg error={error} />}
-        {!card && !error && <Loading>{t('Chargement de la carte…')}</Loading>}
+        {!card && !error && <Loading>{t("Une carte sauvage apparaît !")}</Loading>}
         {card && (
           <div className="modal-body">
             <div className="modal-img-wrap">
@@ -182,7 +182,7 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
                   : <button type="button" className="btn btn-primary" onClick={follow}>{t('Suivre cette carte')}</button>}
               </div>
               {tracked && backend.canWrite && <WatchEditor entry={entry} backend={backend} onDone={onClose} />}
-              {copied === 'saved' && <p className="hint">{t('Carte ajoutée à ta watchlist : ses prix seront collectés chaque nuit.')}</p>}
+              {copied === 'saved' && <p className="hint">{t("Carte capturée ! Elle rejoint ta watchlist et ses prix seront relevés chaque nuit.")}</p>}
               {typeof copied === 'string' && copied.startsWith('error:') && <p className="hint error">{t('Échec : {e}', { e: copied.slice(6) })}</p>}
               {(copied === 'ok' || copied === 'manual') && (
                 <div className="hint">

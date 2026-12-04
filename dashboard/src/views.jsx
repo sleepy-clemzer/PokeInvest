@@ -17,6 +17,15 @@ const SORTS = {
 export function WatchlistView({ rows, portfolio, alerts, lastDate, historyDays, onOpen }) {
   const [sort, setSort] = useState('price');
   const sorted = useMemo(() => [...rows].sort(SORTS[sort].fn), [rows, sort]);
+  if (rows.length === 0) {
+    return (
+      <div className="empty">
+        <span className="ball ball-lg" aria-hidden="true" />
+        <h2>{t('Ton équipe est vide !')}</h2>
+        <p className="muted">{t('Pars explorer les hautes herbes : ouvre une collection ou cherche une carte, puis clique sur « Suivre cette carte ».')}</p>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -76,7 +85,7 @@ export function CollectionsView({ onOpenSet }) {
   const shown = useMemo(() => (sets ? matchSets(sets, filter) : []), [sets, filter]);
 
   if (error) return <ErrorMsg error={error} />;
-  if (!sets) return <Loading>{t('Chargement des collections…')}</Loading>;
+  if (!sets) return <Loading>{t("Ouverture du classeur…")}</Loading>;
   return (
     <>
       <div className="toolbar">
@@ -97,7 +106,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls }) {
   const [filter, setFilter] = useState('');
   useEffect(() => {
     setState({ set: null, error: null });
-    getSet(setId).then((set) => setState(set ? { set, error: null } : { set: null, error: t('collection introuvable') }))
+    getSet(setId).then((set) => setState(set ? { set, error: null } : { set: null, error: t("cette collection est introuvable, même avec un Pokédex") }))
       .catch((error) => setState({ set: null, error }));
   }, [setId, lang]);
 
@@ -112,7 +121,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls }) {
     <>
       <button type="button" className="link back" onClick={onBack}>{t('← Toutes les collections')}</button>
       {error && <ErrorMsg error={error} />}
-      {!set && !error && <Loading>{t('Chargement de la collection…')}</Loading>}
+      {!set && !error && <Loading>{t("On feuillette le classeur…")}</Loading>}
       {set && (
         <>
           <header className="set-header">
@@ -180,8 +189,8 @@ export function SearchView({ query, trackedIds, onOpen, onOpenSet }) {
       <section className="section">
         <h2>{t('Cartes')} {cards ? `(${cards.length})` : ''}</h2>
         {error && <ErrorMsg error={error} />}
-        {!cards && !error && <Loading>{t('Recherche de « {q} »…', { q: query })}</Loading>}
-        {cards?.length === 0 && <p className="muted state">{t('Aucune carte trouvée pour « {q} ».', { q: query })}</p>}
+        {!cards && !error && <Loading>{t("Ça bouge dans les hautes herbes… recherche de « {q} »", { q: query })}</Loading>}
+        {cards?.length === 0 && <p className="muted state">{t("Aucun Pokémon sauvage par ici : pas de carte pour « {q} ».", { q: query })}</p>}
         {cards?.length > 0 && (
           <>
             <div className="tiles">

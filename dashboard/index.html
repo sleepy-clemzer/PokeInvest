@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PokeInvest – marché Pokémon TCG</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23ec4647'/><rect x='4' y='46' width='92' height='8' fill='%23191919'/><path d='M4 54a46 46 0 0 0 92 0z' fill='%23fff'/><circle cx='50' cy='50' r='14' fill='%23fff' stroke='%23191919' stroke-width='8'/></svg>" />
+    <script>
+      // Applique le thème avant le premier affichage (évite un flash blanc en mode nuit).
+      try {
+        var th = localStorage.getItem('pokeinvest.theme');
+        if (th !== 'light' && th !== 'dark') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = th;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

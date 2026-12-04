@@ -176,7 +176,7 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
   const sims = useMemo(() => (plan?.picks.length ? scenarios(plan.picks) : []), [plan]);
 
   if (error) return <p className="muted state">{t('Données du marché indisponibles : {e}. Le scan tourne chaque nuit ; reviens après le premier passage.', { e: t(String(error.message || error)) })}</p>;
-  if (!market) return <Loading>{t('Chargement du marché…')}</Loading>;
+  if (!market) return <Loading>{t("Le Pokédex analyse le marché…")}</Loading>;
 
   const top = plan?.ranked.slice(0, 10) || [];
   const simMax = Math.max(...sims.map((s) => Math.max(s.value, s.spent)), 1);
