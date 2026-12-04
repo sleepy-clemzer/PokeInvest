@@ -365,3 +365,165 @@ table.rates th { padding: 8px 6px; color: var(--ink-2); font-weight: 500; }
   .lb li { grid-template-columns: 2em 28px minmax(0, 1fr) auto 3.5em; }
   .lb-games { display: none; }
 }
+
+/* =====================================================================
+   Direction artistique « jeux Pokémon »
+   Pokédex rouge, boîtes de dialogue des jeux, cartes encadrées façon JCC,
+   boutons de console, couleurs des types d'énergie.
+   ===================================================================== */
+:root {
+  --font-display: "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+  --dex: #dc0a2d;
+  --dex-dark: #a1061f;
+  --dex-edge: #6e0414;
+  --cta: #dc0a2d;
+  --cta-edge: #8e0619;
+  --cta-ink: #ffffff;
+  --frame: #f3c623;
+  --frame-dark: #c99a06;
+  --dot: rgba(122, 76, 201, .10);
+  --dialog-bg: #ffffff;
+  --dialog-ink: #23232e;
+  --dialog-line: #3a3a4c;
+  --dialog-inner: #8fa2d4;
+}
+:root[data-theme="dark"] {
+  --dex: #a3122a;
+  --dex-dark: #6d0a1b;
+  --dex-edge: #3d0510;
+  --cta: #f5c84c;
+  --cta-edge: #a37c12;
+  --cta-ink: #1a1406;
+  --frame: #d9ab1d;
+  --frame-dark: #8f6d0a;
+  --dot: rgba(245, 200, 76, .07);
+  --dialog-bg: #171b28;
+  --dialog-ink: #eef0f6;
+  --dialog-line: #f5c84c;
+  --dialog-inner: #3a4260;
+}
+
+body {
+  background-image: var(--glow), radial-gradient(var(--dot) 1.2px, transparent 1.3px);
+  background-size: 100% 100%, 18px 18px;
+  background-repeat: no-repeat, repeat;
+}
+h1, h2, h3, .tile-name, .round-q, .quiz-title, .quiz-tile strong, .lb-name, .price-big, .stat-value, .pick-price, .score-badge {
+  font-family: var(--font-display);
+  letter-spacing: .01em;
+}
+h2 { font-weight: 600; }
+
+/* En-tête Pokédex */
+.topbar { background: none; border-bottom: 0; }
+.topbar-inner {
+  max-width: none; padding: 12px max(16px, calc((100vw - 1200px) / 2 + 16px)) 14px;
+  background: linear-gradient(180deg, var(--dex) 0%, var(--dex-dark) 100%);
+  border-bottom: 5px solid var(--dex-edge);
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .18);
+  color: #fff;
+}
+.brand { gap: 10px; color: #fff; }
+.brand-name { font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; letter-spacing: .02em;
+  text-shadow: 0 2px 0 var(--dex-edge); }
+.dex-lens { width: 42px; height: 42px; border-radius: 50%; flex: none; border: 4px solid #fff;
+  background: radial-gradient(circle at 35% 30%, #d8f3ff 0 14%, #5ec3ff 15% 38%, #1a7fd6 60%, #0b4d8c 100%);
+  box-shadow: 0 0 0 2px var(--dex-edge), inset 0 -4px 6px rgba(0, 0, 0, .25), 0 0 14px rgba(94, 195, 255, .55); }
+.dex-leds { display: flex; gap: 5px; align-self: flex-start; margin-top: 2px; }
+.dex-leds i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--dex-edge); }
+.dex-leds i:nth-child(1) { background: #ff3b3b; }
+.dex-leds i:nth-child(2) { background: #ffd23f; }
+.dex-leds i:nth-child(3) { background: #3ecf5a; }
+.search input { background: #fff; color: #1d1630; border: 3px solid var(--dex-edge); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .08); }
+.search input::placeholder { color: #6b6380; }
+:root[data-theme="dark"] .search input { background: #10131d; color: var(--ink); }
+:root[data-theme="dark"] .search input::placeholder { color: var(--ink-2); }
+.topbar .langs, .topbar .themes { background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .25); }
+.topbar .langs button { color: rgba(255, 255, 255, .85); }
+.topbar .langs button.on { background: #fff; color: var(--dex-dark); }
+.topbar .themes button.on { background: rgba(255, 255, 255, .92); }
+.topbar .account-name, .topbar .account .link { color: #fff; }
+
+/* Onglets : boutons de menu */
+.tabs { max-width: none; padding: 8px max(16px, calc((100vw - 1200px) / 2 + 16px)); gap: 6px;
+  background: var(--surface); border-bottom: 1px solid var(--line); }
+.tabs > button { font-family: var(--font-display); font-size: 1rem; font-weight: 600; border: 2px solid transparent; border-radius: 999px; padding: 6px 16px; }
+.tabs > button:hover { background: var(--hover); color: var(--ink); }
+.tabs > button.on { background: var(--cta); color: var(--cta-ink); border-color: var(--cta-edge); box-shadow: 0 3px 0 var(--cta-edge); }
+
+/* Boutons de console */
+.btn { font-family: var(--font-display); font-weight: 600; letter-spacing: .02em; border-width: 2px;
+  box-shadow: 0 3px 0 var(--line); transition: transform .06s, box-shadow .06s; }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primary { background: var(--cta); border-color: var(--cta-edge); color: var(--cta-ink); box-shadow: 0 3px 0 var(--cta-edge); }
+.btn-primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--cta-edge); }
+.btn-discord { box-shadow: 0 3px 0 #3b44a8; border-color: #3b44a8; }
+
+/* Boîte de dialogue des jeux */
+.dialog { position: relative; margin: 0; max-width: 560px; padding: 16px 40px 18px 20px; text-align: left;
+  font-family: var(--font-pixel); font-size: .72rem; line-height: 2; color: var(--dialog-ink);
+  background: var(--dialog-bg); border: 4px solid var(--dialog-line); border-radius: 12px;
+  box-shadow: inset 0 0 0 3px var(--dialog-bg), inset 0 0 0 6px var(--dialog-inner), 0 4px 0 rgba(0, 0, 0, .12); }
+.dialog::after { content: "▼"; position: absolute; right: 14px; bottom: 10px; font-size: .55rem; color: var(--dex); animation: blink 1s steps(1) infinite; }
+:root[data-theme="dark"] .dialog::after { color: var(--dialog-line); }
+@keyframes blink { 50% { opacity: 0; } }
+.round-q.dialog { font-size: .85rem; line-height: 1.9; font-weight: 400; }
+.empty .dialog strong { font-weight: 400; color: var(--dex); }
+:root[data-theme="dark"] .empty .dialog strong { color: var(--dialog-line); }
+
+/* Cartes encadrées façon JCC, reflet holo au survol */
+.tile { border: 2px solid var(--line); border-radius: 14px; overflow: hidden; }
+.tile-img { border: 4px solid var(--frame); border-radius: 9px; box-shadow: inset 0 0 0 1px var(--frame-dark), 0 1px 0 var(--frame-dark); background: var(--frame); }
+.tile::after, .modal-img-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, .55) 42%, rgba(120, 210, 255, .35) 48%, rgba(255, 130, 220, .3) 54%, rgba(255, 240, 120, .3) 60%, transparent 75%);
+  background-size: 260% 260%; background-position: 100% 100%; mix-blend-mode: overlay; transition: opacity .25s, background-position .7s ease; }
+.tile:hover::after { opacity: 1; background-position: 0 0; }
+.tile:hover { border-color: var(--frame); }
+.badge { background: var(--cta); color: var(--cta-ink); font-family: var(--font-display); top: 16px; left: 16px; box-shadow: 0 2px 0 var(--cta-edge); }
+.set-tile { border-width: 2px; border-radius: 14px; }
+.set-tile:hover { border-color: var(--frame); }
+.modal { border: 4px solid var(--dex); box-shadow: 0 0 0 4px var(--dex-edge), 0 24px 60px rgba(0, 0, 0, .35); }
+.modal-img-wrap { position: relative; border-radius: 12px; }
+.modal-img-wrap:hover::after { opacity: 1; background-position: 0 0; }
+.modal-img { border: 8px solid var(--frame); background: var(--frame); }
+
+/* Chips des types d'énergie */
+.type-chip { color: #fff; border: 0; font-weight: 600; text-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.type-grass { background: #4fa64a; } .type-fire { background: #e0412f; } .type-water { background: #2f86d0; }
+.type-lightning { background: #f2c00a; color: #2a2200; text-shadow: none; } .type-psychic { background: #9b51b8; }
+.type-fighting { background: #b5602b; } .type-darkness { background: #34384a; } .type-metal { background: #7f8b94; }
+.type-dragon { background: #a1832a; } .type-colorless { background: #d8d4ca; color: #2b2b2b; text-shadow: none; }
+.type-fairy { background: #e07fbc; } .type-other { background: var(--ink-2); }
+
+/* Encadrés et sections */
+.card-box, .price-box, .quiz-tile { border-width: 2px; border-radius: 16px; }
+.section h2, .card-box h2 { display: flex; align-items: center; gap: 8px; }
+.section h2::before, .card-box > h2::before, .lb-head h2::before { content: ""; width: 14px; height: 14px; border-radius: 50%; flex: none;
+  border: 2px solid #1b1b22; background: linear-gradient(#ec4647 0 42%, #1b1b22 42% 58%, #fff 58%); }
+.lb-head h2 { display: flex; align-items: center; gap: 8px; }
+.segmented button.on { font-family: var(--font-display); }
+
+/* Quiz : touches « jeu vidéo » */
+.round-score, .daily-total, .daily-num, .lb-score, .dots li { font-family: var(--font-pixel); }
+.round-score { font-size: 1.35rem; }
+.round-score small { font-family: var(--font-display); }
+.daily-num, .daily-total { font-size: .72rem; }
+.lb-score { font-size: .8rem; }
+.dots li { font-size: .75rem; border-width: 2px; }
+.sil-stage { border: 4px solid #1b1b22; box-shadow: 0 4px 0 rgba(0, 0, 0, .18); }
+.quiz-tile { border-width: 2px; }
+.quiz-tile.daily { border-color: var(--frame); background: linear-gradient(135deg, color-mix(in srgb, var(--frame) 18%, var(--surface)), var(--surface)); }
+.share { font-family: var(--font-pixel); font-size: .7rem; line-height: 2; }
+
+/* Pied de page */
+footer { line-height: 1.7; }
+
+@media (max-width: 700px) {
+  .brand-name { font-size: 1.25rem; }
+  .dex-lens { width: 34px; height: 34px; border-width: 3px; }
+  .dex-leds { display: none; }
+  .tabs > button { padding: 6px 12px; font-size: .95rem; }
+  .dialog { font-size: .64rem; }
+}

@@ -21,8 +21,10 @@ export function WatchlistView({ rows, portfolio, alerts, lastDate, historyDays, 
     return (
       <div className="empty">
         <span className="ball ball-lg" aria-hidden="true" />
-        <h2>{t('Ton équipe est vide !')}</h2>
-        <p className="muted">{t('Pars explorer les hautes herbes : ouvre une collection ou cherche une carte, puis clique sur « Suivre cette carte ».')}</p>
+        <p className="dialog">
+          <strong>{t('Ton équipe est vide !')}</strong><br />
+          {t('Pars explorer les hautes herbes : ouvre une collection ou cherche une carte, puis clique sur « Suivre cette carte ».')}
+        </p>
       </div>
     );
   }

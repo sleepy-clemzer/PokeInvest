@@ -10,6 +10,7 @@ export const FR_IDS = {
   "pack.booster": "1 booster",
   "pack.etb": "ETB ({n})",
   "pack.display": "Display ({n})",
+  'footer.fan': "Site de fan non officiel : Pokémon et les noms associés sont des marques de Nintendo, Creatures et GAME FREAK (The Pokémon Company). Illustrations : TCGdex et PokeAPI.",
   'footer.prices': ' : prix Cardmarket (EUR) et TCGplayer (USD). Outil d\'aide à la décision, pas un conseil financier.',
   'profile.prudent': 'Prudent', 'profile.prudent.hint': 'cartes stables et faciles à revendre',
   'profile.equilibre': 'Équilibré', 'profile.equilibre.hint': 'tendance et stabilité à parts égales',
@@ -98,6 +99,7 @@ export const EN = {
   "La Poké Ball bouge…": "The Poké Ball is wobbling…",
   'Se déconnecter': 'Sign out',
   'Données': 'Data',
+  'footer.fan': "Unofficial fan site: Pokémon and related names are trademarks of Nintendo, Creatures and GAME FREAK (The Pokémon Company). Artwork: TCGdex and PokeAPI.",
   'footer.prices': ': Cardmarket (EUR) and TCGplayer (USD) prices. A decision-support tool, not financial advice.',
   // code d'accès
   'Ta watchlist est privée': 'Your watchlist is private',
@@ -373,6 +375,7 @@ export const ES = {
   "La Poké Ball bouge…": "La Poké Ball se mueve…",
   'Se déconnecter': 'Cerrar sesión',
   'Données': 'Datos',
+  'footer.fan': "Sitio de fans no oficial: Pokémon y los nombres asociados son marcas de Nintendo, Creatures y GAME FREAK (The Pokémon Company). Ilustraciones: TCGdex y PokeAPI.",
   'footer.prices': ': precios de Cardmarket (EUR) y TCGplayer (USD). Herramienta de ayuda a la decisión, no es asesoramiento financiero.',
   'Ta watchlist est privée': 'Tu watchlist es privada',
   "Entre ton code d'accès (variable ACCESS_CODE sur Vercel). Il est gardé dans ce navigateur.": 'Introduce tu código de acceso (variable ACCESS_CODE en Vercel). Se guarda en este navegador.',

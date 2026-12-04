@@ -67,7 +67,7 @@ export function SilhouetteRound({ image, state, busy, onGuess, onHint, onGiveUp,
           </>
         ) : (
           <>
-            <h2 className="round-q">
+            <h2 className="round-q dialog">
               {state.status === 'won'
                 ? t("C'est {name} !", { name: nameOf(state.reveal?.names) })
                 : t("Raté ! C'était {name}.", { name: nameOf(state.reveal?.names) })}
