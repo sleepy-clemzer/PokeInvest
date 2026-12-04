@@ -5,6 +5,7 @@ import { buildRows, indexPrices, portfolio, recentAlerts } from '../shared/data.
 import CardModal from './CardModal.jsx';
 import { CollectionsView, SearchView, SetView, WatchlistView } from './views.jsx';
 import InvestView from './InvestView.jsx';
+import PullRatesView from './PullRatesView.jsx';
 import { LANGS, setLang, t, useLang } from './i18n.js';
 
 const NONE = new Set();
@@ -20,6 +21,7 @@ export default function App() {
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
   const [cardId, setCardId] = useState(null);
+  const [pullSet, setPullSet] = useState(null);
 
   const [mode, setMode] = useState(null); // 'api' | 'static'
   const [needCode, setNeedCode] = useState(false);
@@ -70,7 +72,8 @@ export default function App() {
 
   const tracked = computed?.trackedIds ?? NONE;
   const closeModal = useCallback(() => setCardId(null), []);
-  const goTab = (t) => { setTab(t); setOpenSet(null); setInput(''); setQuery(''); };
+  const goTab = (t) => { setTab(t); setOpenSet(null); setPullSet(null); setInput(''); setQuery(''); };
+  const showPulls = (id) => { setTab('pulls'); setPullSet(id); setInput(''); setQuery(''); window.scrollTo(0, 0); };
   const showSet = (id) => { setTab('collections'); setOpenSet(id); setInput(''); setQuery(''); window.scrollTo(0, 0); };
 
   return (
@@ -101,6 +104,9 @@ export default function App() {
           <button type="button" className={!query && tab === 'invest' ? 'on' : ''} onClick={() => goTab('invest')}>
             {t('Investir')}
           </button>
+          <button type="button" className={!query && tab === 'pulls' ? 'on' : ''} onClick={() => goTab('pulls')}>
+            {t('Taux de drop')}
+          </button>
           {query && <span className="tab-search">{t('Résultats pour « {q} »', { q: query })} <button type="button" className="link" onClick={() => setInput('')}>{t('effacer')}</button></span>}
         </nav>
       </header>
@@ -117,11 +123,14 @@ export default function App() {
         )}
         {!query && tab === 'collections' && (
           openSet
-            ? <SetView setId={openSet} trackedIds={tracked} onBack={() => setOpenSet(null)} onOpen={setCardId} />
+            ? <SetView setId={openSet} trackedIds={tracked} onBack={() => setOpenSet(null)} onOpen={setCardId} onShowPulls={showPulls} />
             : <CollectionsView onOpenSet={showSet} />
         )}
 
         {!query && tab === 'invest' && mode && <InvestView trackedIds={tracked} onOpen={setCardId} backend={backend} />}
+        {!query && tab === 'pulls' && mode && (
+          <PullRatesView mode={mode} openSet={pullSet} onOpenSet={showPulls} onBack={() => setPullSet(null)} onOpen={setCardId} />
+        )}
 
         <footer className="muted small">
           {mode === 'api' && !needCode && (

@@ -237,3 +237,21 @@ footer { margin-top: 40px; }
 .langs button { min-width: 38px; height: 36px; border: 0; border-radius: 16px; background: none; cursor: pointer; color: var(--ink-2); font-weight: 600; font-size: .8rem; }
 .langs button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 @media (max-width: 700px) { .langs { order: 2; margin-left: auto; } .brand { order: 1; } .search { order: 3; } }
+
+/* Taux de drop */
+table.rates td, table.rates th { vertical-align: middle; }
+table.rates th { padding: 8px 6px; color: var(--ink-2); font-weight: 500; }
+.rate-cell { display: grid; grid-template-columns: minmax(60px, 140px) auto; align-items: center; gap: 10px; }
+.nowrap { white-space: nowrap; }
+.small-btn { min-height: 36px; margin-top: 8px; font-size: .85rem; }
+.small-value { font-size: 1rem !important; }
+.chase { display: grid; gap: 8px; }
+.chase-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; }
+.chase-row:hover { background: var(--hover); }
+.chase-img { width: 56px; height: 78px; object-fit: cover; border-radius: 4px; }
+.chase-main, .chase-price { display: flex; flex-direction: column; gap: 2px; }
+.chase-price { text-align: right; align-items: flex-end; }
+.verdict { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; margin-top: 2px; }
+.verdict.buy { background: var(--hover); color: var(--ink); }
+.verdict.open { background: var(--up); color: #fff; }
+@media (max-width: 600px) { .chase-row { grid-template-columns: 48px minmax(0, 1fr); } .chase-price { grid-column: 2; text-align: left; align-items: flex-start; } }

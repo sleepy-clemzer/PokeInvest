@@ -10,6 +10,8 @@ const routes: [RegExp, string, string?][] = [
   [/^\/api\/watchlist$/, '../api/watchlist/index.js'],
   [/^\/api\/watchlist\/([^/]+)$/, '../api/watchlist/[id].js', 'id'],
   [/^\/api\/history\/([^/]+)$/, '../api/history/[id].js', 'id'],
+  [/^\/api\/pullrates$/, '../api/pullrates/index.js'],
+  [/^\/api\/pullrates\/([^/]+)$/, '../api/pullrates/[set].js', 'set'],
 ];
 
 const port = Number(process.env.API_PORT || 3001);

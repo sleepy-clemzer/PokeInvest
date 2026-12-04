@@ -60,8 +60,19 @@ public final class MarketScanner {
     }
 
     public Result run(Path dataDir, LocalDate today, BigDecimal usdEur) throws IOException, InterruptedException {
+        return run(dataDir, today, usdEur, Set.of());
+    }
+
+    /**
+     * @param trackedSets extensions dont on garde le prix de TOUTES les cartes (page « Taux de drop ») :
+     *                    écrites dans setcards.json, y compris sous 10 € ; une carte encore inconnue est interrogée tout de suite.
+     */
+    public Result run(Path dataDir, LocalDate today, BigDecimal usdEur, Set<String> trackedSets) throws IOException, InterruptedException {
         Path marketFile = dataDir.resolve("market.json");
+        Path setCardsFile = dataDir.resolve("setcards.json");
         Map<String, ObjectNode> previous = loadPrevious(marketFile);
+        Map<String, ObjectNode> prevSetCards = loadPrevious(setCardsFile);
+        Map<String, ObjectNode> setCards = new LinkedHashMap<>();
         boolean fullScan = previous.isEmpty();
 
         List<CatalogCard> catalog = loadCatalog();
@@ -74,9 +85,14 @@ public final class MarketScanner {
         int dayIndex = (int) today.toEpochDay();
         for (CatalogCard c : catalog) {
             ObjectNode prev = previous.get(c.id());
-            if (!shouldScan(c.id(), prev != null, fullScan, dayIndex)) {
+            boolean tracked = trackedSets.contains(c.setId());
+            ObjectNode prevSet = prevSetCards.get(c.id());
+            if (!shouldScan(c.id(), prev != null || (tracked && prevSet == null), fullScan, dayIndex)) {
                 if (prev != null) {
                     kept.put(c.id(), prev);
+                }
+                if (prevSet != null) {
+                    setCards.put(c.id(), prevSet);
                 }
                 continue;
             }
@@ -87,10 +103,16 @@ public final class MarketScanner {
                 if (entry != null) {
                     kept.put(c.id(), entry);
                 }
+                if (tracked && card != null) {
+                    setCards.put(c.id(), toSetCard(c, card, today));
+                }
             } catch (IOException e) {
                 failures++;
                 if (prev != null) {
                     kept.put(c.id(), prev); // on garde la dernière valeur connue
+                }
+                if (prevSet != null) {
+                    setCards.put(c.id(), prevSet);
                 }
             }
             if (scanned % 500 == 0) {
@@ -99,6 +121,9 @@ public final class MarketScanner {
         }
 
         writeMarket(marketFile, kept.values(), today, usdEur);
+        if (!trackedSets.isEmpty()) {
+            writeLines(setCardsFile, setCards.values(), today);
+        }
         appendHistory(dataDir, kept.values(), today);
         return new Result(catalog.size(), scanned, kept.size(), failures);
     }
@@ -173,6 +198,37 @@ public final class MarketScanner {
         }
         e.put("updated", today.toString());
         return e;
+    }
+
+    /** Fiche compacte d'une carte d'une extension suivie (prix tendance, même sous 10 €, ou absent). */
+    ObjectNode toSetCard(CatalogCard c, JsonNode card, LocalDate today) {
+        ObjectNode e = mapper.createObjectNode();
+        e.put("id", c.id());
+        e.put("set", c.setId());
+        e.put("name", card.path("name").asText(c.name()));
+        e.put("localId", c.localId());
+        e.put("rarity", card.path("rarity").asText("None"));
+        if (c.image() != null) {
+            e.put("image", c.image());
+        }
+        BigDecimal trend = num(card.path("pricing").path("cardmarket").path("trend"));
+        if (trend != null) {
+            e.put("trend", trend);
+        }
+        e.put("updated", today.toString());
+        return e;
+    }
+
+    private void writeLines(Path file, Iterable<ObjectNode> cards, LocalDate today) throws IOException {
+        Files.createDirectories(file.getParent());
+        StringBuilder sb = new StringBuilder("{\"date\":").append(mapper.writeValueAsString(today.toString())).append(",\"cards\":[\n");
+        boolean first = true;
+        for (ObjectNode c : cards) {
+            sb.append(first ? "" : ",\n").append(mapper.writeValueAsString(c));
+            first = false;
+        }
+        sb.append("\n]}\n");
+        Files.writeString(file, sb.toString(), StandardCharsets.UTF_8);
     }
 
     private static BigDecimal num(JsonNode n) {

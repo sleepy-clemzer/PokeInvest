@@ -99,4 +99,20 @@ class MarketScannerTest {
         assertEquals(1, hits);
         assertTrue(MarketScanner.shouldScan(id, true, false, 3));
     }
+
+    @Test
+    void trackedSetsKeepEveryCardEvenCheapOnes(@TempDir Path dir) throws Exception {
+        FakeApi api = new FakeApi(291.05);
+        new MarketScanner(api).run(dir, DAY, null, java.util.Set.of("sv03.5"));
+        JsonNode sc = M.readTree(dir.resolve("setcards.json").toFile());
+        assertEquals(3, sc.path("cards").size(), "y compris Bulbasaur à 0,20 € et Mew sans rareté connue");
+        JsonNode bulba = sc.path("cards").get(1);
+        assertEquals("sv03.5-001", bulba.path("id").asText());
+        assertEquals(0.2, bulba.path("trend").asDouble(), 1e-9);
+        assertEquals("None", sc.path("cards").get(2).path("rarity").asText());
+
+        // le lendemain, Bulbasaur (< 10 €, déjà connu) n'est pas forcément ré-interrogé mais reste dans le fichier
+        new MarketScanner(new FakeApi(300)).run(dir, DAY.plusDays(1), null, java.util.Set.of("sv03.5"));
+        assertEquals(3, M.readTree(dir.resolve("setcards.json").toFile()).path("cards").size());
+    }
 }

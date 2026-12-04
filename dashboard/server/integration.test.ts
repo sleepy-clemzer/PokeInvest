@@ -85,10 +85,24 @@ test('migration des fichiers puis API complète', { skip }, async () => {
   assert.equal((await call('../api/watchlist/[id].js', 'DELETE', { token: 'secret-test', query: { id: 'swsh7-215' } })).status, 200);
   assert.equal((await call('../api/watchlist/[id].js', 'DELETE', { token: 'secret-test', query: { id: 'swsh7-215' } })).status, 404);
 
+  // taux de drop : toutes les cartes d'une extension suivie, prix même sous 10 €
+  writeFileSync(join(dir, 'setcards.json'), JSON.stringify({ cards: [
+    { id: 'sv10-200', set: 'sv10', name: 'A', rarity: 'Special illustration rare', trend: 100, updated: today },
+    { id: 'sv10-001', set: 'sv10', name: 'B', rarity: 'Common', trend: 0.05, updated: today },
+  ] }));
+  assert.equal((await sync.importFiles(db, dir) as any).setcards, 2);
+  const list = await call('../api/pullrates/index.js', 'GET');
+  assert.equal(list.body.sets.length, 22);
+  assert.ok(list.body.sets.find((s: any) => s.set === 'sv10').evPerPack > 0);
+  const one = await call('../api/pullrates/[set].js', 'GET', { query: { set: 'sv10' } });
+  assert.equal(one.body.cards.length, 2);
+  assert.equal((await call('../api/pullrates/[set].js', 'GET', { query: { set: 'base1' } })).status, 404);
+
   // export pour les jobs Java
   const out = mkdtempSync(join(tmpdir(), 'pi-out-'));
   await sync.exportFiles(db, out);
   assert.equal(JSON.parse(readFileSync(join(out, 'watchlist.json'), 'utf8'))[0].id, 'sv03.5-199');
   assert.match(readFileSync(join(out, 'prices.csv'), 'utf8'), /sv03\.5-199,cardmarket,trend,291\.05,EUR/);
   assert.equal(JSON.parse(readFileSync(join(out, 'market.json'), 'utf8')).cards.length, 2);
+  assert.equal(JSON.parse(readFileSync(join(out, 'setcards.json'), 'utf8')).cards.length, 2);
 });

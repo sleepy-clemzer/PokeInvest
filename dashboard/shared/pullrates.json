@@ -1,0 +1,1250 @@
+{
+ "$comment": "Taux de tirage estimés par booster (pas des chiffres officiels). Source : articles « Pull Rates » de TCGplayer, relevés le 2026-12-04. pct = % de boosters, ci = demi-intervalle de confiance à 95 %, oneIn = 1 booster sur X, tcgdex = rareté TCGdex correspondante, variant = variante de reverse (pas une carte séparée).",
+ "updated": "2026-12-04",
+ "defaultPackPrice": 6,
+ "sets": [
+  {
+   "set": "sv01",
+   "name": "Scarlet & Violet",
+   "packs": 8000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Scarlet-Violet-Pull-Rates/a7702fce-dd64-4a58-beb1-0f871c853215/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 13.76,
+     "ci": 0.73,
+     "oneIn": 7,
+     "tcgdex": "Double rare",
+     "count": 12
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.57,
+     "ci": 0.52,
+     "oneIn": 15,
+     "tcgdex": "Ultra Rare",
+     "count": 20
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 7.67,
+     "ci": 0.56,
+     "oneIn": 13,
+     "tcgdex": "Illustration rare",
+     "count": 24
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 3.15,
+     "ci": 0.37,
+     "oneIn": 32,
+     "tcgdex": "Special illustration rare",
+     "count": 10
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 1.85,
+     "ci": 0.28,
+     "oneIn": 54,
+     "tcgdex": "Hyper rare",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "set": "sv02",
+   "name": "Paldea Evolved",
+   "packs": 8000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Paldea-Evolved-Pull-Rates/1b7d3e70-9542-4a50-8692-1661e2316521/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 13.72,
+     "ci": 0.73,
+     "oneIn": 7,
+     "tcgdex": "Double rare",
+     "count": 17
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.64,
+     "ci": 0.53,
+     "oneIn": 15,
+     "tcgdex": "Ultra Rare",
+     "count": 26
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 7.7,
+     "ci": 0.56,
+     "oneIn": 13,
+     "tcgdex": "Illustration rare",
+     "count": 36
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 3.17,
+     "ci": 0.37,
+     "oneIn": 32,
+     "tcgdex": "Special illustration rare",
+     "count": 15
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 1.76,
+     "ci": 0.28,
+     "oneIn": 57,
+     "tcgdex": "Hyper rare",
+     "count": 9
+    }
+   ]
+  },
+  {
+   "set": "sv03",
+   "name": "Obsidian Flames",
+   "packs": 8000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Obsidian-Flames-Pull-Rates/e2a66999-a7b5-4621-9765-c9a132e04bd2/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 13.61,
+     "ci": 0.72,
+     "oneIn": 7,
+     "tcgdex": "Double rare",
+     "count": 21
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.63,
+     "ci": 0.52,
+     "oneIn": 15,
+     "tcgdex": "Ultra Rare",
+     "count": 12
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 7.6,
+     "ci": 0.56,
+     "oneIn": 13,
+     "tcgdex": "Illustration rare",
+     "count": 12
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 3.13,
+     "ci": 0.37,
+     "oneIn": 32,
+     "tcgdex": "Special illustration rare",
+     "count": 6
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 1.92,
+     "ci": 0.29,
+     "oneIn": 52,
+     "tcgdex": "Hyper rare",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "set": "sv03.5",
+   "name": "151",
+   "packs": 1500,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Scarlet-Violet%E2%80%94151-Pull-Rates/b237df74-fbb0-40d0-9e13-d69ee6e804d9/"
+   },
+   "rates": [
+    {
+     "rarity": "Foil Energy",
+     "pct": 24.83,
+     "ci": 2.0,
+     "oneIn": 4,
+     "tcgdex": null,
+     "variant": true
+    },
+    {
+     "rarity": "Double Rare",
+     "pct": 13.28,
+     "ci": 1.57,
+     "oneIn": 8,
+     "tcgdex": "Double rare",
+     "count": 12
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.44,
+     "ci": 1.13,
+     "oneIn": 16,
+     "tcgdex": "Ultra Rare",
+     "count": 16
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 8.5,
+     "ci": 1.29,
+     "oneIn": 12,
+     "tcgdex": "Illustration rare",
+     "count": 16
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 3.11,
+     "ci": 0.8,
+     "oneIn": 32,
+     "tcgdex": "Special illustration rare",
+     "count": 7
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 1.94,
+     "ci": 0.64,
+     "oneIn": 51,
+     "tcgdex": "Hyper rare",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "set": "sv04",
+   "name": "Paradox Rift",
+   "packs": 8000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Paradox-Rift-Pull-Rates/0b5fb648-38fc-4f61-a6af-57c2737b4a48/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 15.57,
+     "ci": 0.76,
+     "oneIn": 6,
+     "tcgdex": "Double rare",
+     "count": 20
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.64,
+     "ci": 0.53,
+     "oneIn": 15,
+     "tcgdex": "Ultra Rare",
+     "count": 28
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 7.7,
+     "ci": 0.56,
+     "oneIn": 13,
+     "tcgdex": "Illustration rare",
+     "count": 34
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 2.11,
+     "ci": 0.3,
+     "oneIn": 47,
+     "tcgdex": "Special illustration rare",
+     "count": 15
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 1.22,
+     "ci": 0.23,
+     "oneIn": 82,
+     "tcgdex": "Hyper rare",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "set": "sv04.5",
+   "name": "Paldean Fates",
+   "packs": 1500,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Paldean-Fates-Pull-Rates/23de3e93-0d0f-4ae0-abc4-13664f3001a3/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 15.89,
+     "ci": 1.69,
+     "oneIn": 6,
+     "tcgdex": "Double rare",
+     "count": 10
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.61,
+     "ci": 1.15,
+     "oneIn": 15,
+     "tcgdex": "Ultra Rare",
+     "count": 5
+    },
+    {
+     "rarity": "Shiny Rare",
+     "pct": 25.44,
+     "ci": 2.01,
+     "oneIn": 4,
+     "tcgdex": "Shiny rare",
+     "count": 120
+    },
+    {
+     "rarity": "Shiny Ultra Rare",
+     "pct": 7.72,
+     "ci": 1.23,
+     "oneIn": 13,
+     "tcgdex": "Shiny Ultra Rare",
+     "count": 12
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 7.22,
+     "ci": 1.2,
+     "oneIn": 14,
+     "tcgdex": "Illustration rare",
+     "count": 3
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.72,
+     "ci": 0.6,
+     "oneIn": 58,
+     "tcgdex": "Special illustration rare",
+     "count": 8
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 1.61,
+     "ci": 0.58,
+     "oneIn": 62,
+     "tcgdex": "Hyper rare",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "set": "sv05",
+   "name": "Temporal Forces",
+   "packs": 8000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Temporal-Forces-Pull-Rates/28c0ad22-00a4-428f-b22d-e7fee9ec50bc/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 16.83,
+     "ci": 0.79,
+     "oneIn": 6,
+     "tcgdex": "Double rare",
+     "count": 15
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.67,
+     "ci": 0.53,
+     "oneIn": 15,
+     "tcgdex": "Ultra Rare",
+     "count": 18
+    },
+    {
+     "rarity": "ACE SPEC Rare",
+     "pct": 5.0,
+     "ci": 0.46,
+     "oneIn": 20,
+     "tcgdex": "ACE SPEC Rare",
+     "count": 7
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 7.72,
+     "ci": 0.56,
+     "oneIn": 13,
+     "tcgdex": "Illustration rare",
+     "count": 22
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.17,
+     "ci": 0.23,
+     "oneIn": 86,
+     "tcgdex": "Special illustration rare",
+     "count": 10
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 0.72,
+     "ci": 0.18,
+     "oneIn": 139,
+     "tcgdex": "Hyper rare",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "set": "sv06",
+   "name": "Twilight Masquerade",
+   "packs": 8000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Twilight-Masquerade-Pull-Rates/f3eea967-e5fb-4108-8655-bb1c89587628/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 16.93,
+     "ci": 0.79,
+     "oneIn": 6,
+     "tcgdex": "Double rare",
+     "count": 14
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.61,
+     "ci": 0.52,
+     "oneIn": 15,
+     "tcgdex": "Ultra Rare",
+     "count": 21
+    },
+    {
+     "rarity": "ACE SPEC Rare",
+     "pct": 5.06,
+     "ci": 0.46,
+     "oneIn": 20,
+     "tcgdex": "ACE SPEC Rare",
+     "count": 6
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 7.73,
+     "ci": 0.56,
+     "oneIn": 13,
+     "tcgdex": "Illustration rare",
+     "count": 21
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.17,
+     "ci": 0.23,
+     "oneIn": 86,
+     "tcgdex": "Special illustration rare",
+     "count": 11
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 0.68,
+     "ci": 0.17,
+     "oneIn": 146,
+     "tcgdex": "Hyper rare",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "set": "sv07",
+   "name": "Stellar Crown",
+   "packs": 8000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Stellar-Crown-Pull-Rates/2c0743dd-dbd0-4504-9ff8-be5a72dd04d1/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 16.9,
+     "ci": 0.79,
+     "oneIn": 6,
+     "tcgdex": "Double rare",
+     "count": 14
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.75,
+     "ci": 0.53,
+     "oneIn": 15,
+     "tcgdex": "Ultra Rare",
+     "count": 11
+    },
+    {
+     "rarity": "ACE SPEC Rare",
+     "pct": 4.94,
+     "ci": 0.46,
+     "oneIn": 20,
+     "tcgdex": "ACE SPEC Rare",
+     "count": 3
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 7.79,
+     "ci": 0.57,
+     "oneIn": 13,
+     "tcgdex": "Illustration rare",
+     "count": 13
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.11,
+     "ci": 0.22,
+     "oneIn": 90,
+     "tcgdex": "Special illustration rare",
+     "count": 6
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 0.73,
+     "ci": 0.18,
+     "oneIn": 137,
+     "tcgdex": "Hyper rare",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "set": "sv08",
+   "name": "Surging Sparks",
+   "packs": 8000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Surging-Sparks-Pull-Rates/6ccfb6ab-f26a-4ce8-bab5-5f91c85ec70e/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 16.94,
+     "ci": 0.79,
+     "oneIn": 6,
+     "tcgdex": "Double rare",
+     "count": 18
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.74,
+     "ci": 0.53,
+     "oneIn": 15,
+     "tcgdex": "Ultra Rare",
+     "count": 21
+    },
+    {
+     "rarity": "ACE SPEC Rare",
+     "pct": 5.03,
+     "ci": 0.46,
+     "oneIn": 20,
+     "tcgdex": "ACE SPEC Rare",
+     "count": 8
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 7.67,
+     "ci": 0.56,
+     "oneIn": 13,
+     "tcgdex": "Illustration rare",
+     "count": 23
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.15,
+     "ci": 0.22,
+     "oneIn": 87,
+     "tcgdex": "Special illustration rare",
+     "count": 11
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 0.53,
+     "ci": 0.15,
+     "oneIn": 188,
+     "tcgdex": "Hyper rare",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "set": "sv08.5",
+   "name": "Prismatic Evolutions",
+   "packs": 1200,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Prismatic-Evolutions-Pull-Rates/d94889ea-f76a-4a13-b74d-5b0b071220a7/"
+   },
+   "rates": [
+    {
+     "rarity": "Poké Ball Foil",
+     "pct": 33.1,
+     "ci": 2.6,
+     "oneIn": 3,
+     "tcgdex": null,
+     "variant": true
+    },
+    {
+     "rarity": "Double Rare",
+     "pct": 16.51,
+     "ci": 2.05,
+     "oneIn": 6,
+     "tcgdex": "Double rare",
+     "count": 25
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 7.46,
+     "ci": 1.45,
+     "oneIn": 13,
+     "tcgdex": "Ultra Rare",
+     "count": 12
+    },
+    {
+     "rarity": "ACE SPEC Rare",
+     "pct": 4.68,
+     "ci": 1.17,
+     "oneIn": 21,
+     "tcgdex": "ACE SPEC Rare",
+     "count": 6
+    },
+    {
+     "rarity": "Master Ball Foil",
+     "pct": 4.92,
+     "ci": 1.19,
+     "oneIn": 20,
+     "tcgdex": null,
+     "variant": true
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 2.22,
+     "ci": 0.81,
+     "oneIn": 45,
+     "tcgdex": "Special illustration rare",
+     "count": 32
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 0.56,
+     "ci": 0.41,
+     "oneIn": 180,
+     "tcgdex": "Hyper rare",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "set": "sv09",
+   "name": "Journey Together",
+   "packs": 8000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Journey-Together-Pull-Rates/1b9f379f-97cb-45cc-b6f6-a1a070a422cd/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 20.29,
+     "ci": 0.85,
+     "oneIn": 5,
+     "tcgdex": "Double rare",
+     "count": 16
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.54,
+     "ci": 0.52,
+     "oneIn": 15,
+     "tcgdex": "Ultra Rare",
+     "count": 11
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 8.5,
+     "ci": 0.59,
+     "oneIn": 12,
+     "tcgdex": "Illustration rare",
+     "count": 11
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.16,
+     "ci": 0.23,
+     "oneIn": 86,
+     "tcgdex": "Special illustration rare",
+     "count": 6
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 0.73,
+     "ci": 0.18,
+     "oneIn": 137,
+     "tcgdex": "Hyper rare",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "set": "sv10",
+   "name": "Destined Rivals",
+   "packs": 8000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Destined-Rivals-Pull-Rates/43ba832e-44c9-45a4-ae2e-594df2defdda/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 19.83,
+     "ci": 0.84,
+     "oneIn": 5,
+     "tcgdex": "Double rare",
+     "count": 17
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 6.39,
+     "ci": 0.52,
+     "oneIn": 16,
+     "tcgdex": "Ultra Rare",
+     "count": 22
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 8.29,
+     "ci": 0.58,
+     "oneIn": 12,
+     "tcgdex": "Illustration rare",
+     "count": 23
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.06,
+     "ci": 0.22,
+     "oneIn": 94,
+     "tcgdex": "Special illustration rare",
+     "count": 11
+    },
+    {
+     "rarity": "Hyper Rare",
+     "pct": 0.67,
+     "ci": 0.17,
+     "oneIn": 149,
+     "tcgdex": "Hyper rare",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "set": "sv10.5b",
+   "name": "Black Bolt",
+   "packs": 700,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Black-Bolt-and-White-Flare-Pull-Rates/bac92199-a2a7-4668-b4a4-2647a111776f/"
+   },
+   "rates": [
+    {
+     "rarity": "Poké Ball Foil",
+     "pct": 30.56,
+     "ci": 3.36,
+     "oneIn": 3,
+     "tcgdex": null,
+     "variant": true
+    },
+    {
+     "rarity": "Double Rare",
+     "pct": 21.11,
+     "ci": 2.98,
+     "oneIn": 5,
+     "tcgdex": "Double rare",
+     "count": 6
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 5.83,
+     "ci": 1.71,
+     "oneIn": 17,
+     "tcgdex": "Ultra Rare",
+     "count": 8
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 16.39,
+     "ci": 2.7,
+     "oneIn": 6,
+     "tcgdex": "Illustration rare",
+     "count": 69
+    },
+    {
+     "rarity": "Master Ball Foil",
+     "pct": 5.14,
+     "ci": 1.61,
+     "oneIn": 19,
+     "tcgdex": null,
+     "variant": true
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.25,
+     "ci": 0.81,
+     "oneIn": 80,
+     "tcgdex": "Special illustration rare",
+     "count": 7
+    },
+    {
+     "rarity": "Black White Rare",
+     "pct": null,
+     "ci": null,
+     "oneIn": null,
+     "tcgdex": "Black White Rare",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "set": "sv10.5w",
+   "name": "White Flare",
+   "packs": 700,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Black-Bolt-and-White-Flare-Pull-Rates/bac92199-a2a7-4668-b4a4-2647a111776f/"
+   },
+   "rates": [
+    {
+     "rarity": "Poké Ball Foil",
+     "pct": 30.56,
+     "ci": 3.36,
+     "oneIn": 3,
+     "tcgdex": null,
+     "variant": true
+    },
+    {
+     "rarity": "Double Rare",
+     "pct": 21.11,
+     "ci": 2.98,
+     "oneIn": 5,
+     "tcgdex": "Double rare",
+     "count": 6
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 5.83,
+     "ci": 1.71,
+     "oneIn": 17,
+     "tcgdex": "Ultra Rare",
+     "count": 8
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 16.39,
+     "ci": 2.7,
+     "oneIn": 6,
+     "tcgdex": "Illustration rare",
+     "count": 70
+    },
+    {
+     "rarity": "Master Ball Foil",
+     "pct": 5.14,
+     "ci": 1.61,
+     "oneIn": 19,
+     "tcgdex": null,
+     "variant": true
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.25,
+     "ci": 0.81,
+     "oneIn": 80,
+     "tcgdex": "Special illustration rare",
+     "count": 7
+    },
+    {
+     "rarity": "Black White Rare",
+     "pct": null,
+     "ci": null,
+     "oneIn": null,
+     "tcgdex": "Black White Rare",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "set": "me01",
+   "name": "Mega Evolution",
+   "packs": 5000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Mega-Evolution-Pull-Rates/40cbeedc-21ce-473b-aef1-74e3969d9f91/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 20.91,
+     "ci": 1.12,
+     "oneIn": 5,
+     "tcgdex": "Double rare",
+     "count": 10
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 8.23,
+     "ci": 0.76,
+     "oneIn": 12,
+     "tcgdex": "Ultra Rare",
+     "count": 22
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 10.89,
+     "ci": 0.86,
+     "oneIn": 9,
+     "tcgdex": "Illustration rare",
+     "count": 22
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 0.99,
+     "ci": 0.27,
+     "oneIn": 101,
+     "tcgdex": "Special illustration rare",
+     "count": 10
+    },
+    {
+     "rarity": "Mega Hyper Rare",
+     "pct": 0.08,
+     "ci": 0.08,
+     "oneIn": 1260,
+     "tcgdex": "Mega Hyper Rare",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "set": "me02",
+   "name": "Phantasmal Flames",
+   "packs": 5000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Phantasmal-Flames-Pull-Rates/9abae60d-b7fb-448f-874e-176f78d6a6ca/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 20.77,
+     "ci": 1.12,
+     "oneIn": 5,
+     "tcgdex": "Double rare",
+     "count": 10
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 8.06,
+     "ci": 0.75,
+     "oneIn": 12,
+     "tcgdex": "Ultra Rare",
+     "count": 17
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 10.97,
+     "ci": 0.86,
+     "oneIn": 9,
+     "tcgdex": "Illustration rare",
+     "count": 13
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.25,
+     "ci": 0.31,
+     "oneIn": 80,
+     "tcgdex": "Special illustration rare",
+     "count": 5
+    },
+    {
+     "rarity": "Mega Hyper Rare",
+     "pct": 0.08,
+     "ci": 0.08,
+     "oneIn": 1260,
+     "tcgdex": "Mega Hyper Rare",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "set": "me02.5",
+   "name": "Ascended Heroes",
+   "packs": 2000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Ascended-Heroes-Pull-Rates/60143d94-88a7-42ce-8e73-babd7b3fabd6/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 20.37,
+     "ci": 1.7,
+     "oneIn": 5,
+     "tcgdex": "Double rare",
+     "count": 39
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 4.81,
+     "ci": 0.9,
+     "oneIn": 21,
+     "tcgdex": "Ultra Rare",
+     "count": 14
+    },
+    {
+     "rarity": "Mega Attack Rare",
+     "pct": 3.47,
+     "ci": 0.77,
+     "oneIn": 29,
+     "tcgdex": "Mega Attack Rare",
+     "count": 7
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 11.25,
+     "ci": 1.33,
+     "oneIn": 9,
+     "tcgdex": "Illustration rare",
+     "count": 33
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.44,
+     "ci": 0.5,
+     "oneIn": 70,
+     "tcgdex": "Special illustration rare",
+     "count": 22
+    },
+    {
+     "rarity": "Mega Hyper Rare",
+     "pct": 0.19,
+     "ci": 0.18,
+     "oneIn": 540,
+     "tcgdex": "Mega Hyper Rare",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "set": "me03",
+   "name": "Perfect Order",
+   "packs": 3500,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Perfect-Order-Pull-Rates/73148119-ebcb-40b7-84b6-52b3a6d0c631/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 20.97,
+     "ci": 1.34,
+     "oneIn": 5,
+     "tcgdex": "Double rare",
+     "count": 9
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 8.54,
+     "ci": 0.92,
+     "oneIn": 12,
+     "tcgdex": "Ultra Rare",
+     "count": 18
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 11.2,
+     "ci": 1.03,
+     "oneIn": 9,
+     "tcgdex": "Illustration rare",
+     "count": 11
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.23,
+     "ci": 0.36,
+     "oneIn": 81,
+     "tcgdex": "Special illustration rare",
+     "count": 6
+    },
+    {
+     "rarity": "Mega Hyper Rare",
+     "pct": 0.06,
+     "ci": 0.08,
+     "oneIn": 1786,
+     "tcgdex": "Mega Hyper Rare",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "set": "me04",
+   "name": "Chaos Rising",
+   "packs": 8500,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Chaos-Rising-Pull-Rates/304e8bfc-175a-4d31-93fe-5bb1be11e5d2/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 20.3,
+     "ci": 0.85,
+     "oneIn": 5,
+     "tcgdex": "Double rare",
+     "count": 10
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 8.29,
+     "ci": 0.58,
+     "oneIn": 12,
+     "tcgdex": "Ultra Rare",
+     "count": 18
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 10.66,
+     "ci": 0.65,
+     "oneIn": 9,
+     "tcgdex": "Illustration rare",
+     "count": 11
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.21,
+     "ci": 0.23,
+     "oneIn": 83,
+     "tcgdex": "Special illustration rare",
+     "count": 6
+    },
+    {
+     "rarity": "Mega Hyper Rare",
+     "pct": 0.1,
+     "ci": 0.07,
+     "oneIn": 956,
+     "tcgdex": "Mega Hyper Rare",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "set": "me05",
+   "name": "Pitch Black",
+   "packs": 4000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Pitch-Black-Pull-Rates/069a5fda-2d1f-44a1-97de-b6dcdc5abfb8/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 21.02,
+     "ci": 1.21,
+     "oneIn": 5,
+     "tcgdex": "Double rare",
+     "count": 10
+    },
+    {
+     "rarity": "Ultra Rare",
+     "pct": 8.3,
+     "ci": 0.82,
+     "oneIn": 12,
+     "tcgdex": "Ultra Rare",
+     "count": 18
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 11.01,
+     "ci": 0.93,
+     "oneIn": 9,
+     "tcgdex": "Illustration rare",
+     "count": 11
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 1.25,
+     "ci": 0.33,
+     "oneIn": 80,
+     "tcgdex": "Special illustration rare",
+     "count": 6
+    },
+    {
+     "rarity": "Mega Hyper Rare",
+     "pct": 0.09,
+     "ci": 0.09,
+     "oneIn": 1081,
+     "tcgdex": "Mega Hyper Rare",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "set": "30th",
+   "name": "30th Celebration",
+   "packs": 3000,
+   "source": {
+    "name": "TCGplayer Authentication Center",
+    "url": "https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-30th-Celebration-Pull-Rates/587b3657-481a-4ab8-827c-68cd3ab585b0/"
+   },
+   "rates": [
+    {
+     "rarity": "Double Rare",
+     "pct": 21.02,
+     "ci": 1.21,
+     "oneIn": 5,
+     "tcgdex": "Double rare",
+     "count": 12
+    },
+    {
+     "rarity": "Illustration Rare",
+     "pct": 19.72,
+     "ci": 1.37,
+     "oneIn": 5,
+     "tcgdex": "Illustration rare",
+     "count": 18
+    },
+    {
+     "rarity": "Classic Collection",
+     "pct": 10.15,
+     "ci": 1.04,
+     "oneIn": 10,
+     "tcgdex": null,
+     "fromSet": "30th-c",
+     "count": 30
+    },
+    {
+     "rarity": "Special Illustration Rare",
+     "pct": 4.88,
+     "ci": 0.74,
+     "oneIn": 21,
+     "tcgdex": "Special illustration rare",
+     "count": 10
+    },
+    {
+     "rarity": "Futuristic Rare",
+     "pct": 0.83,
+     "ci": 0.31,
+     "oneIn": 120,
+     "tcgdex": "Futuristic Rare",
+     "count": 2
+    },
+    {
+     "rarity": "RGB Rare",
+     "pct": null,
+     "ci": null,
+     "oneIn": null,
+     "tcgdex": "RGB Rare",
+     "count": 3
+    }
+   ]
+  }
+ ]
+}

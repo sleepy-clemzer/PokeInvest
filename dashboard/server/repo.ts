@@ -2,7 +2,7 @@
 import type { AnyBulkWriteOperation, Db } from 'mongodb';
 import {
   COLLECTIONS, historyToRows, historyUpdate, monthsBack,
-  type AlertDoc, type CardDoc, type HistoryDoc, type PriceRow, type WatchDoc,
+  type AlertDoc, type CardDoc, type SetCardDoc, type HistoryDoc, type PriceRow, type WatchDoc,
 } from './model.js';
 
 const C = COLLECTIONS;
@@ -76,6 +76,20 @@ export async function replaceMarket(db: Db, cards: CardDoc[], meta: { date: stri
   const removed = await col.deleteMany({ _id: { $nin: cards.map((c) => c._id) } });
   await db.collection(C.meta).updateOne({ _id: 'market' as any }, { $set: meta }, { upsert: true });
   return { upserted: cards.length, removed: removed.deletedCount };
+}
+
+/* ---------- Cartes des extensions suivies (taux de drop) ---------- */
+
+export const setCards = (db: Db, sets?: string[]) =>
+  db.collection<SetCardDoc>(C.setcards).find(sets ? { set: { $in: sets } } : {}).toArray();
+
+export async function upsertSetCards(db: Db, cards: SetCardDoc[]) {
+  for (let i = 0; i < cards.length; i += 1000) {
+    await db.collection<SetCardDoc>(C.setcards).bulkWrite(cards.slice(i, i + 1000).map((c) => ({
+      replaceOne: { filter: { _id: c._id }, replacement: c, upsert: true },
+    })), { ordered: false });
+  }
+  return cards.length;
 }
 
 /* ---------- Alertes ---------- */

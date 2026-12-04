@@ -3,6 +3,7 @@ import { getSet, listSets, matchSets, searchCards } from './tcgdex.js';
 import { cardImages, setLogos } from '../shared/images.js';
 import { CardTile, ErrorMsg, Img, Loading, SetTile, eur } from './components.jsx';
 import { fmtDate, t, useLang } from './i18n.js';
+import { findSet } from '../shared/pullrates.js';
 
 /* ---------- Ma watchlist ---------- */
 
@@ -90,7 +91,7 @@ export function CollectionsView({ onOpenSet }) {
   );
 }
 
-export function SetView({ setId, trackedIds, onBack, onOpen }) {
+export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls }) {
   const lang = useLang();
   const [state, setState] = useState({ set: null, error: null });
   const [filter, setFilter] = useState('');
@@ -123,6 +124,9 @@ export function SetView({ setId, trackedIds, onBack, onOpen }) {
                 {set.cardCount?.total > set.cardCount?.official ? t(' (+{k} secrètes)', { k: set.cardCount.total - set.cardCount.official }) : ''}
                 {set.releaseDate && t(' · sortie le {d}', { d: fmtDate(set.releaseDate) })}
               </p>
+              {findSet(set.id) && onShowPulls && (
+                <button type="button" className="btn small-btn" onClick={() => onShowPulls(set.id)}>{t('Voir les taux de drop')}</button>
+              )}
             </div>
           </header>
           <div className="toolbar">
