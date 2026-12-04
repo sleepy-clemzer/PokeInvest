@@ -54,10 +54,15 @@ nommé `DISCORD_WEBHOOK_URL`. Sans ce secret, les alertes sont seulement écrite
 Il lit `data/` directement sur `raw.githubusercontent.com` : les nouveaux prix apparaissent après
 le commit quotidien, sans redéploiement (cache GitHub de quelques minutes).
 
-- Indicateurs : valeur du portefeuille, plus-value nette (15 % de frais de revente estimés), alertes sur 7 jours
-- Courbe Cardmarket (trend + moyenne 30 j) et TCGplayer d'une carte (clic sur une ligne)
-- Top hausses / baisses sur 7 jours, alertes récentes
-- Watchlist triable : prix, variations 7 j / 30 j, écart avec le prix d'achat
+- **Ma watchlist** : tes cartes en grille (image, prix Cardmarket, variation 7 j), tri par prix ou par variation
+- **Fiche carte** (clic sur n'importe quelle carte) : image HD, set, numéro, rareté, illustrateur, prix Cardmarket
+  (tendance, moyennes 7/30 j, prix bas) et TCGplayer, courbe d'historique pour les cartes suivies,
+  lien Cardmarket et bouton « Suivre cette carte » (copie la ligne et ouvre `watchlist.json` sur GitHub)
+- **Collections** : toutes les extensions avec leur logo, de la plus récente à la plus ancienne,
+  filtre par identifiant ou nom (`me6`, `30th`, `Evolving Skies`…), puis la liste des cartes de l'extension
+- **Recherche** : barre en haut, par nom de carte (en anglais, ex. `Charizard`) ou de collection
+
+La recherche, les collections et les fiches interrogent l'API TCGdex directement depuis le navigateur.
 
 ```bash
 cd dashboard && npm install && npm run dev   # utilise la copie locale de data/
