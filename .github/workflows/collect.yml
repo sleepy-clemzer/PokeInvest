@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: collect
+  group: data-commit
   cancel-in-progress: false
 
 jobs:

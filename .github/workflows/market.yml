@@ -1,0 +1,47 @@
+name: Scan du marché (section Investir)
+
+on:
+  schedule:
+    # 05:23 UTC : avant la collecte de la watchlist (06:17 UTC)
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-commit
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    # premier scan complet ~1 h 30 (toutes les extensions), ensuite ~30 min par jour
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build du collecteur
+        run: mvn -B -q -f collector/pom.xml package -DskipTests
+
+      - name: Scan TCGdex (toutes les extensions hors TCG Pocket)
+        run: java -Dstdout.encoding=UTF-8 -cp collector/target/collector.jar fr.pokeinvest.collector.market.MarketScanApp data
+
+      - name: Commit du scan
+        run: |
+          if [ -z "$(git status --porcelain -- data/)" ]; then
+            echo "Rien de nouveau."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git commit -m "data: scan du marché du $(TZ=Europe/Paris date +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push

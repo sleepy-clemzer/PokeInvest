@@ -1,0 +1,52 @@
+package fr.pokeinvest.collector.market;
+
+import com.fasterxml.jackson.databind.JsonNode;
+
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.ZoneId;
+
+/**
+ * Usage : {@code java -cp collector.jar fr.pokeinvest.collector.market.MarketScanApp [dossier data]}
+ *
+ * <p>Variables : TCGDEX_BASE_URL (défaut https://api.tcgdex.net/v2/en), SCAN_DELAY_MS (défaut 120),
+ * FX_URL (taux USD→EUR de la BCE via Frankfurter).
+ */
+public final class MarketScanApp {
+
+    public static void main(String[] args) throws Exception {
+        Path dataDir = Path.of(args.length > 0 ? args[0] : "data");
+        String base = env("TCGDEX_BASE_URL", "https://api.tcgdex.net/v2/en");
+        long delay = Long.parseLong(env("SCAN_DELAY_MS", "120"));
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Paris"));
+
+        BigDecimal usdEur = fetchUsdEur(env("FX_URL", "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR"));
+        System.out.println("Taux USD→EUR : " + (usdEur == null ? "indisponible" : usdEur));
+
+        long start = System.currentTimeMillis();
+        MarketScanner.Result r = new MarketScanner(new HttpJsonFetcher(base, delay)).run(dataDir, today, usdEur);
+        System.out.printf("Scan terminé en %d min : %d cartes au catalogue, %d interrogées, %d ≥ 10 €, %d échecs%n",
+                (System.currentTimeMillis() - start) / 60000, r.catalog(), r.scanned(), r.kept(), r.failures());
+        if (r.scanned() > 0 && r.failures() > r.scanned() / 2) {
+            System.err.println("Plus de la moitié des appels ont échoué.");
+            System.exit(1);
+        }
+    }
+
+    static BigDecimal fetchUsdEur(String url) {
+        try {
+            int q = url.indexOf('/', url.indexOf("//") + 2);
+            JsonNode fx = new HttpJsonFetcher(url.substring(0, q), 0).get(url.substring(q));
+            JsonNode rate = fx == null ? null : fx.path("rates").path("EUR");
+            return rate != null && rate.isNumber() ? rate.decimalValue() : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String env(String k, String def) {
+        String v = System.getenv(k);
+        return v == null || v.isBlank() ? def : v;
+    }
+}
