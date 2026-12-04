@@ -6,6 +6,7 @@ import CardModal from './CardModal.jsx';
 import { CollectionsView, SearchView, SetView, WatchlistView } from './views.jsx';
 import InvestView from './InvestView.jsx';
 import PullRatesView from './PullRatesView.jsx';
+import QuizView from './QuizView.jsx';
 import { LANGS, setLang, t, useLang } from './i18n.js';
 import { Loading, ThemeToggle } from './components.jsx';
 
@@ -123,6 +124,9 @@ export default function App() {
           <button type="button" className={!query && tab === 'pulls' ? 'on' : ''} onClick={() => goTab('pulls')}>
             {t('Taux de drop')}
           </button>
+          <button type="button" className={!query && tab === 'quiz' ? 'on' : ''} onClick={() => goTab('quiz')}>
+            {t('Quiz')}
+          </button>
           {query && <span className="tab-search">{t('Résultats pour « {q} »', { q: query })} <button type="button" className="link" onClick={() => setInput('')}>{t('effacer')}</button></span>}
         </nav>
       </header>
@@ -144,6 +148,7 @@ export default function App() {
         )}
 
         {!query && tab === 'invest' && mode && <InvestView trackedIds={tracked} onOpen={setCardId} backend={backend} />}
+        {!query && tab === 'quiz' && mode && <QuizView mode={mode} backend={backend} onOpen={setCardId} />}
         {!query && tab === 'pulls' && mode && (
           <PullRatesView mode={mode} openSet={pullSet} onOpenSet={showPulls} onBack={() => setPullSet(null)} onOpen={setCardId} />
         )}

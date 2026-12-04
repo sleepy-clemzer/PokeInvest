@@ -8,6 +8,8 @@ export const COLLECTIONS = {
   alerts: 'alerts', // alertes déclenchées
   meta: 'meta', // { _id: 'market', date, usdEur, minPrice }
   setcards: 'setcards', // toutes les cartes des extensions de la page « Taux de drop » (prix même sous 10 €)
+  quizdays: 'quizdays', // questions du défi du jour, figées au premier appel : { _id: "AAAA-MM-JJ", questions }
+  quiz: 'quiz', // parties du défi : { _id: "<user>|<date>", user, date, answers, total, done }
 } as const;
 
 export interface CardDoc {
