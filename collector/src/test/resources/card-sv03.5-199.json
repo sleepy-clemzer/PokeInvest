@@ -1,0 +1,31 @@
+{
+  "id": "sv03.5-199",
+  "localId": "199",
+  "name": "Charizard ex",
+  "rarity": "Special illustration rare",
+  "pricing": {
+    "cardmarket": {
+      "updated": "2026-12-04T00:42:15.000Z",
+      "unit": "EUR",
+      "avg": 55.1,
+      "low": 42,
+      "trend": 52.3,
+      "avg1": 51,
+      "avg7": 50.123,
+      "avg30": 48.9,
+      "avg-holo": 0,
+      "trend-holo": 0
+    },
+    "tcgplayer": {
+      "updated": "2026-12-04T20:07:54.000Z",
+      "unit": "USD",
+      "holofoil": {
+        "lowPrice": 55,
+        "midPrice": 64.5,
+        "highPrice": 120,
+        "marketPrice": 61.2,
+        "directLowPrice": null
+      }
+    }
+  }
+}
