@@ -255,3 +255,10 @@ table.rates th { padding: 8px 6px; color: var(--ink-2); font-weight: 500; }
 .verdict.buy { background: var(--hover); color: var(--ink); }
 .verdict.open { background: var(--up); color: #fff; }
 @media (max-width: 600px) { .chase-row { grid-template-columns: 48px minmax(0, 1fr); } .chase-price { grid-column: 2; text-align: left; align-items: flex-start; } }
+
+.account { display: flex; align-items: center; gap: 8px; flex: none; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; }
+.account-name { font-weight: 600; font-size: .9rem; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn-discord { background: #5865f2; border-color: #5865f2; color: #fff; flex: none; }
+.btn-discord:hover { background: #4752c4; }
+@media (max-width: 700px) { .account-name { display: none; } }

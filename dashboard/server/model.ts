@@ -3,7 +3,8 @@
 export const COLLECTIONS = {
   cards: 'cards', // une fiche par carte du marché (≥ 10 €), prix du jour
   history: 'history', // un document par carte et par mois : { s: { "cardmarket:trend": { "04": 291.05 } } }
-  watchlist: 'watchlist', // cartes suivies : prix d'achat, seuil, prix visé
+  watchlist: 'watchlist', // cartes suivies, par utilisateur : { _id: "<user>|<carte>", user, card, achat… }
+  users: 'users', // comptes (connexion Discord)
   alerts: 'alerts', // alertes déclenchées
   meta: 'meta', // { _id: 'market', date, usdEur, minPrice }
   setcards: 'setcards', // toutes les cartes des extensions de la page « Taux de drop » (prix même sous 10 €)
@@ -42,8 +43,18 @@ export interface HistoryDoc {
   s: Record<string, Record<string, number>>; // "source:métrique" → jour (JJ) → prix
 }
 
+export interface UserDoc {
+  _id: string; // "discord:<id>"
+  name: string;
+  avatar?: string | null;
+  createdAt: string;
+  lastLogin: string;
+}
+
 export interface WatchDoc {
-  _id: string;
+  _id: string; // "<user>|<carte>" (ancienne watchlist partagée : l'id de la carte, sans user)
+  user?: string;
+  card?: string;
   nom: string;
   achat?: number | null;
   alerte?: number | null;

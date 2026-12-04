@@ -36,6 +36,12 @@ export const FR_IDS = {
 };
 
 export const EN = {
+  "Se connecter": "Sign in",
+  "Se connecter avec Discord": "Sign in with Discord",
+  "Se connecter pour suivre cette carte": "Sign in to track this card",
+  "Ta watchlist, ton portefeuille": "Your watchlist, your portfolio",
+  "Connecte-toi avec Discord : chacun a sa propre watchlist, privée. PokeInvest ne reçoit que ton pseudo et ton avatar.": "Sign in with Discord: everyone gets their own private watchlist. PokeInvest only receives your username and avatar.",
+  "Les onglets Collections, Investir et Taux de drop restent accessibles sans compte.": "The Sets, Invest and Pull rates tabs work without an account.",
   "Taux de drop": "Pull rates",
   "Voir les taux de drop": "See pull rates",
   "1 sur {n}": "1 in {n}",
@@ -241,6 +247,12 @@ export const EN = {
 };
 
 export const ES = {
+  "Se connecter": "Iniciar sesión",
+  "Se connecter avec Discord": "Iniciar sesión con Discord",
+  "Se connecter pour suivre cette carte": "Inicia sesión para seguir esta carta",
+  "Ta watchlist, ton portefeuille": "Tu watchlist, tu cartera",
+  "Connecte-toi avec Discord : chacun a sa propre watchlist, privée. PokeInvest ne reçoit que ton pseudo et ton avatar.": "Inicia sesión con Discord: cada uno tiene su propia watchlist privada. PokeInvest solo recibe tu nombre de usuario y tu avatar.",
+  "Les onglets Collections, Investir et Taux de drop restent accessibles sans compte.": "Las pestañas Colecciones, Invertir y Tasas de aparición funcionan sin cuenta.",
   "Taux de drop": "Tasas de aparición",
   "Voir les taux de drop": "Ver tasas de aparición",
   "1 sur {n}": "1 de cada {n}",

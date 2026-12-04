@@ -178,7 +178,7 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
                 {tracked
                   ? <span className="btn btn-done">{t('✓ Dans ta watchlist')}</span>
                   : backend.mode === 'api' && !backend.canWrite
-                    ? <span className="muted small">{t("Entre ton code d'accès (onglet Ma watchlist) pour suivre des cartes.")}</span>
+                    ? <a className="btn btn-discord" href="/api/auth/login">{t('Se connecter pour suivre cette carte')}</a>
                   : <button type="button" className="btn btn-primary" onClick={follow}>{t('Suivre cette carte')}</button>}
               </div>
               {tracked && backend.canWrite && <WatchEditor entry={entry} backend={backend} onDone={onClose} />}
