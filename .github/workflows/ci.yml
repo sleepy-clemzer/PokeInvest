@@ -20,3 +20,30 @@ jobs:
           cache: maven
       - name: Tests du collecteur
         run: mvn -B -f collector/pom.xml verify
+
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mongo:
+        image: mongo:8
+        ports: ["27017:27017"]
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Types (API)
+        run: npm run typecheck
+      - name: Tests (calculs, API sur un vrai MongoDB)
+        run: npm test
+        env:
+          MONGODB_URI_TEST: mongodb://localhost:27017
+      - name: Build
+        run: npm run build

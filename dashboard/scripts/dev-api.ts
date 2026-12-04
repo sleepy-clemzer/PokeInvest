@@ -1,0 +1,28 @@
+// Serveur local des fonctions /api pour le développement (Vite redirige /api vers ce port).
+//   MONGODB_URI=... ACCESS_CODE=... npm run dev:api
+import { createServer } from 'node:http';
+
+const routes: [RegExp, string, string?][] = [
+  [/^\/api\/health$/, '../api/health.js'],
+  [/^\/api\/auth$/, '../api/auth.js'],
+  [/^\/api\/dashboard$/, '../api/dashboard.js'],
+  [/^\/api\/market$/, '../api/market.js'],
+  [/^\/api\/watchlist$/, '../api/watchlist/index.js'],
+  [/^\/api\/watchlist\/([^/]+)$/, '../api/watchlist/[id].js', 'id'],
+  [/^\/api\/history\/([^/]+)$/, '../api/history/[id].js', 'id'],
+];
+
+const port = Number(process.env.API_PORT || 3001);
+createServer(async (req, res) => {
+  const url = new URL(req.url || '/', 'http://localhost');
+  for (const [re, mod, name] of routes) {
+    const m = url.pathname.match(re);
+    if (!m) continue;
+    const query: Record<string, string> = Object.fromEntries(url.searchParams);
+    if (name) query[name] = decodeURIComponent(m[1]);
+    Object.assign(req, { query });
+    return (await import(mod)).default(req, res);
+  }
+  res.statusCode = 404;
+  res.end('{"error":"route inconnue"}');
+}).listen(port, () => console.log(`API locale sur http://localhost:${port}/api`));

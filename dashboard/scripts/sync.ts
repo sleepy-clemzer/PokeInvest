@@ -1,0 +1,106 @@
+// Synchronisation entre MongoDB et les fichiers de travail des jobs Java (GitHub Actions).
+//
+//   npx tsx scripts/sync.ts export  <dossier>   Mongo → watchlist.json, prices.csv, alerts.csv, market.json
+//   npx tsx scripts/sync.ts import  <dossier>   prices.csv, alerts.csv, market.json, market/*.csv → Mongo
+//   npx tsx scripts/sync.ts migrate <dossier>   import + watchlist.json (cartes absentes seulement)
+//
+// Les jobs Java restent inchangés : ils lisent et écrivent des fichiers, ce script fait le lien avec la base.
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Papa from 'papaparse';
+import type { Db } from 'mongodb';
+import { closeDb, ensureIndexes, getDb } from '../server/db.js';
+import * as repo from '../server/repo.js';
+import { COLLECTIONS, docToMarketEntry, isCardId, isDate, marketEntryToDoc, type AlertDoc, type PriceRow, type WatchDoc } from '../server/model.js';
+
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+const csv = (text: string) => Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true }).data;
+const q = (s: string) => `"${s.replace(/"/g, "'")}"`;
+
+export async function exportFiles(db: Db, dir: string) {
+  mkdirSync(dir, { recursive: true });
+  const watch = await repo.listWatch(db);
+  writeFileSync(join(dir, 'watchlist.json'), JSON.stringify(watch.map(({ _id, addedAt, ...w }) => ({ id: _id, ...w })), null, 2) + '\n');
+
+  const rows = watch.length ? await repo.priceRows(db, watch.map((w) => w._id), today(), 45) : [];
+  writeFileSync(join(dir, 'prices.csv'), ['date,card_id,source,metric,price,currency',
+    ...rows.map((r) => `${r.date},${r.card_id},${r.source},${r.metric},${r.price.toFixed(2)},${r.currency}`)].join('\n') + '\n');
+
+  const from = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
+  const alerts = await repo.recentAlertsFrom(db, from);
+  writeFileSync(join(dir, 'alerts.csv'), ['date,card_id,type,price,variation_pct,message',
+    ...alerts.reverse().map((a) => `${a.date},${a.card_id},${a.type},${a.price.toFixed(2)},${a.variation_pct ?? ''},${q(a.message)}`)].join('\n') + '\n');
+
+  const meta = await repo.marketMeta(db);
+  if (meta) {
+    const cards = (await repo.marketCards(db)).map(docToMarketEntry);
+    writeFileSync(join(dir, 'market.json'), `{"date":${JSON.stringify(meta.date)},"minPrice":${meta.minPrice ?? 10}${meta.usdEur ? `,"usdEur":${meta.usdEur}` : ''},"cards":[\n${cards.map((c) => JSON.stringify(c)).join(',\n')}\n]}\n`);
+  }
+  return { watchlist: watch.length, prices: rows.length, alerts: alerts.length, market: Boolean(meta) };
+}
+
+function readPriceRows(file: string): PriceRow[] {
+  if (!existsSync(file)) return [];
+  return csv(readFileSync(file, 'utf8'))
+    .filter((r) => isDate(r.date) && isCardId(r.card_id) && Number(r.price ?? r.trend) > 0)
+    .map((r) => ({ date: r.date, card_id: r.card_id, source: r.source || 'cardmarket', metric: r.metric || 'trend', price: Number(r.price ?? r.trend) }));
+}
+
+export async function importFiles(db: Db, dir: string) {
+  await ensureIndexes(db);
+  const prices = readPriceRows(join(dir, 'prices.csv'));
+  const marketDir = join(dir, 'market');
+  const marketRows = existsSync(marketDir)
+    ? readdirSync(marketDir).filter((f) => /^\d{4}-\d{2}\.csv$/.test(f)).flatMap((f) => readPriceRows(join(marketDir, f)))
+    : [];
+  const written = await repo.writePriceRows(db, [...prices, ...marketRows]);
+
+  let alerts = 0;
+  const alertsFile = join(dir, 'alerts.csv');
+  if (existsSync(alertsFile)) {
+    const docs: AlertDoc[] = csv(readFileSync(alertsFile, 'utf8')).filter((r) => isDate(r.date) && isCardId(r.card_id)).map((r) => ({
+      _id: `${r.date}|${r.card_id}|${r.type}`, date: r.date, card_id: r.card_id, type: r.type,
+      price: Number(r.price), variation_pct: r.variation_pct ? Number(r.variation_pct) : null, message: r.message,
+    }));
+    alerts = await repo.upsertAlerts(db, docs);
+  }
+
+  let market = null;
+  const marketFile = join(dir, 'market.json');
+  if (existsSync(marketFile)) {
+    const m = JSON.parse(readFileSync(marketFile, 'utf8'));
+    market = await repo.replaceMarket(db, m.cards.map(marketEntryToDoc), { date: m.date, usdEur: m.usdEur, minPrice: m.minPrice });
+  }
+  return { priceRows: prices.length + marketRows.length, written, alerts, market };
+}
+
+export async function migrate(db: Db, dir: string) {
+  const res = await importFiles(db, dir);
+  const file = join(dir, 'watchlist.json');
+  let added = 0;
+  if (existsSync(file)) {
+    for (const w of JSON.parse(readFileSync(file, 'utf8'))) {
+      if (!isCardId(w.id)) continue;
+      const doc: Omit<WatchDoc, '_id'> = { nom: w.nom || w.id, achat: w.achat ?? null, alerte: w.alerte ?? null, prixMax: w.prixMax ?? null, addedAt: today() };
+      const r = await db.collection<WatchDoc>(COLLECTIONS.watchlist).updateOne({ _id: w.id }, { $setOnInsert: doc }, { upsert: true });
+      added += r.upsertedCount;
+    }
+  }
+  return { ...res, watchlistAdded: added };
+}
+
+async function main() {
+  const [cmd, dir = 'data'] = process.argv.slice(2);
+  const actions: Record<string, (db: Db, d: string) => Promise<unknown>> = { export: exportFiles, import: importFiles, migrate };
+  if (!actions[cmd]) {
+    console.error('Usage : sync.ts export|import|migrate <dossier>');
+    process.exit(2);
+  }
+  try {
+    console.log(cmd, JSON.stringify(await actions[cmd](await getDb(), dir)));
+  } finally {
+    await closeDb();
+  }
+}
+
+if (process.argv[1]?.endsWith('sync.ts')) main().catch((e) => { console.error(e); process.exit(1); });

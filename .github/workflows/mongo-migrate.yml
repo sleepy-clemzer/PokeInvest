@@ -1,0 +1,23 @@
+name: Migration des fichiers vers MongoDB (une fois)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - name: Import de data/ (watchlist, prix, alertes, marché)
+        working-directory: dashboard
+        run: |
+          test -n "$MONGODB_URI" || { echo "Secret MONGODB_URI manquant"; exit 1; }
+          npm ci --no-audit --no-fund
+          npm run sync -- migrate ../data

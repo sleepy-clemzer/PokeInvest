@@ -222,3 +222,13 @@ footer { margin-top: 40px; }
   .sim-row { grid-template-columns: 6.5em minmax(0, 1fr); }
   .sim-row .num { grid-column: 1 / -1; text-align: left; }
 }
+
+.gate { max-width: 420px; margin: 24px auto; display: grid; gap: 12px; }
+.gate h2 { margin: 0; }
+.gate p { margin: 0; }
+.gate .input { width: 100%; }
+.watch-edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 12px; }
+.watch-edit label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; color: var(--ink-2); }
+.watch-edit input { height: 40px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: var(--surface); font-size: 16px; color: var(--ink); }
+.btn-danger { color: var(--down); }
+.hint.error { color: var(--down); }

@@ -1,0 +1,38 @@
+import { MongoClient, type Db } from 'mongodb';
+import { COLLECTIONS } from './model.js';
+
+// Connexion réutilisée entre deux appels d'une même fonction Vercel (instance « chaude »).
+let clientPromise: Promise<MongoClient> | null = null;
+
+export function mongoUri(): string | undefined {
+  return process.env.MONGODB_URI || undefined;
+}
+
+export async function getDb(uri = mongoUri()): Promise<Db> {
+  if (!uri) throw Object.assign(new Error('MONGODB_URI non configurée'), { status: 503 });
+  if (!clientPromise) {
+    clientPromise = MongoClient.connect(uri, { maxPoolSize: 5, serverSelectionTimeoutMS: 8000, appName: 'pokeinvest' });
+    clientPromise.catch(() => { clientPromise = null; });
+  }
+  const client = await clientPromise;
+  return client.db(process.env.MONGODB_DB || 'pokeinvest');
+}
+
+export async function closeDb() {
+  if (clientPromise) {
+    const c = await clientPromise;
+    clientPromise = null;
+    await c.close();
+  }
+}
+
+/** Index utiles (idempotent). */
+export async function ensureIndexes(db: Db) {
+  await Promise.all([
+    db.collection(COLLECTIONS.cards).createIndex({ name: 1 }),
+    db.collection(COLLECTIONS.cards).createIndex({ set: 1 }),
+    db.collection(COLLECTIONS.history).createIndex({ card: 1, month: 1 }),
+    db.collection(COLLECTIONS.history).createIndex({ month: 1 }),
+    db.collection(COLLECTIONS.alerts).createIndex({ date: -1 }),
+  ]);
+}

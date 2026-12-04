@@ -8,4 +8,6 @@ const base = process.env.VITE_BASE ?? (process.env.VERCEL ? '/' : '/PokeInvest/'
 export default defineConfig({
   base,
   plugins: [react()],
+  // en dev, /api est servi par `npm run dev:api` (fonctions Vercel en local)
+  server: { proxy: { '/api': `http://localhost:${process.env.API_PORT || 3001}` } },
 });

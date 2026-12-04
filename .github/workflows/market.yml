@@ -13,6 +13,11 @@ concurrency:
   group: data-commit
   cancel-in-progress: false
 
+env:
+  # secret défini → les données vivent dans MongoDB ; sinon, fichiers data/ committés (mode historique)
+  MONGODB_URI: ${{ secrets.MONGODB_URI }}
+  DATA_DIR: ${{ secrets.MONGODB_URI != '' && 'work' || 'data' }}
+
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -27,13 +32,33 @@ jobs:
           java-version: "21"
           cache: maven
 
+      - uses: actions/setup-node@v4
+        if: env.MONGODB_URI != ''
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: MongoDB → fichiers de travail
+        if: env.MONGODB_URI != ''
+        working-directory: dashboard
+        run: |
+          npm ci --no-audit --no-fund
+          npm run sync -- export ../work
+
       - name: Build du collecteur
         run: mvn -B -q -f collector/pom.xml package -DskipTests
 
       - name: Scan TCGdex (toutes les extensions hors TCG Pocket)
-        run: java -Dstdout.encoding=UTF-8 -cp collector/target/collector.jar fr.pokeinvest.collector.market.MarketScanApp data
+        run: java -Dstdout.encoding=UTF-8 -cp collector/target/collector.jar fr.pokeinvest.collector.market.MarketScanApp $DATA_DIR
+
+      - name: Fichiers de travail → MongoDB
+        if: env.MONGODB_URI != ''
+        working-directory: dashboard
+        run: npm run sync -- import ../work
 
       - name: Commit du scan
+        if: env.MONGODB_URI == ''
         run: |
           if [ -z "$(git status --porcelain -- data/)" ]; then
             echo "Rien de nouveau."

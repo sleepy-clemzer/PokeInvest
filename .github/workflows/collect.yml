@@ -13,6 +13,11 @@ concurrency:
   group: data-commit
   cancel-in-progress: false
 
+env:
+  # secret défini → les données vivent dans MongoDB ; sinon, fichiers data/ committés (mode historique)
+  MONGODB_URI: ${{ secrets.MONGODB_URI }}
+  DATA_DIR: ${{ secrets.MONGODB_URI != '' && 'work' || 'data' }}
+
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -26,18 +31,38 @@ jobs:
           java-version: "21"
           cache: maven
 
+      - uses: actions/setup-node@v4
+        if: env.MONGODB_URI != ''
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: MongoDB → fichiers de travail
+        if: env.MONGODB_URI != ''
+        working-directory: dashboard
+        run: |
+          npm ci --no-audit --no-fund
+          npm run sync -- export ../work
+
       - name: Build du collecteur
         run: mvn -B -q -f collector/pom.xml package -DskipTests
 
       - name: Collecte TCGdex
-        run: java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -jar collector/target/collector.jar data/watchlist.json data/prices.csv
+        run: java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -jar collector/target/collector.jar $DATA_DIR/watchlist.json $DATA_DIR/prices.csv
 
       - name: Alertes (Discord si le secret DISCORD_WEBHOOK_URL est défini)
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp collector/target/collector.jar fr.pokeinvest.collector.AlertsApp data/watchlist.json data/prices.csv data/alerts.csv
+        run: java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp collector/target/collector.jar fr.pokeinvest.collector.AlertsApp $DATA_DIR/watchlist.json $DATA_DIR/prices.csv $DATA_DIR/alerts.csv
+
+      - name: Fichiers de travail → MongoDB
+        if: env.MONGODB_URI != ''
+        working-directory: dashboard
+        run: npm run sync -- import ../work
 
       - name: Commit de l'instantané du jour
+        if: env.MONGODB_URI == ''
         run: |
           # git status voit aussi les fichiers nouveaux (git diff les ignore)
           if [ -z "$(git status --porcelain -- data/)" ]; then
