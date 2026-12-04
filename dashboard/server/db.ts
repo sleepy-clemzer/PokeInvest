@@ -4,8 +4,9 @@ import { COLLECTIONS } from './model.js';
 // Connexion réutilisée entre deux appels d'une même fonction Vercel (instance « chaude »).
 let clientPromise: Promise<MongoClient> | null = null;
 
+/** URI de connexion : MONGODB_URI, ou MONGODB_URL (nom créé par l'intégration Vercel avec le préfixe « MONGODB »). */
 export function mongoUri(): string | undefined {
-  return process.env.MONGODB_URI || undefined;
+  return process.env.MONGODB_URI || process.env.MONGODB_URL || undefined;
 }
 
 export async function getDb(uri = mongoUri()): Promise<Db> {
