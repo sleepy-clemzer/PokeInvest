@@ -62,6 +62,13 @@ le commit quotidien, sans redéploiement (cache GitHub de quelques minutes).
   filtre par identifiant ou nom (`me6`, `30th`, `Evolving Skies`…), puis la liste des cartes de l'extension
 - **Recherche** : barre en haut, par nom de carte (en anglais, ex. `Charizard`) ou de collection
 
+- **Investir** : tu entres un budget, un horizon et un profil (prudent, équilibré, dynamique) ; l'appli classe
+  toutes les cartes à 10 € ou plus de toutes les extensions avec un **score d'opportunité** (tendance, stabilité,
+  cycle de l'extension, liquidité, décote EU/US, pénalité de frais), propose une répartition du budget
+  (30 % max par carte, 2 cartes max par extension), affiche le **point mort** de chaque carte, un simulateur
+  de scénarios, une checklist d'achat et les liens vers Cardmarket, eBay et TCGplayer. Aucune vente sur le site.
+  Données : `data/market.json` et `data/market/AAAA-MM.csv`, produits chaque nuit par `market.yml`.
+
 La recherche, les collections et les fiches interrogent l'API TCGdex directement depuis le navigateur.
 
 ```bash
