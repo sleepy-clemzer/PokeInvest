@@ -56,7 +56,7 @@ function Chart({ data, lines, currency, height, t }) {
  * Courbe d'une carte. Cardmarket (EUR) et TCGplayer (USD) sont dans deux graphiques séparés :
  * deux devises sur un même axe (ou deux axes) induiraient en erreur.
  */
-export default function PriceChart({ data }) {
+export default function PriceChart({ data, compact = false }) {
   const t = useTheme();
   if (data.cardmarket.length < 2) {
     return (
@@ -69,14 +69,14 @@ export default function PriceChart({ data }) {
   return (
     <div>
       <h3 className="chart-title">Cardmarket (EUR)</h3>
-      <Chart data={data.cardmarket} currency="EUR" height={260} t={t} lines={[
+      <Chart data={data.cardmarket} currency="EUR" height={compact ? 180 : 260} t={t} lines={[
         { key: 'trend', name: 'Prix trend', color: t.s1 },
         { key: 'avg30', name: 'Moyenne 30 j', color: t.s2, dashed: true },
       ]} />
       {data.tcgplayer.length > 1 && (
         <>
           <h3 className="chart-title">TCGplayer market (USD)</h3>
-          <Chart data={data.tcgplayer} currency="USD" height={140} t={t} lines={[
+          <Chart data={data.tcgplayer} currency="USD" height={compact ? 110 : 140} t={t} lines={[
             { key: 'market', name: 'Market', color: t.s1 },
           ]} />
         </>
