@@ -38,3 +38,9 @@ export const authApi = {
   me: () => api('/auth/me').then((r) => r.user).catch(() => null),
   logout: () => api('/auth/logout', { method: 'POST' }),
 };
+
+export const quizApi = {
+  daily: () => api('/quiz/daily'),
+  play: (body) => api('/quiz/play', { method: 'POST', body }),
+  leaderboard: (period) => api(`/quiz/leaderboard?period=${period}`),
+};

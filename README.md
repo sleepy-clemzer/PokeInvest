@@ -106,6 +106,17 @@ le commit quotidien, sans redéploiement (cache GitHub de quelques minutes).
   valeur moyenne d'un booster, simulateur (1 booster, ETB, display) et coût moyen pour tirer chaque carte recherchée
   comparé à son prix à l'unité. Le scan garde le prix de toutes les cartes de ces extensions (`setcards`).
 
+- **Quiz** :
+  - *Quel est ce Pokémon ?* : silhouette d'un des 1 025 Pokémon, réponse en FR, EN ou ES (accents et une faute
+    tolérés), 3 essais, 2 indices (type, première lettre), filtre par génération. Noms et types :
+    `shared/pokedex.json`, généré depuis les CSV de PokeAPI (`node scripts/build-pokedex.mjs`).
+  - *Le Juste Prix* : estimer le prix Cardmarket d'une carte du marché (score 100 si exact, 0 à ×3).
+  - *Défi du jour* (connecté) : 10 questions identiques pour tous, tirées avec une graine secrète
+    (`HMAC(SESSION_SECRET, date)`) et figées au premier appel (`quizdays`) ; une partie par jour, corrigée
+    par l'API (`api/quiz/[action].ts`, collection `quiz`), silhouettes noircies côté serveur ; série de jours,
+    résultat à partager, classement du jour, de la semaine et de tous les temps.
+- **Jour / nuit** : interrupteur Mentali / Noctali, choix gardé dans le navigateur.
+
 La recherche, les collections et les fiches interrogent l'API TCGdex directement depuis le navigateur.
 
 ```bash

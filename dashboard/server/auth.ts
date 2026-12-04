@@ -15,6 +15,9 @@ function secret(): string {
   return s;
 }
 
+/** Graine secrète du défi du jour : personne ne peut calculer les questions à l'avance. */
+export const quizSeed = (date: string) => createHmac('sha256', secret()).update(`quiz:${date}`).digest('hex');
+
 const b64 = (s: string) => Buffer.from(s).toString('base64url');
 const sign = (payload: string) => createHmac('sha256', secret()).update(payload).digest('base64url');
 

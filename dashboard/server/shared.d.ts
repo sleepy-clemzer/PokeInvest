@@ -1,0 +1,21 @@
+// Types des modules JS partagés avec le front (shared/*.js) utilisés par l'API.
+declare module '*/shared/quiz.js' {
+  export const MAX_TRIES: number;
+  export function nameMatches(guess: string, names: string[]): boolean;
+  export function silhouetteScore(solved: boolean, hints: number): number;
+  export function priceScore(guess: number, price: number): number;
+  export function dailyQuestions(seed: string, pokemonIds: number[], cards: { id: string; image?: string; cm?: { trend?: number } }[]):
+    ({ kind: 'silhouette'; pokemon: number } | { kind: 'price'; card: string })[];
+  export function parisDate(now?: Date): string;
+  export function addDays(date: string, n: number): string;
+  export function dayNumber(date: string): number;
+  export function streak(dates: string[], today: string): number;
+  export function shareText(date: string, scores: number[], total: number): string;
+}
+declare module '*/shared/pokedex.js' {
+  export interface Pokemon { id: number; generation: number; names: { fr: string; en: string; es: string }; types: number[] }
+  export const ALL_IDS: number[];
+  export function pokemonById(id: number): Pokemon | null;
+  export function allNames(p: Pokemon): string[];
+  export function typeTriple(typeId: number): { fr?: string; en?: string; es?: string };
+}

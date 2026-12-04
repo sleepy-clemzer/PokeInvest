@@ -136,3 +136,58 @@ test('migration des fichiers puis API complète', { skip }, async () => {
   assert.equal(JSON.parse(readFileSync(join(out, 'market.json'), 'utf8')).cards.length, 2);
   assert.equal(JSON.parse(readFileSync(join(out, 'setcards.json'), 'utf8')).cards.length, 2);
 });
+
+test('défi du jour : questions figées, correction serveur, une partie par jour, classement', { skip }, async () => {
+  const cards = db.collection('cards');
+  await cards.insertMany(Array.from({ length: 8 }, (_, i) => ({
+    _id: `quiz-${i}`, name: `Carte ${i}`, set: 'sv01', setName: 'Écarlate et Violet', image: `https://img/${i}`,
+    cm: { trend: 20 + i * 10, avg30: 18 + i * 10 }, updated: today,
+  })) as any[]);
+  await db.collection('users').insertOne({ _id: 'discord:9', name: 'Sacha', avatar: null } as any);
+
+  assert.equal((await call('../api/quiz/[action].js', 'GET', { query: { action: 'daily' } })).status, 401);
+  const d1 = await call('../api/quiz/[action].js', 'GET', { query: { action: 'daily' }, user: 'discord:9' });
+  assert.equal(d1.status, 200);
+  assert.equal(d1.body.questions.length, 10);
+  const raw = JSON.stringify(d1.body);
+  assert.ok(!/"price":\d/.test(raw) && !/"reveal":\{/.test(raw), 'aucune réponse envoyée avant de jouer');
+
+  // le marché change dans la journée : les questions restent les mêmes
+  await cards.deleteMany({ _id: { $in: ['quiz-0', 'quiz-1'] } } as any);
+  const d2 = await call('../api/quiz/[action].js', 'GET', { query: { action: 'daily' }, user: 'discord:9' });
+  assert.deepEqual(d2.body.questions.map((q: any) => q.card?.id ?? q.image), d1.body.questions.map((q: any) => q.card?.id ?? q.image));
+
+  const day: any = await db.collection('quizdays').findOne({ _id: today } as any);
+  const { pokemonById } = await import('../shared/pokedex.js');
+  const play = (body: any) => call('../api/quiz/[action].js', 'POST', { query: { action: 'play' }, body, user: 'discord:9' });
+
+  let last: any;
+  for (const [i, q] of day.questions.entries()) {
+    if (q.kind === 'price') {
+      last = await play({ index: i, action: 'price', price: q.card.price });
+      assert.equal(last.body.question.result.score, 100);
+    } else if (i === 0) {
+      assert.equal((await play({ index: i, action: 'guess', guess: 'zzzz' })).body.question.state.wrong, true);
+      const h = await play({ index: i, action: 'hint' });
+      assert.equal(h.body.question.state.hints[0].kind, 'types');
+      last = await play({ index: i, action: 'guess', guess: pokemonById(q.pokemon)!.names.en.toUpperCase() });
+      assert.equal(last.body.question.state.status, 'won');
+      assert.equal(last.body.question.state.score, 60);
+    } else {
+      last = await play({ index: i, action: 'giveup' });
+      assert.equal(last.body.question.state.status, 'lost');
+    }
+  }
+  assert.equal((await play({ index: 1, action: 'price', price: 5 })).status, 409, 'une seule réponse par question');
+  assert.equal(last.body.done, true);
+  assert.equal(last.body.total, 60 + 5 * 100);
+  assert.match(last.body.share, /^PokeInvest #\d+ · 560\/1000\n/);
+  assert.equal(last.body.streak, 1);
+
+  const lb = await call('../api/quiz/[action].js', 'GET', { query: { action: 'leaderboard', period: 'week' }, user: 'discord:9' });
+  assert.deepEqual(lb.body.rows.map((r: any) => [r.name, r.score, r.me]), [['Sacha', 560, true]]);
+
+  const silIndex = day.questions.findIndex((q: any) => q.kind === 'silhouette');
+  const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  assert.equal((await call('../api/quiz/[action].js', 'GET', { query: { action: 'img', date: tomorrow, i: String(silIndex) } })).status, 404, 'pas de défi à l’avance');
+});

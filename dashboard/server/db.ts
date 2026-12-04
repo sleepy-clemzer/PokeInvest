@@ -37,5 +37,7 @@ export async function ensureIndexes(db: Db) {
     db.collection(COLLECTIONS.alerts).createIndex({ date: -1 }),
     db.collection(COLLECTIONS.setcards).createIndex({ set: 1 }),
     db.collection(COLLECTIONS.watchlist).createIndex({ user: 1 }),
+    db.collection(COLLECTIONS.quiz).createIndex({ date: 1, done: 1 }),
+    db.collection(COLLECTIONS.quiz).createIndex({ user: 1 }),
   ]);
 }
