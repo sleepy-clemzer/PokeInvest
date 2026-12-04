@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { getSet, listSets, matchSets, searchCards } from './tcgdex.js';
 import { cardImages, setLogos } from '../shared/images.js';
 import { CardTile, ErrorMsg, Img, Loading, SetTile, eur } from './components.jsx';
+import { fmtDate, t, useLang } from './i18n.js';
 
 /* ---------- Ma watchlist ---------- */
 
@@ -19,16 +20,16 @@ export function WatchlistView({ rows, portfolio, alerts, lastDate, historyDays, 
   return (
     <>
       <div className="summary">
-        <span>{rows.length} cartes suivies</span>
-        {lastDate && <span>prix du {new Date(lastDate).toLocaleDateString('fr-FR')}</span>}
-        <span>{historyDays} jour(s) d'historique</span>
+        <span>{t('{n} cartes suivies', { n: rows.length })}</span>
+        {lastDate && <span>{t('prix du {d}', { d: fmtDate(lastDate) })}</span>}
+        <span>{t("{n} jour(s) d'historique", { n: historyDays })}</span>
         {portfolio.count > 0 && (
-          <span>portefeuille {eur(portfolio.value)} · plus-value nette {eur(portfolio.netGain)}</span>
+          <span>{t('portefeuille {v} · plus-value nette {g}', { v: eur(portfolio.value), g: eur(portfolio.netGain) })}</span>
         )}
       </div>
 
       {alerts.length > 0 && (
-        <ul className="alert-list" aria-label="Alertes des 7 derniers jours">
+        <ul className="alert-list" aria-label={t("Alertes des 7 derniers jours")}>
           {alerts.slice(0, 3).map((a) => (
             <li key={`${a.date}-${a.card_id}-${a.type}`}>
               <button type="button" className="link" onClick={() => onOpen(a.card_id)}>{a.message}</button>
@@ -39,12 +40,12 @@ export function WatchlistView({ rows, portfolio, alerts, lastDate, historyDays, 
 
       <div className="toolbar">
         <label>
-          Trier par{' '}
+          {t('Trier par')}{' '}
           <select value={sort} onChange={(e) => setSort(e.target.value)}>
-            {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
+            {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{t(s.label)}</option>)}
           </select>
         </label>
-        {historyDays < 8 && <span className="muted small">Les variations s'affichent après 7 jours d'historique.</span>}
+        {historyDays < 8 && <span className="muted small">{t("Les variations s'affichent après 7 jours d'historique.")}</span>}
       </div>
 
       <div className="tiles">
@@ -60,10 +61,11 @@ export function WatchlistView({ rows, portfolio, alerts, lastDate, historyDays, 
 /* ---------- Collections ---------- */
 
 function useSets() {
+  const lang = useLang();
   const [state, setState] = useState({ sets: null, error: null });
   useEffect(() => {
     listSets().then((sets) => setState({ sets, error: null })).catch((error) => setState({ sets: null, error }));
-  }, []);
+  }, [lang]);
   return state;
 }
 
@@ -73,29 +75,30 @@ export function CollectionsView({ onOpenSet }) {
   const shown = useMemo(() => (sets ? matchSets(sets, filter) : []), [sets, filter]);
 
   if (error) return <ErrorMsg error={error} />;
-  if (!sets) return <Loading>Chargement des collections…</Loading>;
+  if (!sets) return <Loading>{t('Chargement des collections…')}</Loading>;
   return (
     <>
       <div className="toolbar">
-        <input type="search" className="input" placeholder="Filtrer : me6, 30th, Evolving Skies…" value={filter}
-               onChange={(e) => setFilter(e.target.value)} aria-label="Filtrer les collections" />
-        <span className="muted small">{shown.length} collection(s), de la plus récente à la plus ancienne</span>
+        <input type="search" className="input" placeholder={t("Filtrer : me6, 30th, Evolving Skies…")} value={filter}
+               onChange={(e) => setFilter(e.target.value)} aria-label={t("Filtrer les collections")} />
+        <span className="muted small">{t('{n} collection(s), de la plus récente à la plus ancienne', { n: shown.length })}</span>
       </div>
       {shown.length === 0
-        ? <p className="muted state">Aucune collection ne correspond à « {filter} ».</p>
+        ? <p className="muted state">{t('Aucune collection ne correspond à « {q} ».', { q: filter })}</p>
         : <div className="tiles sets">{shown.map((s) => <SetTile key={s.id} set={s} onClick={() => onOpenSet(s.id)} />)}</div>}
     </>
   );
 }
 
 export function SetView({ setId, trackedIds, onBack, onOpen }) {
+  const lang = useLang();
   const [state, setState] = useState({ set: null, error: null });
   const [filter, setFilter] = useState('');
   useEffect(() => {
     setState({ set: null, error: null });
-    getSet(setId).then((set) => setState(set ? { set, error: null } : { set: null, error: 'collection introuvable' }))
+    getSet(setId).then((set) => setState(set ? { set, error: null } : { set: null, error: t('collection introuvable') }))
       .catch((error) => setState({ set: null, error }));
-  }, [setId]);
+  }, [setId, lang]);
 
   const { set, error } = state;
   const cards = useMemo(() => {
@@ -106,9 +109,9 @@ export function SetView({ setId, trackedIds, onBack, onOpen }) {
 
   return (
     <>
-      <button type="button" className="link back" onClick={onBack}>← Toutes les collections</button>
+      <button type="button" className="link back" onClick={onBack}>{t('← Toutes les collections')}</button>
       {error && <ErrorMsg error={error} />}
-      {!set && !error && <Loading>Chargement de la collection…</Loading>}
+      {!set && !error && <Loading>{t('Chargement de la collection…')}</Loading>}
       {set && (
         <>
           <header className="set-header">
@@ -116,19 +119,19 @@ export function SetView({ setId, trackedIds, onBack, onOpen }) {
             <div>
               <h2>{set.name}</h2>
               <p className="muted">
-                {set.serie?.name} · {set.id} · {set.cardCount?.official ?? set.cards?.length} cartes
-                {set.cardCount?.total > set.cardCount?.official ? ` (+${set.cardCount.total - set.cardCount.official} secrètes)` : ''}
-                {set.releaseDate && ` · sortie le ${new Date(set.releaseDate).toLocaleDateString('fr-FR')}`}
+                {set.serie?.name} · {set.id} · {t('{n} cartes', { n: set.cardCount?.official ?? set.cards?.length })}
+                {set.cardCount?.total > set.cardCount?.official ? t(' (+{k} secrètes)', { k: set.cardCount.total - set.cardCount.official }) : ''}
+                {set.releaseDate && t(' · sortie le {d}', { d: fmtDate(set.releaseDate) })}
               </p>
             </div>
           </header>
           <div className="toolbar">
-            <input type="search" className="input" placeholder="Nom ou numéro dans la collection" value={filter}
-                   onChange={(e) => setFilter(e.target.value)} aria-label="Filtrer les cartes" />
+            <input type="search" className="input" placeholder={t("Nom ou numéro dans la collection")} value={filter}
+                   onChange={(e) => setFilter(e.target.value)} aria-label={t("Filtrer les cartes")} />
           </div>
           <div className="tiles">
             {cards.map((c) => (
-              <CardTile key={c.id} image={cardImages(c.id, c.image ?? null)} name={c.name} sub={`n° ${c.localId}`}
+              <CardTile key={c.id} image={cardImages(c.id, c.image ?? null)} name={c.name} sub={t('n° {n}', { n: c.localId })}
                         tracked={trackedIds.has(c.id)} onClick={() => onOpen(c.id)} />
             ))}
           </div>
@@ -143,6 +146,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen }) {
 const PAGE = 48;
 
 export function SearchView({ query, trackedIds, onOpen, onOpenSet }) {
+  const lang = useLang();
   const { sets } = useSets();
   const [state, setState] = useState({ cards: null, error: null });
   const [limit, setLimit] = useState(PAGE);
@@ -155,7 +159,7 @@ export function SearchView({ query, trackedIds, onOpen, onOpenSet }) {
       .then((cards) => alive && setState({ cards, error: null }))
       .catch((error) => alive && setState({ cards: null, error }));
     return () => { alive = false; };
-  }, [query]);
+  }, [query, lang]);
 
   const matchingSets = useMemo(() => (sets ? matchSets(sets, query).slice(0, 6) : []), [sets, query]);
   const setName = useMemo(() => new Map((sets || []).map((s) => [s.id, s.name])), [sets]);
@@ -165,15 +169,15 @@ export function SearchView({ query, trackedIds, onOpen, onOpenSet }) {
     <>
       {matchingSets.length > 0 && (
         <section className="section">
-          <h2>Collections</h2>
+          <h2>{t('Collections')}</h2>
           <div className="tiles sets">{matchingSets.map((s) => <SetTile key={s.id} set={s} onClick={() => onOpenSet(s.id)} />)}</div>
         </section>
       )}
       <section className="section">
-        <h2>Cartes {cards ? `(${cards.length})` : ''}</h2>
+        <h2>{t('Cartes')} {cards ? `(${cards.length})` : ''}</h2>
         {error && <ErrorMsg error={error} />}
-        {!cards && !error && <Loading>Recherche de « {query} »…</Loading>}
-        {cards?.length === 0 && <p className="muted state">Aucune carte trouvée pour « {query} ». Essaie le nom anglais (ex. Charizard).</p>}
+        {!cards && !error && <Loading>{t('Recherche de « {q} »…', { q: query })}</Loading>}
+        {cards?.length === 0 && <p className="muted state">{t('Aucune carte trouvée pour « {q} ».', { q: query })}</p>}
         {cards?.length > 0 && (
           <>
             <div className="tiles">
@@ -181,14 +185,14 @@ export function SearchView({ query, trackedIds, onOpen, onOpenSet }) {
                 const setId = c.id.slice(0, c.id.lastIndexOf('-'));
                 return (
                   <CardTile key={c.id} image={cardImages(c.id, c.image ?? null)} name={c.name}
-                            sub={`${setName.get(setId) || setId} · n° ${c.localId}`}
+                            sub={`${setName.get(setId) || setId} · ${t('n° {n}', { n: c.localId })}`}
                             tracked={trackedIds.has(c.id)} onClick={() => onOpen(c.id)} />
                 );
               })}
             </div>
             {cards.length > limit && (
               <button type="button" className="btn more" onClick={() => setLimit((l) => l + PAGE)}>
-                Afficher plus ({cards.length - limit} restantes)
+                {t('Afficher plus ({n} restantes)', { n: cards.length - limit })}
               </button>
             )}
           </>

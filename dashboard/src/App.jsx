@@ -5,12 +5,14 @@ import { buildRows, indexPrices, portfolio, recentAlerts } from '../shared/data.
 import CardModal from './CardModal.jsx';
 import { CollectionsView, SearchView, SetView, WatchlistView } from './views.jsx';
 import InvestView from './InvestView.jsx';
+import { LANGS, setLang, t, useLang } from './i18n.js';
 
 const NONE = new Set();
 const EMPTY_DATA = { watchlist: [], prices: [], alerts: [] };
 const EMPTY = new Map();
 
 export default function App() {
+  const lang = useLang();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState('watchlist');
@@ -80,20 +82,26 @@ export default function App() {
           </button>
           <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); setQuery(input.trim()); }}>
             <input type="search" value={input} onChange={(e) => setInput(e.target.value)}
-                   placeholder="Chercher une carte ou une collection (Charizard, me6, 30th…)" aria-label="Rechercher" />
+                   placeholder={t("Chercher une carte ou une collection (Charizard, me6, 30th…)")} aria-label={t("Rechercher")} />
           </form>
+          <div className="langs" role="group" aria-label={t('Langue')}>
+            {Object.entries(LANGS).map(([k, l]) => (
+              <button key={k} type="button" className={lang === k ? 'on' : ''} aria-pressed={lang === k} title={l.name}
+                      onClick={() => setLang(k)}>{l.label}</button>
+            ))}
+          </div>
         </div>
-        <nav className="tabs" aria-label="Sections">
+        <nav className="tabs" aria-label={t("Sections")}>
           <button type="button" className={!query && tab === 'watchlist' ? 'on' : ''} onClick={() => goTab('watchlist')}>
-            Ma watchlist
+            {t('Ma watchlist')}
           </button>
           <button type="button" className={!query && tab === 'collections' ? 'on' : ''} onClick={() => goTab('collections')}>
-            Collections
+            {t('Collections')}
           </button>
           <button type="button" className={!query && tab === 'invest' ? 'on' : ''} onClick={() => goTab('invest')}>
-            Investir
+            {t('Investir')}
           </button>
-          {query && <span className="tab-search">Résultats pour « {query} » <button type="button" className="link" onClick={() => setInput('')}>effacer</button></span>}
+          {query && <span className="tab-search">{t('Résultats pour « {q} »', { q: query })} <button type="button" className="link" onClick={() => setInput('')}>{t('effacer')}</button></span>}
         </nav>
       </header>
 
@@ -102,9 +110,9 @@ export default function App() {
           <SearchView query={query} trackedIds={tracked} onOpen={setCardId} onOpenSet={showSet} />
         )}
         {!query && tab === 'watchlist' && (
-          error ? <p className="error state">Impossible de charger la watchlist : {error}</p>
+          error ? <p className="error state">{t('Impossible de charger la watchlist : {e}', { e: error })}</p>
             : needCode ? <AccessGate onDone={() => setVersion((v) => v + 1)} />
-              : !computed ? <p className="muted state">Chargement des prix…</p>
+              : !computed ? <p className="muted state">{t('Chargement des prix…')}</p>
                 : <WatchlistView {...computed} onOpen={setCardId} />
         )}
         {!query && tab === 'collections' && (
@@ -117,10 +125,9 @@ export default function App() {
 
         <footer className="muted small">
           {mode === 'api' && !needCode && (
-            <button type="button" className="link small" onClick={() => { setToken(''); setVersion((v) => v + 1); }}>Se déconnecter</button>
+            <button type="button" className="link small" onClick={() => { setToken(''); setVersion((v) => v + 1); }}>{t('Se déconnecter')}</button>
           )}{' '}
-          Données <a href="https://tcgdex.dev">TCGdex</a> : prix Cardmarket (EUR) et TCGplayer (USD).
-          Outil d'aide à la décision, pas un conseil financier.
+          {t('Données')} <a href="https://tcgdex.dev">TCGdex</a>{t('footer.prices')}
         </footer>
       </main>
 
@@ -146,20 +153,20 @@ function AccessGate({ onDone }) {
       onDone();
     } catch (ex) {
       setToken('');
-      setErr(ex.status === 401 ? 'Code incorrect.' : ex.message);
+      setErr(ex.status === 401 ? t('Code incorrect.') : ex.message);
     } finally {
       setBusy(false);
     }
   };
   return (
     <form className="gate card-box" onSubmit={submit}>
-      <h2>Ta watchlist est privée</h2>
-      <p className="muted">Entre ton code d'accès (variable ACCESS_CODE sur Vercel). Il est gardé dans ce navigateur.</p>
+      <h2>{t('Ta watchlist est privée')}</h2>
+      <p className="muted">{t("Entre ton code d'accès (variable ACCESS_CODE sur Vercel). Il est gardé dans ce navigateur.")}</p>
       <input className="input" type="password" autoComplete="current-password" value={code} onChange={(e) => setCode(e.target.value)}
-             aria-label="Code d'accès" placeholder="Code d'accès" />
-      <button type="submit" className="btn btn-primary" disabled={!code.trim() || busy}>{busy ? 'Vérification…' : 'Déverrouiller'}</button>
+             aria-label={t("Code d'accès")} placeholder={t("Code d'accès")} />
+      <button type="submit" className="btn btn-primary" disabled={!code.trim() || busy}>{busy ? t('Vérification…') : t('Déverrouiller')}</button>
       {err && <p className="error">{err}</p>}
-      <p className="muted small">Les onglets Collections et Investir restent accessibles sans code.</p>
+      <p className="muted small">{t('Les onglets Collections et Investir restent accessibles sans code.')}</p>
     </form>
   );
 }
