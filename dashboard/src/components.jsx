@@ -61,7 +61,7 @@ export function Loading({ children = t("La Poké Ball bouge…") }) {
   return (
     <div className="loader state" role="status">
       <span className="ball ball-lg" aria-hidden="true" />
-      <p className="muted">{children}</p>
+      <p className="dialog">{children}</p>
     </div>
   );
 }
@@ -87,6 +87,16 @@ export function ThemeToggle() {
     </div>
   );
 }
+
+// Couleurs des types d'énergie du JCC (noms renvoyés par TCGdex en FR, EN ou ES).
+const TYPE_SLUG = {
+  grass: ['Plante', 'Grass', 'Planta'], fire: ['Feu', 'Fire', 'Fuego'], water: ['Eau', 'Water', 'Agua'],
+  lightning: ['Électrique', 'Lightning', 'Rayo'], psychic: ['Psy', 'Psychic', 'Psíquico'], fighting: ['Combat', 'Fighting', 'Lucha'],
+  darkness: ['Obscurité', 'Darkness', 'Oscura'], metal: ['Métal', 'Metal', 'Metálica'], dragon: ['Dragon', 'Dragón'],
+  colorless: ['Incolore', 'Colorless', 'Incolora'], fairy: ['Fée', 'Fairy', 'Hada'],
+};
+const SLUG_OF = new Map(Object.entries(TYPE_SLUG).flatMap(([k, names]) => names.map((n) => [n, k])));
+export const typeClass = (name) => `chip type-chip type-${SLUG_OF.get(name) || 'other'}`;
 
 export function ErrorMsg({ error }) {
   return <p className="error state">{t("Le Pokédex ne répond plus (TCGdex) : {e}", { e: String(error?.message || error) })}</p>;

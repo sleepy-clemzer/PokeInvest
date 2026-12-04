@@ -88,7 +88,9 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <button type="button" className="brand" onClick={() => goTab('watchlist')}>
-            <span className="ball" aria-hidden="true" />PokeInvest
+            <span className="dex-lens" aria-hidden="true" />
+            <span className="dex-leds" aria-hidden="true"><i /><i /><i /></span>
+            <span className="brand-name">PokeInvest</span>
           </button>
           <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); setQuery(input.trim()); }}>
             <input type="search" value={input} onChange={(e) => setInput(e.target.value)}
@@ -155,6 +157,7 @@ export default function App() {
 
         <footer className="muted small">
           {t('Données')} <a href="https://tcgdex.dev">TCGdex</a>{t('footer.prices')}
+          <br />{t('footer.fan')}
         </footer>
       </main>
 

@@ -3,7 +3,7 @@ import { cardImage, getCard, watchlistEntry } from './tcgdex.js';
 import { chartData, indexPrices, variation } from '../shared/data.js';
 import { api, watchApi } from './api.js';
 import { cardImages, setLogos } from '../shared/images.js';
-import { Delta, ErrorMsg, Img, Loading, eur, usd } from './components.jsx';
+import { Delta, ErrorMsg, Img, Loading, eur, usd, typeClass } from './components.jsx';
 import PriceChart from './PriceChart.jsx';
 import { getLang, t, useLang } from './i18n.js';
 
@@ -140,7 +140,7 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
               <div className="chips">
                 {card.rarity && card.rarity !== 'None' && <span className="chip">{card.rarity}</span>}
                 {card.hp && <span className="chip">{t('{hp} PV', { hp: card.hp })}</span>}
-                {card.types?.map((ty) => <span key={ty} className="chip">{ty}</span>)}
+                {card.types?.map((ty) => <span key={ty} className={typeClass(ty)}>{ty}</span>)}
                 {card.illustrator && <span className="chip">{t('Illustration : {name}', { name: card.illustrator })}</span>}
               </div>
 
