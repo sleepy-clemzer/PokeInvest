@@ -1,4 +1,5 @@
 // Calculs purs du dashboard (sans React), testés avec `npm test`.
+import { cardImages } from './images.js';
 
 /** Frais estimés à la revente (commission marketplace + port), appliqués à la plus-value nette. */
 export const SELL_FEE_RATE = 0.15;
@@ -76,7 +77,7 @@ export function buildRows(watchlist, series) {
     return {
       id: card.id,
       nom: card.nom || card.id,
-      image: imageUrl(card.id),
+      image: cardImages(card.id, card.image),
       price,
       lastDate: last?.date ?? null,
       tcgPrice: tcg ? tcg[tcg.length - 1].price : null,

@@ -60,6 +60,12 @@ export const marketMeta = (db: Db) =>
 
 export const marketCards = (db: Db) => db.collection<CardDoc>(C.cards).find().toArray();
 
+/** Image TCGdex des cartes connues du marché : id → base d'image, ou null si TCGdex n'en a pas. */
+export async function cardImages(db: Db, ids: string[]) {
+  const docs = await db.collection<CardDoc>(C.cards).find({ _id: { $in: ids } }, { projection: { image: 1 } }).toArray();
+  return new Map(docs.map((d) => [d._id, d.image ?? null]));
+}
+
 export async function replaceMarket(db: Db, cards: CardDoc[], meta: { date: string; usdEur?: number; minPrice?: number }) {
   const col = db.collection<CardDoc>(C.cards);
   for (let i = 0; i < cards.length; i += 1000) {

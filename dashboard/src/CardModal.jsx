@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cardImage, getCard, watchlistEntry } from './tcgdex.js';
 import { chartData, indexPrices, variation } from '../shared/data.js';
 import { api, watchApi } from './api.js';
+import { cardImages, setLogos } from '../shared/images.js';
 import { Delta, ErrorMsg, Img, Loading, eur, usd } from './components.jsx';
 import PriceChart from './PriceChart.jsx';
 
@@ -123,12 +124,12 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
         {card && (
           <div className="modal-body">
             <div className="modal-img-wrap">
-              <Img src={cardImage(card.image, 'high')} alt={card.name} className="modal-img" />
+              <Img src={cardImages(card.id, card.image ?? null, 'high')} alt={card.name} className="modal-img" />
             </div>
             <div className="modal-info">
               <h2>{card.name}</h2>
               <p className="modal-set">
-                {card.set?.logo && <Img src={`${card.set.logo}.webp`} alt="" className="modal-set-logo" />}
+                {card.set && <Img src={setLogos(card.set)} alt="" className="modal-set-logo" />}
                 <span>
                   {card.set?.name} · n° {card.localId}
                   {card.set?.cardCount?.official ? `/${card.set.cardCount.official}` : ''}
