@@ -11,12 +11,14 @@ export async function dashboard(db: Db) {
   const docs = await repo.listWatch(db);
   const ids = docs.map((d) => d._id);
   const to = today();
-  const [prices, alerts] = await Promise.all([
+  const [prices, alerts, images] = await Promise.all([
     ids.length ? repo.priceRows(db, ids, to, 90) : Promise.resolve([]),
     repo.recentAlertsFrom(db, daysBefore(to, 30)),
+    repo.cardImages(db, ids),
   ]);
   return {
-    watchlist: docs.map(({ _id, ...w }) => ({ id: _id, ...w })),
+    // image TCGdex connue grâce au scan du marché (null = TCGdex n'en a pas → repli pokemontcg.io côté front)
+    watchlist: docs.map(({ _id, ...w }) => ({ id: _id, ...w, ...(images.has(_id) ? { image: images.get(_id) } : {}) })),
     prices,
     alerts: alerts.map(({ _id, ...a }) => a),
   };

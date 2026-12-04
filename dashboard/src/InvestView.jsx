@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadMarket } from './loader.js';
 import { watchApi } from './api.js';
-import { cardImage } from './tcgdex.js';
+import { cardImages } from '../shared/images.js';
 import {
   CRITERIA, HORIZONS, PROFILES, SELL_FEES, buildPlan, marketIndex, movers30, reasons, scenarios, sellerLinks, shipping,
 } from '../shared/invest.js';
@@ -97,7 +97,7 @@ function Pick({ p, i, onReplace, onOpen, backend }) {
   return (
     <article className="pick">
       <button type="button" className="pick-img" onClick={() => onOpen(c.id)} aria-label={`Fiche de ${c.name}`}>
-        <Img src={cardImage(c.image)} alt="" className="tile-img" />
+        <Img src={cardImages(c.id, c.image ?? null)} alt="" className="tile-img" />
       </button>
       <div className="pick-body">
         <header className="pick-head">

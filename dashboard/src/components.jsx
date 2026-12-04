@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { setLogos } from '../shared/images.js';
 
 export const eur = (v) => (v == null ? '–' : v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }));
 export const usd = (v) => (v == null ? '–' : v.toLocaleString('fr-FR', { style: 'currency', currency: 'USD' }));
@@ -15,11 +16,15 @@ export function Delta({ value, label }) {
   );
 }
 
-/** Image avec repli propre si elle manque ou ne charge pas. */
+/** Image avec replis : `src` peut être une liste d'adresses, essayées dans l'ordre jusqu'à ce qu'une charge. */
 export function Img({ src, alt, className }) {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) return <div className={`${className} img-fallback`} aria-hidden="true">?</div>;
-  return <img src={src} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />;
+  const list = (Array.isArray(src) ? src : [src]).filter(Boolean);
+  const key = list.join('|');
+  const [state, setState] = useState({ key, i: 0 });
+  const i = state.key === key ? state.i : 0;
+  if (i >= list.length) return <div className={`${className} img-fallback`} aria-hidden="true">?</div>;
+  return <img key={list[i]} src={list[i]} alt={alt} className={className} loading="lazy" referrerPolicy="no-referrer"
+              onError={() => setState({ key, i: i + 1 })} />;
 }
 
 export function CardTile({ image, name, sub, price, variation, tracked, onClick }) {
@@ -42,7 +47,7 @@ export function CardTile({ image, name, sub, price, variation, tracked, onClick 
 export function SetTile({ set, onClick }) {
   return (
     <button type="button" className="set-tile" onClick={onClick}>
-      <Img src={set.logo ? `${set.logo}.webp` : null} alt="" className="set-logo" />
+      <Img src={setLogos(set)} alt="" className="set-logo" />
       <span className="tile-name">{set.name}</span>
       <span className="tile-sub">{set.id} · {set.cardCount?.total ?? '?'} cartes</span>
     </button>

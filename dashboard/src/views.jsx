@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { cardImage, getSet, listSets, matchSets, searchCards } from './tcgdex.js';
-import { CardTile, ErrorMsg, Loading, SetTile, eur } from './components.jsx';
+import { getSet, listSets, matchSets, searchCards } from './tcgdex.js';
+import { cardImages, setLogos } from '../shared/images.js';
+import { CardTile, ErrorMsg, Img, Loading, SetTile, eur } from './components.jsx';
 
 /* ---------- Ma watchlist ---------- */
 
@@ -111,7 +112,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen }) {
       {set && (
         <>
           <header className="set-header">
-            {set.logo && <img src={`${set.logo}.webp`} alt="" className="set-header-logo" />}
+            <Img src={setLogos(set)} alt="" className="set-header-logo" />
             <div>
               <h2>{set.name}</h2>
               <p className="muted">
@@ -127,7 +128,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen }) {
           </div>
           <div className="tiles">
             {cards.map((c) => (
-              <CardTile key={c.id} image={cardImage(c.image)} name={c.name} sub={`n° ${c.localId}`}
+              <CardTile key={c.id} image={cardImages(c.id, c.image ?? null)} name={c.name} sub={`n° ${c.localId}`}
                         tracked={trackedIds.has(c.id)} onClick={() => onOpen(c.id)} />
             ))}
           </div>
@@ -179,7 +180,7 @@ export function SearchView({ query, trackedIds, onOpen, onOpenSet }) {
               {cards.slice(0, limit).map((c) => {
                 const setId = c.id.slice(0, c.id.lastIndexOf('-'));
                 return (
-                  <CardTile key={c.id} image={cardImage(c.image)} name={c.name}
+                  <CardTile key={c.id} image={cardImages(c.id, c.image ?? null)} name={c.name}
                             sub={`${setName.get(setId) || setId} · n° ${c.localId}`}
                             tracked={trackedIds.has(c.id)} onClick={() => onOpen(c.id)} />
                 );
