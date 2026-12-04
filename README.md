@@ -63,6 +63,12 @@ le commit quotidien, sans redéploiement (cache GitHub de quelques minutes).
 cd dashboard && npm install && npm run dev   # utilise la copie locale de data/
 ```
 
+### Déployer sur Vercel
+
+1. Sur [vercel.com/new](https://vercel.com/new), importer le repo `sleepy-clemzer/PokeInvest`.
+2. **Root Directory** : `dashboard` (le reste est lu dans `dashboard/vercel.json`).
+3. Deploy. Chaque push sur `main` redéploie ; les prix, eux, sont lus en direct sur GitHub.
+
 ## Ajouter une carte
 
 1. Trouver son identifiant TCGdex : `https://api.tcgdex.net/v2/en/cards/<set>-<numéro>`

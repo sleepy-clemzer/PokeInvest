@@ -32,7 +32,7 @@ function Chart({ data, lines, currency, height, t }) {
         <CartesianGrid stroke={t.grid} vertical={false} />
         <XAxis dataKey="date" tickFormatter={shortDate} stroke={t.ink} tick={{ fill: t.ink, fontSize: 12 }}
                tickLine={false} axisLine={{ stroke: t.grid }} minTickGap={24} />
-        <YAxis tickFormatter={fmt} stroke={t.ink} tick={{ fill: t.ink, fontSize: 12 }} width={64}
+        <YAxis tickFormatter={fmt} stroke={t.ink} tick={{ fill: t.ink, fontSize: 12 }} width={84}
                tickLine={false} axisLine={false} domain={['auto', 'auto']} />
         <Tooltip
           labelFormatter={(d) => new Date(d).toLocaleDateString('fr-FR')}
