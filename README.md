@@ -98,6 +98,11 @@ le commit quotidien, sans redéploiement (cache GitHub de quelques minutes).
   de scénarios, une checklist d'achat et les liens vers Cardmarket, eBay et TCGplayer. Aucune vente sur le site.
   Données : `data/market.json` et `data/market/AAAA-MM.csv`, produits chaque nuit par `market.yml`.
 
+- **Taux de drop** : pour 22 extensions Écarlate et Violet et Méga-Évolution, chances par rareté et par carte
+  (source : articles « Pull Rates » de TCGplayer, échantillons de 700 à 8 500 boosters, `shared/pullrates.json`),
+  valeur moyenne d'un booster, simulateur (1 booster, ETB, display) et coût moyen pour tirer chaque carte recherchée
+  comparé à son prix à l'unité. Le scan garde le prix de toutes les cartes de ces extensions (`setcards`).
+
 La recherche, les collections et les fiches interrogent l'API TCGdex directement depuis le navigateur.
 
 ```bash

@@ -6,6 +6,7 @@ export const COLLECTIONS = {
   watchlist: 'watchlist', // cartes suivies : prix d'achat, seuil, prix visé
   alerts: 'alerts', // alertes déclenchées
   meta: 'meta', // { _id: 'market', date, usdEur, minPrice }
+  setcards: 'setcards', // toutes les cartes des extensions de la page « Taux de drop » (prix même sous 10 €)
 } as const;
 
 export interface CardDoc {
@@ -20,6 +21,17 @@ export interface CardDoc {
   image?: string;
   cm: { trend?: number; avg1?: number; avg7?: number; avg30?: number; low?: number };
   usd?: number;
+  updated: string;
+}
+
+export interface SetCardDoc {
+  _id: string;
+  set: string;
+  name: string;
+  localId?: string;
+  rarity: string;
+  image?: string;
+  trend?: number;
   updated: string;
 }
 

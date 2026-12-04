@@ -25,13 +25,30 @@ public final class MarketScanApp {
         System.out.println("Taux USD→EUR : " + (usdEur == null ? "indisponible" : usdEur));
 
         long start = System.currentTimeMillis();
-        MarketScanner.Result r = new MarketScanner(new HttpJsonFetcher(base, delay)).run(dataDir, today, usdEur);
+        java.util.Set<String> tracked = trackedSets(Path.of(env("PULLRATES_FILE", "dashboard/shared/pullrates.json")));
+        System.out.println("Extensions suivies pour les taux de drop : " + tracked.size());
+        MarketScanner.Result r = new MarketScanner(new HttpJsonFetcher(base, delay)).run(dataDir, today, usdEur, tracked);
         System.out.printf("Scan terminé en %d min : %d cartes au catalogue, %d interrogées, %d ≥ 10 €, %d échecs%n",
                 (System.currentTimeMillis() - start) / 60000, r.catalog(), r.scanned(), r.kept(), r.failures());
         if (r.scanned() > 0 && r.failures() > r.scanned() / 2) {
             System.err.println("Plus de la moitié des appels ont échoué.");
             System.exit(1);
         }
+    }
+
+    /** Extensions listées dans pullrates.json (et celles dont elles tirent des cartes, ex. 30th-c). */
+    static java.util.Set<String> trackedSets(Path file) {
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        try {
+            JsonNode root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(file.toFile());
+            for (JsonNode s : root.path("sets")) {
+                ids.add(s.path("set").asText());
+                s.path("rates").forEach(r -> { if (r.hasNonNull("fromSet")) ids.add(r.get("fromSet").asText()); });
+            }
+        } catch (Exception e) {
+            System.err.println("pullrates.json illisible (" + file + ") : " + e.getMessage());
+        }
+        return ids;
     }
 
     static BigDecimal fetchUsdEur(String url) {

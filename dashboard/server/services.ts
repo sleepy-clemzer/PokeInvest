@@ -3,6 +3,8 @@ import type { Db } from 'mongodb';
 import * as repo from './repo.js';
 import { daysBefore, docToMarketEntry, parseWatchInput } from './model.js';
 import { HttpError } from './http.js';
+// @ts-ignore module JS partagé avec le front
+import { DATA, findSet, summary } from '../shared/pullrates.js';
 
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); // AAAA-MM-JJ
 
@@ -60,4 +62,24 @@ export async function market(db: Db) {
 /** Historique d'une carte sur un an (toutes métriques connues). */
 export async function cardHistory(db: Db, id: string) {
   return { id, prices: await repo.priceRows(db, [id], today(), 365) };
+}
+
+/* ---------- Taux de drop ---------- */
+
+const linkedSets = (entry: any): string[] => [entry.set, ...entry.rates.filter((r: any) => r.fromSet).map((r: any) => r.fromSet)];
+const plainCards = (docs: any[]) => docs.map(({ _id, ...c }) => ({ id: _id, ...c }));
+
+export async function pullRatesList(db: Db) {
+  const all = plainCards(await repo.setCards(db));
+  return {
+    updated: DATA.updated,
+    defaultPackPrice: DATA.defaultPackPrice,
+    sets: DATA.sets.map((s: any) => summary(s, all.filter((c) => linkedSets(s).includes(c.set)))),
+  };
+}
+
+export async function pullRatesSet(db: Db, id: string) {
+  const entry = findSet(id);
+  if (!entry) throw new HttpError(404, 'pas de taux connus pour cette extension');
+  return { ...entry, defaultPackPrice: DATA.defaultPackPrice, cards: plainCards(await repo.setCards(db, linkedSets(entry))) };
 }

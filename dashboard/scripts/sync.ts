@@ -31,6 +31,11 @@ export async function exportFiles(db: Db, dir: string) {
   writeFileSync(join(dir, 'alerts.csv'), ['date,card_id,type,price,variation_pct,message',
     ...alerts.reverse().map((a) => `${a.date},${a.card_id},${a.type},${a.price.toFixed(2)},${a.variation_pct ?? ''},${q(a.message)}`)].join('\n') + '\n');
 
+  const sc = await repo.setCards(db);
+  if (sc.length) {
+    writeFileSync(join(dir, 'setcards.json'), `{"cards":[\n${sc.map(({ _id, ...c }) => JSON.stringify({ id: _id, ...c })).join(',\n')}\n]}\n`);
+  }
+
   const meta = await repo.marketMeta(db);
   if (meta) {
     const cards = (await repo.marketCards(db)).map(docToMarketEntry);
@@ -71,7 +76,13 @@ export async function importFiles(db: Db, dir: string) {
     const m = JSON.parse(readFileSync(marketFile, 'utf8'));
     market = await repo.replaceMarket(db, m.cards.map(marketEntryToDoc), { date: m.date, usdEur: m.usdEur, minPrice: m.minPrice });
   }
-  return { priceRows: prices.length + marketRows.length, written, alerts, market };
+  let setcards = 0;
+  const setCardsFile = join(dir, 'setcards.json');
+  if (existsSync(setCardsFile)) {
+    const { cards } = JSON.parse(readFileSync(setCardsFile, 'utf8'));
+    setcards = await repo.upsertSetCards(db, cards.map(({ id, ...c }: any) => ({ _id: id, ...c })));
+  }
+  return { priceRows: prices.length + marketRows.length, written, alerts, market, setcards };
 }
 
 export async function migrate(db: Db, dir: string) {

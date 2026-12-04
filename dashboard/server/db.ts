@@ -35,5 +35,6 @@ export async function ensureIndexes(db: Db) {
     db.collection(COLLECTIONS.history).createIndex({ card: 1, month: 1 }),
     db.collection(COLLECTIONS.history).createIndex({ month: 1 }),
     db.collection(COLLECTIONS.alerts).createIndex({ date: -1 }),
+    db.collection(COLLECTIONS.setcards).createIndex({ set: 1 }),
   ]);
 }
