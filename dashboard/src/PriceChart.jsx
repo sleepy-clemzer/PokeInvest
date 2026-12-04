@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { fmtDate, locale, t as tr } from './i18n.js';
 import {
   CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
@@ -21,8 +22,8 @@ function useTheme() {
   return dark ? THEMES.dark : THEMES.light;
 }
 
-const shortDate = (d) => new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
-const money = (currency) => (v) => v.toLocaleString('fr-FR', { style: 'currency', currency, maximumFractionDigits: 0 });
+const shortDate = (d) => fmtDate(d, { day: '2-digit', month: 'short' });
+const money = (currency) => (v) => v.toLocaleString(locale(), { style: 'currency', currency, maximumFractionDigits: 0 });
 
 function Chart({ data, lines, currency, height, t }) {
   const fmt = money(currency);
@@ -35,7 +36,7 @@ function Chart({ data, lines, currency, height, t }) {
         <YAxis tickFormatter={fmt} stroke={t.ink} tick={{ fill: t.ink, fontSize: 12 }} width={84}
                tickLine={false} axisLine={false} domain={['auto', 'auto']} />
         <Tooltip
-          labelFormatter={(d) => new Date(d).toLocaleDateString('fr-FR')}
+          labelFormatter={(d) => fmtDate(d)}
           formatter={(v, name) => [fmt(v), name]}
           contentStyle={{ background: t.surface, border: `1px solid ${t.grid}`, borderRadius: 8 }}
           cursor={{ stroke: t.ink, strokeDasharray: '3 3' }}
@@ -61,8 +62,7 @@ export default function PriceChart({ data, compact = false }) {
   if (data.cardmarket.length < 2) {
     return (
       <p className="muted">
-        Historique en construction : la courbe apparaît après deux jours de collecte
-        ({data.cardmarket.length} point pour l'instant).
+        {tr("Historique en construction : la courbe apparaît après deux jours de collecte ({n} point pour l'instant).", { n: data.cardmarket.length })}
       </p>
     );
   }
@@ -70,8 +70,8 @@ export default function PriceChart({ data, compact = false }) {
     <div>
       <h3 className="chart-title">Cardmarket (EUR)</h3>
       <Chart data={data.cardmarket} currency="EUR" height={compact ? 180 : 260} t={t} lines={[
-        { key: 'trend', name: 'Prix trend', color: t.s1 },
-        { key: 'avg30', name: 'Moyenne 30 j', color: t.s2, dashed: true },
+        { key: 'trend', name: tr('Prix tendance'), color: t.s1 },
+        { key: 'avg30', name: tr('Moyenne 30 j'), color: t.s2, dashed: true },
       ]} />
       {data.tcgplayer.length > 1 && (
         <>

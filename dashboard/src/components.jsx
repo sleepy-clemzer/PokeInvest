@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { setLogos } from '../shared/images.js';
+import { fmtMoney, getLang, locale, t } from './i18n.js';
 
-export const eur = (v) => (v == null ? '–' : v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }));
-export const usd = (v) => (v == null ? '–' : v.toLocaleString('fr-FR', { style: 'currency', currency: 'USD' }));
+export const eur = (v) => fmtMoney(v, 'EUR');
+export const usd = (v) => fmtMoney(v, 'USD');
 
 /** Variation signée avec flèche : le sens ne repose jamais sur la couleur seule. */
 export function Delta({ value, label }) {
@@ -11,7 +12,7 @@ export function Delta({ value, label }) {
   const arrow = value > 0 ? '▲' : value < 0 ? '▼' : '=';
   return (
     <span className={`delta ${cls}`}>
-      {arrow} {value > 0 ? '+' : ''}{value.toFixed(1).replace('.', ',')} %{label ? ` ${label}` : ''}
+      {arrow} {value > 0 ? '+' : ''}{value.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}{getLang() === 'en' ? '%' : ' %'}{label ? ` ${label}` : ''}
     </span>
   );
 }
@@ -39,7 +40,7 @@ export function CardTile({ image, name, sub, price, variation, tracked, onClick 
           <Delta value={variation} />
         </span>
       )}
-      {tracked && <span className="badge" title="Dans ta watchlist">Suivie</span>}
+      {tracked && <span className="badge" title={t("Dans ta watchlist")}>{t('Suivie')}</span>}
     </button>
   );
 }
@@ -49,15 +50,15 @@ export function SetTile({ set, onClick }) {
     <button type="button" className="set-tile" onClick={onClick}>
       <Img src={setLogos(set)} alt="" className="set-logo" />
       <span className="tile-name">{set.name}</span>
-      <span className="tile-sub">{set.id} · {set.cardCount?.total ?? '?'} cartes</span>
+      <span className="tile-sub">{t('{id} · {n} cartes', { id: set.id, n: set.cardCount?.total ?? '?' })}</span>
     </button>
   );
 }
 
-export function Loading({ children = 'Chargement…' }) {
+export function Loading({ children = t('Chargement…') }) {
   return <p className="muted state">{children}</p>;
 }
 
 export function ErrorMsg({ error }) {
-  return <p className="error state">Impossible de joindre TCGdex : {String(error?.message || error)}</p>;
+  return <p className="error state">{t('Impossible de joindre TCGdex : {e}', { e: String(error?.message || error) })}</p>;
 }

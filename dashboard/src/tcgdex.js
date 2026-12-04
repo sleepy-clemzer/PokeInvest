@@ -1,20 +1,32 @@
 // Client navigateur de l'API TCGdex (gratuite, sans clé, CORS ouvert) : https://tcgdex.dev
 
-export const API = (import.meta.env?.VITE_TCGDEX_API || 'https://api.tcgdex.net/v2/en').replace(/\/$/, '');
+import { getLang } from './i18n.js';
+
+// Racine de l'API sans la langue (VITE_TCGDEX_API peut encore finir par /en : on l'enlève).
+export const API_ROOT = (import.meta.env?.VITE_TCGDEX_API || 'https://api.tcgdex.net/v2').replace(/\/(en|fr|es)?\/?$/, '');
 const POCKET_SERIE = 'tcgp'; // Pokémon TCG Pocket (jeu mobile) : exclu des collections
 
 const cache = new Map();
 
-async function get(path) {
-  if (cache.has(path)) return cache.get(path);
-  const p = fetch(`${API}${path}`).then((res) => {
+async function get(path, lang = 'en') {
+  const url = `${API_ROOT}/${lang}${path}`;
+  if (cache.has(url)) return cache.get(url);
+  const p = fetch(url).then((res) => {
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`TCGdex HTTP ${res.status}`);
     return res.json();
   });
-  cache.set(path, p);
-  p.catch(() => cache.delete(path));
+  cache.set(url, p);
+  p.catch(() => cache.delete(url));
   return p;
+}
+
+/** Même requête dans la langue du site et en anglais (référence la plus complète). */
+async function both(path) {
+  const lang = getLang();
+  if (lang === 'en') return [null, await get(path, 'en')];
+  const [local, en] = await Promise.all([get(path, lang).catch(() => null), get(path, 'en').catch(() => null)]);
+  return [local, en];
 }
 
 /** Image d'une carte : l'API donne une base sans extension. */
@@ -37,25 +49,46 @@ export function matchSets(sets, query) {
   });
 }
 
-/** Toutes les collections, de la plus récente à la plus ancienne, sans TCG Pocket. */
+/** Toutes les collections (noms et logos traduits quand ils existent), plus récentes d'abord, sans TCG Pocket. */
 export async function listSets() {
-  const [sets, pocket] = await Promise.all([get('/sets'), get(`/series/${POCKET_SERIE}`).catch(() => null)]);
+  const [[local, en], pocket] = await Promise.all([both('/sets'), get(`/series/${POCKET_SERIE}`).catch(() => null)]);
   const excluded = new Set((pocket?.sets || []).map((s) => s.id));
-  return (sets || []).filter((s) => !excluded.has(s.id)).reverse();
+  const tr = new Map((local || []).map((s) => [s.id, s]));
+  return (en || local || [])
+    .filter((s) => !excluded.has(s.id))
+    .map((s) => ({ ...s, name: tr.get(s.id)?.name || s.name, logo: tr.get(s.id)?.logo || s.logo }))
+    .reverse();
 }
 
-/** Une collection avec ses cartes (id, localId, name, image). */
-export const getSet = (id) => get(`/sets/${encodeURIComponent(id)}`);
+/** Une collection avec ses cartes (id, localId, name, image), traduite quand c'est possible. */
+export async function getSet(id) {
+  const [local, en] = await both(`/sets/${encodeURIComponent(id)}`);
+  if (!local || !en) return local || en;
+  const tr = new Map((local.cards || []).map((c) => [c.id, c]));
+  return {
+    ...en, ...local,
+    cards: (en.cards || []).map((c) => ({ ...c, name: tr.get(c.id)?.name || c.name, image: tr.get(c.id)?.image || c.image })),
+  };
+}
 
-/** Fiche complète d'une carte (rareté, illustrateur, set, prix Cardmarket/TCGplayer…). */
-export const getCard = (id) => get(`/cards/${encodeURIComponent(id)}`);
+/** Fiche complète d'une carte ; les prix viennent de la version anglaise si la traduction n'en a pas. */
+export async function getCard(id) {
+  const [local, en] = await both(`/cards/${encodeURIComponent(id)}`);
+  if (!local) return en;
+  return { ...local, image: local.image || en?.image, pricing: local.pricing || en?.pricing, set: local.set || en?.set };
+}
 
-/** Recherche par nom (contient, insensible à la casse), plus récentes d'abord. */
+/** Recherche par nom dans la langue du site et en anglais (« Dracaufeu » comme « Charizard »), plus récentes d'abord. */
 export async function searchCards(query) {
   const q = query.trim();
   if (q.length < 2) return [];
-  const cards = await get(`/cards?name=${encodeURIComponent(q)}`);
-  return (cards || []).slice().reverse();
+  const [local, en] = await both(`/cards?name=${encodeURIComponent(q)}`);
+  const seen = new Set();
+  const merged = [];
+  for (const c of [...(local || []).slice().reverse(), ...(en || []).slice().reverse()]) {
+    if (!seen.has(c.id)) { seen.add(c.id); merged.push(c); }
+  }
+  return merged;
 }
 
 /** Ligne à coller dans data/watchlist.json pour suivre une carte. */

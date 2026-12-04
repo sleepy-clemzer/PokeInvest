@@ -5,6 +5,7 @@ import { api, watchApi } from './api.js';
 import { cardImages, setLogos } from '../shared/images.js';
 import { Delta, ErrorMsg, Img, Loading, eur, usd } from './components.jsx';
 import PriceChart from './PriceChart.jsx';
+import { getLang, t, useLang } from './i18n.js';
 
 const GITHUB_EDIT = 'https://github.com/sleepy-clemzer/PokeInvest/edit/main/data/watchlist.json';
 
@@ -34,12 +35,12 @@ function WatchEditor({ entry, backend, onDone }) {
     e.preventDefault();
     try {
       await watchApi.edit(entry.id, form);
-      setMsg('Enregistré.');
+      setMsg(t('Enregistré.'));
       backend.reload();
-    } catch (ex) { setMsg(`Échec : ${ex.message}`); }
+    } catch (ex) { setMsg(t('Échec : {e}', { e: ex.message })); }
   };
   const remove = async () => {
-    try { await watchApi.remove(entry.id); backend.reload(); onDone(); } catch (ex) { setMsg(`Échec : ${ex.message}`); }
+    try { await watchApi.remove(entry.id); backend.reload(); onDone(); } catch (ex) { setMsg(t('Échec : {e}', { e: ex.message })); }
   };
   const field = (k, label) => (
     <label>{label}
@@ -49,13 +50,13 @@ function WatchEditor({ entry, backend, onDone }) {
   return (
     <form onSubmit={save}>
       <div className="watch-edit">
-        {field('achat', "Prix d'achat (€)")}
-        {field('alerte', 'Alerte variation (%)')}
-        {field('prixMax', 'Prix visé (€)')}
+        {field('achat', t("Prix d'achat (€)"))}
+        {field('alerte', t('Alerte variation (%)'))}
+        {field('prixMax', t('Prix visé (€)'))}
       </div>
       <div className="actions">
-        <button type="submit" className="btn btn-primary">Enregistrer</button>
-        <button type="button" className="btn btn-danger" onClick={remove}>Ne plus suivre</button>
+        <button type="submit" className="btn btn-primary">{t('Enregistrer')}</button>
+        <button type="button" className="btn btn-danger" onClick={remove}>{t('Ne plus suivre')}</button>
       </div>
       {msg && <p className="hint">{msg}</p>}
     </form>
@@ -63,6 +64,7 @@ function WatchEditor({ entry, backend, onDone }) {
 }
 
 export default function CardModal({ cardId, entry, series: watchSeries, backend, onClose }) {
+  const lang = useLang();
   const tracked = Boolean(entry);
   const [remoteSeries, setRemoteSeries] = useState(null);
   useEffect(() => {
@@ -78,8 +80,8 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
 
   useEffect(() => {
     setCard(null); setError(null);
-    getCard(cardId).then((c) => (c ? setCard(c) : setError('carte introuvable'))).catch(setError);
-  }, [cardId]);
+    getCard(cardId).then((c) => (c ? setCard(c) : setError(t('carte introuvable')))).catch(setError);
+  }, [cardId, lang]);
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -117,10 +119,10 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={card?.name || 'Fiche carte'}>
-        <button ref={closeRef} type="button" className="modal-close" onClick={onClose} aria-label="Fermer">×</button>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={card?.name || t('Fiche carte')}>
+        <button ref={closeRef} type="button" className="modal-close" onClick={onClose} aria-label={t("Fermer")}>×</button>
         {error && <ErrorMsg error={error} />}
-        {!card && !error && <Loading>Chargement de la carte…</Loading>}
+        {!card && !error && <Loading>{t('Chargement de la carte…')}</Loading>}
         {card && (
           <div className="modal-body">
             <div className="modal-img-wrap">
@@ -131,62 +133,61 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
               <p className="modal-set">
                 {card.set && <Img src={setLogos(card.set)} alt="" className="modal-set-logo" />}
                 <span>
-                  {card.set?.name} · n° {card.localId}
+                  {card.set?.name} · {t('n° {n}', { n: card.localId })}
                   {card.set?.cardCount?.official ? `/${card.set.cardCount.official}` : ''}
                 </span>
               </p>
               <div className="chips">
                 {card.rarity && card.rarity !== 'None' && <span className="chip">{card.rarity}</span>}
-                {card.hp && <span className="chip">{card.hp} PV</span>}
-                {card.types?.map((t) => <span key={t} className="chip">{t}</span>)}
-                {card.illustrator && <span className="chip">Illustration : {card.illustrator}</span>}
+                {card.hp && <span className="chip">{t('{hp} PV', { hp: card.hp })}</span>}
+                {card.types?.map((ty) => <span key={ty} className="chip">{ty}</span>)}
+                {card.illustrator && <span className="chip">{t('Illustration : {name}', { name: card.illustrator })}</span>}
               </div>
 
               <section className="price-box">
                 <div className="price-main">
-                  <span className="stat-label">Cardmarket (tendance)</span>
+                  <span className="stat-label">{t('Cardmarket (tendance)')}</span>
                   <span className="price-big">{eur(cm?.trend ?? cm?.avg)}</span>
                   {trend && (
                     <span className="price-deltas">
-                      <Delta value={variation(trend, 7)} label="sur 7 j" />
-                      <Delta value={variation(trend, 30)} label="sur 30 j" />
+                      <Delta value={variation(trend, 7)} label={t('sur 7 j')} />
+                      <Delta value={variation(trend, 30)} label={t('sur 30 j')} />
                     </span>
                   )}
                 </div>
                 <div className="stats">
-                  <Stat label="Moyenne 7 j" value={eur(cm?.avg7)} />
-                  <Stat label="Moyenne 30 j" value={eur(cm?.avg30)} />
-                  <Stat label="Prix bas" value={eur(cm?.low)} />
+                  <Stat label={t('Moyenne 7 j')} value={eur(cm?.avg7)} />
+                  <Stat label={t('Moyenne 30 j')} value={eur(cm?.avg30)} />
+                  <Stat label={t('Prix bas')} value={eur(cm?.low)} />
                   <Stat label={`TCGplayer${tcg ? ` (${tcg.variant})` : ''}`} value={usd(tcg?.price)} />
                 </div>
-                {!cm && !tcg && <p className="muted">Aucun prix publié pour cette carte.</p>}
+                {!cm && !tcg && <p className="muted">{t('Aucun prix publié pour cette carte.')}</p>}
               </section>
 
               {history.cardmarket.length >= 2 ? (
                 <PriceChart data={history} compact />
               ) : tracked ? (
-                <p className="muted small">Carte suivie : la courbe apparaît après deux jours de collecte.</p>
+                <p className="muted small">{t('Carte suivie : la courbe apparaît après deux jours de collecte.')}</p>
               ) : (
-                <p className="muted small">L'historique des prix est enregistré chaque jour pour les cartes de ta watchlist et les cartes à 10 € ou plus.</p>
+                <p className="muted small">{t("L'historique des prix est enregistré chaque jour pour les cartes de ta watchlist et les cartes à 10 € ou plus.")}</p>
               )}
 
               <div className="actions">
-                <a className="btn" href={`https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(card.name)}`}
-                   target="_blank" rel="noreferrer">Voir sur Cardmarket</a>
+                <a className="btn" href={`https://www.cardmarket.com/${getLang()}/Pokemon/Products/Search?searchString=${encodeURIComponent(card.name)}`}
+                   target="_blank" rel="noreferrer">{t('Voir sur Cardmarket')}</a>
                 {tracked
-                  ? <span className="btn btn-done">✓ Dans ta watchlist</span>
+                  ? <span className="btn btn-done">{t('✓ Dans ta watchlist')}</span>
                   : backend.mode === 'api' && !backend.canWrite
-                    ? <span className="muted small">Entre ton code d'accès (onglet Ma watchlist) pour suivre des cartes.</span>
-                  : <button type="button" className="btn btn-primary" onClick={follow}>Suivre cette carte</button>}
+                    ? <span className="muted small">{t("Entre ton code d'accès (onglet Ma watchlist) pour suivre des cartes.")}</span>
+                  : <button type="button" className="btn btn-primary" onClick={follow}>{t('Suivre cette carte')}</button>}
               </div>
               {tracked && backend.canWrite && <WatchEditor entry={entry} backend={backend} onDone={onClose} />}
-              {copied === 'saved' && <p className="hint">Carte ajoutée à ta watchlist : ses prix seront collectés chaque nuit.</p>}
-              {typeof copied === 'string' && copied.startsWith('error:') && <p className="hint error">Échec : {copied.slice(6)}</p>}
+              {copied === 'saved' && <p className="hint">{t('Carte ajoutée à ta watchlist : ses prix seront collectés chaque nuit.')}</p>}
+              {typeof copied === 'string' && copied.startsWith('error:') && <p className="hint error">{t('Échec : {e}', { e: copied.slice(6) })}</p>}
               {(copied === 'ok' || copied === 'manual') && (
                 <div className="hint">
-                  {copied === 'ok' ? 'Ligne copiée. ' : 'Copie cette ligne : '}
-                  Dans l'onglet GitHub qui vient de s'ouvrir, colle-la juste après le « [ » de watchlist.json
-                  puis valide le commit : la carte sera collectée dès la prochaine collecte.
+                  {copied === 'ok' ? t('Ligne copiée. ') : t('Copie cette ligne : ')}
+                  {t('github.paste')}
                   {copied === 'manual' && <code className="entry">{watchlistEntry(card)},</code>}
                 </div>
               )}

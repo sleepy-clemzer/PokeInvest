@@ -7,6 +7,7 @@ import {
 } from '../shared/invest.js';
 import { Delta, Img, Loading, eur } from './components.jsx';
 import MarketIndexChart from './MarketIndexChart.jsx';
+import { fmtDate, fmtInt, getLang, t } from './i18n.js';
 
 const GITHUB_EDIT = 'https://github.com/sleepy-clemzer/PokeInvest/edit/main/data/watchlist.json';
 const STORE_KEY = 'pokeinvest.invest';
@@ -33,12 +34,12 @@ function useMarket(mode) {
   return state;
 }
 
-function Segmented({ value, options, onChange, label }) {
+function Segmented({ value, options, onChange, label, prefix }) {
   return (
     <div className="segmented" role="radiogroup" aria-label={label}>
       {Object.entries(options).map(([k, o]) => (
         <button key={k} type="button" role="radio" aria-checked={value === k} className={value === k ? 'on' : ''}
-                onClick={() => onChange(k)}>{o.label}</button>
+                onClick={() => onChange(k)}>{t(`${prefix}.${k}`)}</button>
       ))}
     </div>
   );
@@ -47,9 +48,9 @@ function Segmented({ value, options, onChange, label }) {
 function ScoreBars({ parts }) {
   return (
     <div className="score-bars">
-      {Object.entries(CRITERIA).map(([k, label]) => (
+      {Object.keys(CRITERIA).map((k) => (
         <div key={k} className="score-row">
-          <span>{label}</span>
+          <span>{t(`crit.${k}`)}</span>
           <span className="bar"><span style={{ width: `${Math.round(parts[k] * 100)}%` }} /></span>
           <span className="num">{Math.round(parts[k] * 100)}</span>
         </div>
@@ -60,10 +61,10 @@ function ScoreBars({ parts }) {
 
 /** Trajectoire des moyennes TCGdex (30 j → 7 j → 1 j → tendance) : disponible dès le premier jour. */
 function Trajectory({ cm }) {
-  const pts = [['Moy. 30 j', cm.avg30], ['Moy. 7 j', cm.avg7], ['Moy. 1 j', cm.avg1], ['Tendance', cm.trend]].filter(([, v]) => v);
+  const pts = [[t('Moy. 30 j'), cm.avg30], [t('Moy. 7 j'), cm.avg7], [t('Moy. 1 j'), cm.avg1], [t('Tendance'), cm.trend]].filter(([, v]) => v);
   const max = Math.max(...pts.map(([, v]) => v));
   return (
-    <div className="traj" aria-label="Évolution des moyennes de prix Cardmarket">
+    <div className="traj" aria-label={t("Évolution des moyennes de prix Cardmarket")}>
       {pts.map(([l, v]) => (
         <div key={l} className="traj-col" title={`${l} : ${eur(v)}`}>
           <span className="traj-val">{Math.round(v)} €</span>
@@ -96,7 +97,7 @@ function Pick({ p, i, onReplace, onOpen, backend }) {
   };
   return (
     <article className="pick">
-      <button type="button" className="pick-img" onClick={() => onOpen(c.id)} aria-label={`Fiche de ${c.name}`}>
+      <button type="button" className="pick-img" onClick={() => onOpen(c.id)} aria-label={t('Fiche de {name}', { name: c.name })}>
         <Img src={cardImages(c.id, c.image ?? null)} alt="" className="tile-img" />
       </button>
       <div className="pick-body">
@@ -106,15 +107,15 @@ function Pick({ p, i, onReplace, onOpen, backend }) {
             <h3>{c.name}</h3>
             <p className="muted small">{c.setName} · n° {c.localId}{c.rarity ? ` · ${c.rarity}` : ''}</p>
           </div>
-          <span className="score-badge" title="Score d'opportunité sur 100">{p.score}<small>/100</small></span>
+          <span className="score-badge" title={t("Score d'opportunité sur 100")}>{p.score}<small>/100</small></span>
         </header>
         <div className="pick-grid">
           <div>
-            <div className="pick-price">{eur(p.metrics.price)} <span className="muted small">+ {eur(shipping(p.metrics.price))} de port estimé</span></div>
-            <Delta value={p.metrics.m30} label="vs moyenne 30 j" />
-            <p className="breakeven">Point mort : la carte doit prendre <strong>+{p.metrics.breakEven.toFixed(0)} %</strong> pour couvrir les frais d'achat et de revente.</p>
-            {why.length > 0 && <ul className="why">{why.map((w) => <li key={w}>{w}</li>)}</ul>}
-            {p.flags.map((f) => <p key={f.kind} className="flag">⚠ {f.text}</p>)}
+            <div className="pick-price">{eur(p.metrics.price)} <span className="muted small">{t('+ {v} de port estimé', { v: eur(shipping(p.metrics.price)) })}</span></div>
+            <Delta value={p.metrics.m30} label={t('vs moyenne 30 j')} />
+            <p className="breakeven">{t('Point mort : la carte doit prendre')} <strong>+{p.metrics.breakEven.toFixed(0)}{getLang() === 'en' ? '%' : ' %'}</strong> {t("pour couvrir les frais d'achat et de revente.")}</p>
+            {why.length > 0 && <ul className="why">{why.map((w) => <li key={w.key}>{t(w.key, w.params)}</li>)}</ul>}
+            {p.flags.map((f) => <p key={f.kind} className="flag">⚠ {t(`flag.${f.kind}`, f.params)}</p>)}
           </div>
           <div>
             <ScoreBars parts={p.parts} />
@@ -122,16 +123,16 @@ function Pick({ p, i, onReplace, onOpen, backend }) {
           </div>
         </div>
         <div className="actions">
-          {sellerLinks(c).map((l) => <a key={l.label} className="btn" href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}
-          <button type="button" className="btn" onClick={() => onReplace(c.id)}>Remplacer</button>
-          <button type="button" className="btn btn-primary" onClick={bought}>J'ai acheté</button>
+          {sellerLinks(c, getLang()).map((l) => <a key={l.label} className="btn" href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}
+          <button type="button" className="btn" onClick={() => onReplace(c.id)}>{t('Remplacer')}</button>
+          <button type="button" className="btn btn-primary" onClick={bought}>{t("J'ai acheté")}</button>
         </div>
-        {copied === 'saved' && <div className="hint">Ajoutée à ta watchlist avec un prix d'achat de {eur(p.metrics.price)}. Tu peux le corriger dans sa fiche.</div>}
-        {typeof copied === 'string' && copied.startsWith('error:') && <div className="hint error">Échec : {copied.slice(6)}</div>}
+        {copied === 'saved' && <div className="hint">{t("Ajoutée à ta watchlist avec un prix d'achat de {p}. Tu peux le corriger dans sa fiche.", { p: eur(p.metrics.price) })}</div>}
+        {typeof copied === 'string' && copied.startsWith('error:') && <div className="hint error">{t('Échec : {e}', { e: copied.slice(6) })}</div>}
         {copied && copied !== 'saved' && !String(copied).startsWith('error:') && (
           <div className="hint">
-            {copied === 'ok' ? 'Ligne copiée avec ton prix d\'achat. ' : 'Copie cette ligne : '}
-            Colle-la après le « [ » de watchlist.json dans l'onglet GitHub ouvert (corrige le prix si tu as payé un autre montant) : tu suivras ta plus-value.
+            {copied === 'ok' ? t("Ligne copiée avec ton prix d'achat. ") : t('Copie cette ligne : ')}
+            {t('github.pasteBought')}
             {copied !== 'ok' && <code className="entry">{copied},</code>}
           </div>
         )}
@@ -174,8 +175,8 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
   const index = useMemo(() => marketIndex(history), [history]);
   const sims = useMemo(() => (plan?.picks.length ? scenarios(plan.picks) : []), [plan]);
 
-  if (error) return <p className="muted state">Données du marché indisponibles : {String(error.message || error)}. Le scan tourne chaque nuit ; reviens après le premier passage.</p>;
-  if (!market) return <Loading>Chargement du marché…</Loading>;
+  if (error) return <p className="muted state">{t('Données du marché indisponibles : {e}. Le scan tourne chaque nuit ; reviens après le premier passage.', { e: t(String(error.message || error)) })}</p>;
+  if (!market) return <Loading>{t('Chargement du marché…')}</Loading>;
 
   const top = plan?.ranked.slice(0, 10) || [];
   const simMax = Math.max(...sims.map((s) => Math.max(s.value, s.spent)), 1);
@@ -183,68 +184,66 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
   return (
     <div className="invest">
       <p className="disclaimer">
-        Outil statistique basé sur les prix passés de Cardmarket et TCGplayer (via TCGdex), pas un conseil financier :
-        aucune carte n'est garantie de prendre de la valeur. Les achats se font chez les vendeurs (Cardmarket, eBay, TCGplayer).
+        {t('invest.disclaimer')}
       </p>
 
       <section className="card-box">
-        <h2>Ton projet</h2>
+        <h2>{t('Ton projet')}</h2>
         <form className="invest-form" onSubmit={(e) => e.preventDefault()}>
           <label className="field">
-            <span>Budget</span>
+            <span>{t('Budget')}</span>
             <span className="money-input">
               <input type="number" inputMode="decimal" min="20" step="10" value={budgetInput}
                      onChange={(e) => { setBudgetInput(e.target.value); const v = Number(e.target.value); if (v > 0) set({ budget: v }); }} />
               <span>€</span>
             </span>
           </label>
-          <div className="field"><span>Horizon</span><Segmented label="Horizon" value={prefs.horizon} options={HORIZONS} onChange={(horizon) => set({ horizon })} /></div>
+          <div className="field"><span>{t('Horizon')}</span><Segmented label={t('Horizon')} prefix="horizon" value={prefs.horizon} options={HORIZONS} onChange={(horizon) => set({ horizon })} /></div>
           <div className="field">
-            <span>Profil</span>
-            <Segmented label="Profil" value={prefs.profile} options={PROFILES} onChange={(profile) => set({ profile })} />
-            <span className="muted small">{PROFILES[prefs.profile].hint}</span>
+            <span>{t('Profil')}</span>
+            <Segmented label={t('Profil')} prefix="profile" value={prefs.profile} options={PROFILES} onChange={(profile) => set({ profile })} />
+            <span className="muted small">{t(`profile.${prefs.profile}.hint`)}</span>
           </div>
           <label className="field">
-            <span>Pokémon ou extension (optionnel)</span>
-            <input className="input" type="search" placeholder="ex. Charizard, Evolving Skies, Eevee…" value={prefs.query}
+            <span>{t('Pokémon ou extension (optionnel)')}</span>
+            <input className="input" type="search" placeholder={t("ex. Charizard, Evolving Skies, Eevee…")} value={prefs.query}
                    onChange={(e) => set({ query: e.target.value })} />
           </label>
           <label className="check">
             <input type="checkbox" checked={prefs.excludeTracked} onChange={(e) => set({ excludeTracked: e.target.checked })} />
-            Exclure les cartes déjà dans ma watchlist
+            {t('Exclure les cartes déjà dans ma watchlist')}
           </label>
         </form>
       </section>
 
       {plan && (
         <section className="card-box">
-          <h2>Proposition pour {eur(prefs.budget)}</h2>
+          <h2>{t('Proposition pour {b}', { b: eur(prefs.budget) })}</h2>
           {plan.picks.length === 0 ? (
-            <p className="muted">Aucune carte ne rentre dans ce budget avec ces critères. Augmente le budget ou élargis la recherche (cartes à partir de 10 €).</p>
+            <p className="muted">{t('Aucune carte ne rentre dans ce budget avec ces critères. Augmente le budget ou élargis la recherche (cartes à partir de 10 €).')}</p>
           ) : (
             <>
               <div className="plan-kpis">
-                <div><span className="stat-label">Cartes</span><span className="stat-value">{plan.picks.length}</span></div>
-                <div><span className="stat-label">Achats</span><span className="stat-value">{eur(plan.invested)}</span></div>
-                <div><span className="stat-label">Port estimé</span><span className="stat-value">{eur(plan.fees)}</span></div>
-                <div><span className="stat-label">Non investi</span><span className="stat-value">{eur(plan.remaining)}</span></div>
+                <div><span className="stat-label">{t('Cartes')}</span><span className="stat-value">{plan.picks.length}</span></div>
+                <div><span className="stat-label">{t('Achats')}</span><span className="stat-value">{eur(plan.invested)}</span></div>
+                <div><span className="stat-label">{t('Port estimé')}</span><span className="stat-value">{eur(plan.fees)}</span></div>
+                <div><span className="stat-label">{t('Non investi')}</span><span className="stat-value">{eur(plan.remaining)}</span></div>
               </div>
-              <div className="alloc" role="img" aria-label="Répartition du budget par carte">
+              <div className="alloc" role="img" aria-label={t("Répartition du budget par carte")}>
                 {plan.picks.map((p, i) => (
                   <span key={p.card.id} style={{ width: `${(p.cost / prefs.budget) * 100}%`, background: SERIES[i % SERIES.length] }}
                         title={`${p.card.name} : ${eur(p.cost)}`} />
                 ))}
-                {plan.remaining > 0 && <span className="alloc-rest" style={{ width: `${(plan.remaining / prefs.budget) * 100}%` }} title={`Non investi : ${eur(plan.remaining)}`} />}
+                {plan.remaining > 0 && <span className="alloc-rest" style={{ width: `${(plan.remaining / prefs.budget) * 100}%` }} title={t('Non investi · {v}', { v: eur(plan.remaining) })} />}
               </div>
               <ul className="alloc-legend">
                 {plan.picks.map((p, i) => (
-                  <li key={p.card.id}><span className="swatch" style={{ background: SERIES[i % SERIES.length] }} />{p.card.name} · {eur(p.cost)} ({Math.round((p.cost / prefs.budget) * 100)} %)</li>
+                  <li key={p.card.id}><span className="swatch" style={{ background: SERIES[i % SERIES.length] }} />{p.card.name} · {eur(p.cost)} ({Math.round((p.cost / prefs.budget) * 100)}{getLang() === 'en' ? '%' : ' %'})</li>
                 ))}
-                {plan.remaining > 0 && <li><span className="swatch rest" />Non investi · {eur(plan.remaining)}</li>}
+                {plan.remaining > 0 && <li><span className="swatch rest" />{t('Non investi · {v}', { v: eur(plan.remaining) })}</li>}
               </ul>
               <p className="muted small">
-                Règles : au plus {Math.round(plan.maxShare * 100)} % du budget par carte, 2 cartes par extension, cartes à partir de 10 €,
-                frais de revente estimés à {Math.round(SELL_FEES * 100)} %.
+                {t('Règles : au plus {pct} % du budget par carte, 2 cartes par extension, cartes à partir de 10 €, frais de revente estimés à {fees} %.', { pct: Math.round(plan.maxShare * 100), fees: Math.round(SELL_FEES * 100) })}
               </p>
 
               <div className="picks">
@@ -255,7 +254,7 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
               </div>
               {prefs.excluded.length > 0 && (
                 <button type="button" className="link" onClick={() => set({ excluded: [] })}>
-                  Rétablir les {prefs.excluded.length} carte(s) écartée(s)
+                  {t('Rétablir les {n} carte(s) écartée(s)', { n: prefs.excluded.length })}
                 </button>
               )}
             </>
@@ -265,41 +264,37 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
 
       {sims.length > 0 && (
         <section className="card-box">
-          <h2>Et si le marché bouge ?</h2>
-          <p className="muted small">Valeur de revente du panier après {Math.round(SELL_FEES * 100)} % de frais, comparée à ce que tu dépenses ({eur(sims[0].spent)} port compris).</p>
+          <h2>{t('Et si le marché bouge ?')}</h2>
+          <p className="muted small">{t('Valeur de revente du panier après {fees} % de frais, comparée à ce que tu dépenses ({spent} port compris).', { fees: Math.round(SELL_FEES * 100), spent: eur(sims[0].spent) })}</p>
           <div className="sims">
             {sims.map((s) => (
               <div key={s.move} className="sim-row">
-                <span className="sim-label">Marché {s.move > 0 ? '+' : ''}{s.move} %</span>
+                <span className="sim-label">{t('Marché {m} %', { m: `${s.move > 0 ? '+' : ''}${s.move}` })}</span>
                 <span className="sim-bar">
                   <span className={s.gain >= 0 ? 'gain' : 'loss'} style={{ width: `${(s.value / simMax) * 100}%` }} />
-                  <span className="sim-spent" style={{ left: `${(s.spent / simMax) * 100}%` }} title="Montant dépensé" />
+                  <span className="sim-spent" style={{ left: `${(s.spent / simMax) * 100}%` }} title={t("Montant dépensé")} />
                 </span>
                 <span className="num">{eur(s.value)} <span className={`delta ${s.gain >= 0 ? 'up' : 'down'}`}>{s.gain >= 0 ? '▲ +' : '▼ '}{eur(s.gain)}</span></span>
               </div>
             ))}
           </div>
-          <p className="muted small">Le trait vertical marque ce que tu as dépensé : à droite du trait, tu gagnes de l'argent.</p>
+          <p className="muted small">{t("Le trait vertical marque ce que tu as dépensé : à droite du trait, tu gagnes de l'argent.")}</p>
         </section>
       )}
 
       <section className="card-box">
-        <h2>Avant d'acheter</h2>
+        <h2>{t("Avant d'acheter")}</h2>
         <ul className="checklist">
-          <li>Vérifier l'état : « Near Mint » ou mieux, photos réelles recto/verso (centrage, coins, rayures).</li>
-          <li>Choisir un vendeur bien noté avec beaucoup de ventes ; éviter les comptes récents sur les grosses cartes.</li>
-          <li>Comparer le prix sur Cardmarket et eBay (ventes terminées) avant de valider.</li>
-          <li>Envoi suivi obligatoire, assuré au-delà de 100 €.</li>
-          <li>Garder les factures : utile pour suivre ta plus-value et pour les impôts sur les plus-values.</li>
+          {[1, 2, 3, 4, 5].map((i) => <li key={i}>{t(`check.${i}`)}</li>)}
         </ul>
       </section>
 
       <section className="card-box">
-        <h2>Le marché aujourd'hui</h2>
-        <p className="muted small">{market.cards.length.toLocaleString('fr-FR')} cartes à 10 € ou plus suivies sur toutes les extensions · scan du {new Date(market.date).toLocaleDateString('fr-FR')}</p>
+        <h2>{t("Le marché aujourd'hui")}</h2>
+        <p className="muted small">{t('{n} cartes à 10 € ou plus suivies sur toutes les extensions · scan du {d}', { n: fmtInt(market.cards.length), d: fmtDate(market.date) })}</p>
         <div className="market-grid">
           <div>
-            <h3>Meilleures opportunités ({PROFILES[prefs.profile].label.toLowerCase()})</h3>
+            <h3>{t('Meilleures opportunités ({p})', { p: t(`profile.${prefs.profile}`).toLowerCase() })}</h3>
             <ol className="rank">
               {top.map((r) => (
                 <li key={r.card.id}>
@@ -311,14 +306,14 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
             </ol>
           </div>
           <div>
-            <h3>Plus fortes hausses (vs moyenne 30 j)</h3>
+            <h3>{t('Plus fortes hausses (vs moyenne 30 j)')}</h3>
             <ol className="rank">
               {movers.up.map((m) => (
                 <li key={m.card.id}><button type="button" className="link" onClick={() => onOpen(m.card.id)}>{m.card.name}</button>
                   <span className="rank-right">{eur(m.card.cm.trend)} <Delta value={m.change} /></span></li>
               ))}
             </ol>
-            <h3>Plus fortes baisses</h3>
+            <h3>{t('Plus fortes baisses')}</h3>
             <ol className="rank">
               {movers.down.map((m) => (
                 <li key={m.card.id}><button type="button" className="link" onClick={() => onOpen(m.card.id)}>{m.card.name}</button>
@@ -327,10 +322,10 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
             </ol>
           </div>
         </div>
-        <h3>Indice du marché</h3>
+        <h3>{t('Indice du marché')}</h3>
         {index.length >= 2
           ? <MarketIndexChart data={index} />
-          : <p className="muted small">L'indice (prix moyen des cartes suivies, base 100 au premier jour) apparaît après deux jours de scan.</p>}
+          : <p className="muted small">{t("L'indice (prix moyen des cartes suivies, base 100 au premier jour) apparaît après deux jours de scan.")}</p>}
       </section>
     </div>
   );

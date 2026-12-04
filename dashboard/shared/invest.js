@@ -69,7 +69,7 @@ export function scoreCard(card, profile, horizon, ctx) {
   let trend = lerp01(0.6 * m30 + 0.4 * m7, -0.1, 0.2);
   const spike = cm.avg7 ? price / cm.avg7 - 1 : 0;
   if (spike > 0.4 || m30 > 0.8) {
-    flags.push({ kind: 'bulle', text: `Hausse très brutale (+${Math.round(Math.max(spike, m30) * 100)} %) : risque de bulle.` });
+    flags.push({ kind: 'bulle', params: { pct: Math.round(Math.max(spike, m30) * 100) } });
     trend *= 0.4;
   }
 
@@ -90,14 +90,14 @@ export function scoreCard(card, profile, horizon, ctx) {
   if (card.release) {
     const years = (Date.parse(`${ctx.today}T00:00:00Z`) - Date.parse(`${card.release}T00:00:00Z`)) / (365.25 * DAY_MS);
     cycle = years < 0.5 ? 0.3 : years < 1 ? 0.6 : years <= 3 ? 1 : years <= 8 ? 0.8 : 0.65;
-    if (years < 0.5) flags.push({ kind: 'reimpression', text: 'Extension récente : encore imprimée, les prix peuvent baisser.' });
+    if (years < 0.5) flags.push({ kind: 'reimpression' });
   }
 
   // Liquidité : un prix bas proche de la tendance signale beaucoup d'offres
   const spread = cm.low ? 1 - cm.low / price : 0.5;
   let liquidity = 1 - lerp01(spread, 0.1, 0.7);
   if (price > 1000) liquidity *= 0.8;
-  if (liquidity < 0.3) flags.push({ kind: 'liquidite', text: 'Peu de vendeurs au prix du marché : revente plus lente.' });
+  if (liquidity < 0.3) flags.push({ kind: 'liquidite' });
 
   // Décote EU/US : la carte coûte-t-elle moins cher en Europe qu'aux États-Unis ?
   let gap = 0.5;
@@ -114,27 +114,24 @@ export function scoreCard(card, profile, horizon, ctx) {
   // Les frais (port + revente) pèsent lourd sur les petites cartes : pénalité si le point mort dépasse +25 %
   const be = breakEven(price);
   const feePenalty = 0.35 * lerp01(be, 25, 60);
-  if (be > 40) flags.push({ kind: 'frais', text: `Petite carte : il faut +${be.toFixed(0)} % juste pour couvrir les frais.` });
+  if (be > 40) flags.push({ kind: 'frais', params: { be: be.toFixed(0) } });
   const raw = Object.keys(parts).reduce((s, k) => s + parts[k] * w[k], 0);
   const score = Math.round(100 * raw * (1 - feePenalty));
   return { score, parts, flags, metrics: { price, m30: m30 * 100, m7: m7 * 100, gapPct, breakEven: be } };
 }
 
-/** Phrases « pourquoi cette carte » à partir des meilleurs critères. */
+/** Raisons « pourquoi cette carte » (clés de traduction why.* + paramètres), à partir des meilleurs critères. */
 export function reasons(result) {
   const { parts, metrics } = result;
-  const txt = {
-    trend: `Prix en hausse : ${metrics.m30 >= 0 ? '+' : ''}${metrics.m30.toFixed(0)} % par rapport à sa moyenne sur 30 jours.`,
-    stability: 'Prix régulier, peu de variations brutales.',
-    cycle: "Extension sortie il y a 1 à 3 ans : l'offre se tarit souvent à ce moment-là.",
-    liquidity: 'Beaucoup de vendeurs proches du prix du marché : facile à acheter et à revendre.',
-    gap: metrics.gapPct != null ? `Moins chère en Europe qu'aux États-Unis (écart de ${metrics.gapPct.toFixed(0)} %).` : '',
+  const params = {
+    trend: { m30: `${metrics.m30 >= 0 ? '+' : ''}${metrics.m30.toFixed(0)}` },
+    gap: metrics.gapPct != null ? { gap: metrics.gapPct.toFixed(0) } : null,
   };
   return Object.entries(parts)
-    .filter(([k, v]) => v >= 0.6 && txt[k])
+    .filter(([k, v]) => v >= 0.6 && (k !== 'gap' || params.gap))
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
-    .map(([k]) => txt[k]);
+    .map(([k]) => ({ key: `why.${k}`, params: params[k] || undefined }));
 }
 
 /**
@@ -219,12 +216,13 @@ export function marketIndex(historyRows) {
 }
 
 /** Liens vers les vendeurs (le site n'achète rien lui-même). */
-export function sellerLinks(card) {
+export function sellerLinks(card, lang = 'fr') {
   const q = encodeURIComponent(`${card.name} ${card.setName}`);
   const qNum = encodeURIComponent(`${card.name} ${card.localId} ${card.setName}`);
+  const ebay = { fr: 'www.ebay.fr', en: 'www.ebay.com', es: 'www.ebay.es' }[lang] || 'www.ebay.com';
   return [
-    { label: 'Cardmarket', href: `https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(card.name)}` },
-    { label: 'eBay', href: `https://www.ebay.fr/sch/i.html?_nkw=${qNum}` },
+    { label: 'Cardmarket', href: `https://www.cardmarket.com/${lang}/Pokemon/Products/Search?searchString=${encodeURIComponent(card.name)}` },
+    { label: 'eBay', href: `https://${ebay}/sch/i.html?_nkw=${qNum}` },
     { label: 'TCGplayer', href: `https://www.tcgplayer.com/search/pokemon/product?q=${q}` },
   ];
 }
