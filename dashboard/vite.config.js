@@ -1,8 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Servi sur https://sleepy-clemzer.github.io/PokeInvest/
+// GitHub Pages sert le site sous /PokeInvest/ ; Vercel (VERCEL=1) le sert à la racine.
+// VITE_BASE permet de forcer une autre valeur.
+const base = process.env.VITE_BASE ?? (process.env.VERCEL ? '/' : '/PokeInvest/');
+
 export default defineConfig({
-  base: '/PokeInvest/',
+  base,
   plugins: [react()],
 });
