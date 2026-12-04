@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cardImage, getCard, watchlistEntry } from './tcgdex.js';
-import { chartData, variation } from './data.js';
+import { chartData, indexPrices, variation } from '../shared/data.js';
+import { api, watchApi } from './api.js';
 import { Delta, ErrorMsg, Img, Loading, eur, usd } from './components.jsx';
 import PriceChart from './PriceChart.jsx';
 
@@ -25,7 +26,50 @@ function tcgplayerMain(tcg) {
   return any ? { variant: any[0], price: any[1].marketPrice } : null;
 }
 
-export default function CardModal({ cardId, tracked, series, onClose }) {
+function WatchEditor({ entry, backend, onDone }) {
+  const [form, setForm] = useState({ achat: entry.achat ?? '', alerte: entry.alerte ?? '', prixMax: entry.prixMax ?? '' });
+  const [msg, setMsg] = useState(null);
+  const save = async (e) => {
+    e.preventDefault();
+    try {
+      await watchApi.edit(entry.id, form);
+      setMsg('Enregistré.');
+      backend.reload();
+    } catch (ex) { setMsg(`Échec : ${ex.message}`); }
+  };
+  const remove = async () => {
+    try { await watchApi.remove(entry.id); backend.reload(); onDone(); } catch (ex) { setMsg(`Échec : ${ex.message}`); }
+  };
+  const field = (k, label) => (
+    <label>{label}
+      <input type="number" inputMode="decimal" min="0" step="0.01" value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+    </label>
+  );
+  return (
+    <form onSubmit={save}>
+      <div className="watch-edit">
+        {field('achat', "Prix d'achat (€)")}
+        {field('alerte', 'Alerte variation (%)')}
+        {field('prixMax', 'Prix visé (€)')}
+      </div>
+      <div className="actions">
+        <button type="submit" className="btn btn-primary">Enregistrer</button>
+        <button type="button" className="btn btn-danger" onClick={remove}>Ne plus suivre</button>
+      </div>
+      {msg && <p className="hint">{msg}</p>}
+    </form>
+  );
+}
+
+export default function CardModal({ cardId, entry, series: watchSeries, backend, onClose }) {
+  const tracked = Boolean(entry);
+  const [remoteSeries, setRemoteSeries] = useState(null);
+  useEffect(() => {
+    setRemoteSeries(null);
+    if (tracked || backend.mode !== 'api') return;
+    api(`/history/${encodeURIComponent(cardId)}`).then((h) => setRemoteSeries(indexPrices(h.prices))).catch(() => {});
+  }, [cardId, tracked, backend.mode]);
+  const series = tracked ? watchSeries : (remoteSeries ?? watchSeries);
   const [card, setCard] = useState(null);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -53,6 +97,14 @@ export default function CardModal({ cardId, tracked, series, onClose }) {
   const trend = series.get(`${cardId}|cardmarket|trend`);
 
   const follow = async () => {
+    if (backend.canWrite) {
+      try {
+        await watchApi.add({ id: card.id, nom: card.set?.name ? `${card.name} (${card.set.name})` : card.name, alerte: 15 });
+        setCopied('saved');
+        backend.reload();
+      } catch (e) { setCopied(`error:${e.message}`); }
+      return;
+    }
     window.open(GITHUB_EDIT, '_blank', 'noopener');
     try {
       await navigator.clipboard.writeText(`${watchlistEntry(card)},`);
@@ -109,12 +161,12 @@ export default function CardModal({ cardId, tracked, series, onClose }) {
                 {!cm && !tcg && <p className="muted">Aucun prix publié pour cette carte.</p>}
               </section>
 
-              {tracked ? (
-                history.cardmarket.length >= 2
-                  ? <PriceChart data={history} compact />
-                  : <p className="muted small">Carte suivie : la courbe apparaît après deux jours de collecte.</p>
+              {history.cardmarket.length >= 2 ? (
+                <PriceChart data={history} compact />
+              ) : tracked ? (
+                <p className="muted small">Carte suivie : la courbe apparaît après deux jours de collecte.</p>
               ) : (
-                <p className="muted small">L'historique des prix est enregistré chaque jour pour les cartes de ta watchlist.</p>
+                <p className="muted small">L'historique des prix est enregistré chaque jour pour les cartes de ta watchlist et les cartes à 10 € ou plus.</p>
               )}
 
               <div className="actions">
@@ -122,9 +174,14 @@ export default function CardModal({ cardId, tracked, series, onClose }) {
                    target="_blank" rel="noreferrer">Voir sur Cardmarket</a>
                 {tracked
                   ? <span className="btn btn-done">✓ Dans ta watchlist</span>
+                  : backend.mode === 'api' && !backend.canWrite
+                    ? <span className="muted small">Entre ton code d'accès (onglet Ma watchlist) pour suivre des cartes.</span>
                   : <button type="button" className="btn btn-primary" onClick={follow}>Suivre cette carte</button>}
               </div>
-              {copied && (
+              {tracked && backend.canWrite && <WatchEditor entry={entry} backend={backend} onDone={onClose} />}
+              {copied === 'saved' && <p className="hint">Carte ajoutée à ta watchlist : ses prix seront collectés chaque nuit.</p>}
+              {typeof copied === 'string' && copied.startsWith('error:') && <p className="hint error">Échec : {copied.slice(6)}</p>}
+              {(copied === 'ok' || copied === 'manual') && (
                 <div className="hint">
                   {copied === 'ok' ? 'Ligne copiée. ' : 'Copie cette ligne : '}
                   Dans l'onglet GitHub qui vient de s'ouvrir, colle-la juste après le « [ » de watchlist.json

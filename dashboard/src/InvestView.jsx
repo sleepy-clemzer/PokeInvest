@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import Papa from 'papaparse';
-import { DATA_BASE } from './loader.js';
+import { loadMarket } from './loader.js';
+import { watchApi } from './api.js';
 import { cardImage } from './tcgdex.js';
 import {
   CRITERIA, HORIZONS, PROFILES, SELL_FEES, buildPlan, marketIndex, movers30, reasons, scenarios, sellerLinks, shipping,
-} from './invest.js';
+} from '../shared/invest.js';
 import { Delta, Img, Loading, eur } from './components.jsx';
 import MarketIndexChart from './MarketIndexChart.jsx';
 
@@ -21,29 +21,15 @@ function loadPrefs() {
   }
 }
 
-const monthsToLoad = (date) => {
-  const d = new Date(`${date}T00:00:00Z`);
-  const prev = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1));
-  return [prev.toISOString().slice(0, 7), date.slice(0, 7)];
-};
-
-function useMarket() {
+function useMarket(mode) {
   const [state, setState] = useState({ market: null, history: [], error: null });
   useEffect(() => {
     let alive = true;
-    (async () => {
-      const res = await fetch(`${DATA_BASE}market.json`, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(res.status === 404 ? 'premier scan du marché en cours' : `HTTP ${res.status}`);
-      const market = await res.json();
-      const files = await Promise.all(monthsToLoad(market.date).map((m) =>
-        fetch(`${DATA_BASE}market/${m}.csv`, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : ''))));
-      const history = files
-        .flatMap((t) => (t ? Papa.parse(t, { header: true, skipEmptyLines: true }).data : []))
-        .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') && r.card_id && Number(r.trend) > 0);
-      if (alive) setState({ market, history, error: null });
-    })().catch((error) => alive && setState({ market: null, history: [], error }));
+    loadMarket(mode)
+      .then(({ market, history }) => alive && setState({ market, history, error: null }))
+      .catch((error) => alive && setState({ market: null, history: [], error }));
     return () => { alive = false; };
-  }, []);
+  }, [mode]);
   return state;
 }
 
@@ -89,11 +75,21 @@ function Trajectory({ cm }) {
   );
 }
 
-function Pick({ p, i, onReplace, onOpen }) {
+function Pick({ p, i, onReplace, onOpen, backend }) {
   const c = p.card;
   const why = reasons(p);
   const [copied, setCopied] = useState(false);
   const bought = async () => {
+    if (backend.canWrite) {
+      try {
+        await watchApi.add({ id: c.id, nom: `${c.name} (${c.setName})`, achat: p.metrics.price, alerte: 15 });
+        setCopied('saved');
+        backend.reload();
+      } catch (e) {
+        setCopied(`error:${e.message}`);
+      }
+      return;
+    }
     window.open(GITHUB_EDIT, '_blank', 'noopener');
     const line = JSON.stringify({ id: c.id, nom: `${c.name} (${c.setName})`, achat: p.metrics.price, alerte: 15 });
     try { await navigator.clipboard.writeText(`${line},`); setCopied('ok'); } catch { setCopied(line); }
@@ -130,7 +126,9 @@ function Pick({ p, i, onReplace, onOpen }) {
           <button type="button" className="btn" onClick={() => onReplace(c.id)}>Remplacer</button>
           <button type="button" className="btn btn-primary" onClick={bought}>J'ai acheté</button>
         </div>
-        {copied && (
+        {copied === 'saved' && <div className="hint">Ajoutée à ta watchlist avec un prix d'achat de {eur(p.metrics.price)}. Tu peux le corriger dans sa fiche.</div>}
+        {typeof copied === 'string' && copied.startsWith('error:') && <div className="hint error">Échec : {copied.slice(6)}</div>}
+        {copied && copied !== 'saved' && !String(copied).startsWith('error:') && (
           <div className="hint">
             {copied === 'ok' ? 'Ligne copiée avec ton prix d\'achat. ' : 'Copie cette ligne : '}
             Colle-la après le « [ » de watchlist.json dans l'onglet GitHub ouvert (corrige le prix si tu as payé un autre montant) : tu suivras ta plus-value.
@@ -142,8 +140,8 @@ function Pick({ p, i, onReplace, onOpen }) {
   );
 }
 
-export default function InvestView({ trackedIds, onOpen }) {
-  const { market, history, error } = useMarket();
+export default function InvestView({ trackedIds, onOpen, backend }) {
+  const { market, history, error } = useMarket(backend.mode);
   const [prefs, setPrefs] = useState(loadPrefs);
   const [budgetInput, setBudgetInput] = useState(String(prefs.budget));
   const set = (patch) => setPrefs((p) => {
@@ -251,7 +249,7 @@ export default function InvestView({ trackedIds, onOpen }) {
 
               <div className="picks">
                 {plan.picks.map((p, i) => (
-                  <Pick key={p.card.id} p={p} i={i} onOpen={onOpen}
+                  <Pick key={p.card.id} p={p} i={i} onOpen={onOpen} backend={backend}
                         onReplace={(id) => set({ excluded: [...prefs.excluded, id] })} />
                 ))}
               </div>

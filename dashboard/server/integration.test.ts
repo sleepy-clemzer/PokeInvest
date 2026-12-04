@@ -1,0 +1,94 @@
+// Tests d'intégration sur un vrai MongoDB (CI : conteneur mongo). Ignorés si MONGODB_URI_TEST n'est pas défini.
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Readable } from 'node:stream';
+import type { Db } from 'mongodb';
+
+const URI = process.env.MONGODB_URI_TEST;
+const skip = !URI && 'MONGODB_URI_TEST non défini';
+let db: Db;
+
+const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+
+before(async () => {
+  if (skip) return;
+  process.env.MONGODB_URI = URI;
+  process.env.MONGODB_DB = `pokeinvest_test_${process.pid}`;
+  process.env.ACCESS_CODE = 'secret-test';
+  const { getDb } = await import('./db.js');
+  db = await getDb();
+  await db.dropDatabase();
+});
+
+after(async () => {
+  if (skip) return;
+  await db.dropDatabase();
+  (await import('./db.js')).closeDb();
+});
+
+/** Appelle un handler Vercel avec une fausse requête et renvoie { status, body }. */
+async function call(mod: string, method: string, opts: { query?: any; body?: any; token?: string } = {}) {
+  const h = (await import(mod)).default;
+  const req: any = Readable.from(opts.body ? [Buffer.from(JSON.stringify(opts.body))] : []);
+  Object.assign(req, { method, query: opts.query || {}, headers: opts.token ? { authorization: `Bearer ${opts.token}` } : {} });
+  let status = 0; let raw = '';
+  const res: any = { setHeader() {}, set statusCode(s: number) { status = s; }, get statusCode() { return status; }, end(b: string) { raw = b; } };
+  await h(req, res);
+  return { status, body: JSON.parse(raw) };
+}
+
+test('migration des fichiers puis API complète', { skip }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pi-'));
+  mkdirSync(join(dir, 'market'));
+  writeFileSync(join(dir, 'watchlist.json'), JSON.stringify([{ id: 'sv03.5-199', nom: 'Charizard', achat: 250, alerte: 15 }]));
+  writeFileSync(join(dir, 'prices.csv'), `date,card_id,source,metric,price,currency\n${today},sv03.5-199,cardmarket,trend,291.05,EUR\n${today},sv03.5-199,tcgplayer,market-holofoil,330.00,USD\n`);
+  writeFileSync(join(dir, 'alerts.csv'), `date,card_id,type,price,variation_pct,message\n${today},sv03.5-199,HAUSSE,291.05,18.2,"📈 Charizard"\n`);
+  writeFileSync(join(dir, 'market.json'), JSON.stringify({ date: today, minPrice: 10, usdEur: 0.86, cards: [
+    { id: 'sv03.5-199', name: 'Charizard ex', set: 'sv03.5', setName: '151', cm: { trend: 291.05, avg30: 260 }, updated: today },
+    { id: 'swsh7-215', name: 'Umbreon VMAX', set: 'swsh7', setName: 'Evolving Skies', cm: { trend: 1934 }, updated: today },
+  ] }));
+  writeFileSync(join(dir, 'market', `${today.slice(0, 7)}.csv`), `date,card_id,trend\n${today},sv03.5-199,291.05\n${today},swsh7-215,1934.00\n`);
+
+  const sync = await import('../scripts/sync.js');
+  const m: any = await sync.migrate(db, dir);
+  assert.equal(m.watchlistAdded, 1);
+  assert.equal(m.market.upserted, 2);
+  assert.equal((await sync.migrate(db, dir) as any).watchlistAdded, 0, 'migration idempotente');
+
+  // routes publiques
+  assert.equal((await call('../api/health.js', 'GET')).body.db, true);
+  const market = await call('../api/market.js', 'GET');
+  assert.equal(market.status, 200);
+  assert.equal(market.body.cards.length, 2);
+  assert.equal(market.body.usdEur, 0.86);
+  assert.equal(market.body.history.length, 2);
+  const hist = await call('../api/history/[id].js', 'GET', { query: { id: 'sv03.5-199' } });
+  assert.equal(hist.body.prices.length, 2);
+
+  // routes privées
+  assert.equal((await call('../api/dashboard.js', 'GET')).status, 401);
+  assert.equal((await call('../api/dashboard.js', 'GET', { token: 'faux' })).status, 401);
+  const dash = await call('../api/dashboard.js', 'GET', { token: 'secret-test' });
+  assert.equal(dash.status, 200);
+  assert.equal(dash.body.watchlist[0].achat, 250);
+  assert.equal(dash.body.prices.length, 2);
+  assert.equal(dash.body.alerts.length, 1);
+
+  const add = await call('../api/watchlist/index.js', 'POST', { token: 'secret-test', body: { id: 'swsh7-215', nom: 'Umbreon', achat: 1800 } });
+  assert.equal(add.status, 201);
+  assert.equal((await call('../api/watchlist/index.js', 'POST', { token: 'secret-test', body: { id: 'x' } })).status, 400);
+  const edit = await call('../api/watchlist/[id].js', 'PATCH', { token: 'secret-test', query: { id: 'swsh7-215' }, body: { achat: 1750, prixMax: 1500 } });
+  assert.equal(edit.body.achat, 1750);
+  assert.equal((await call('../api/watchlist/[id].js', 'DELETE', { token: 'secret-test', query: { id: 'swsh7-215' } })).status, 200);
+  assert.equal((await call('../api/watchlist/[id].js', 'DELETE', { token: 'secret-test', query: { id: 'swsh7-215' } })).status, 404);
+
+  // export pour les jobs Java
+  const out = mkdtempSync(join(tmpdir(), 'pi-out-'));
+  await sync.exportFiles(db, out);
+  assert.equal(JSON.parse(readFileSync(join(out, 'watchlist.json'), 'utf8'))[0].id, 'sv03.5-199');
+  assert.match(readFileSync(join(out, 'prices.csv'), 'utf8'), /sv03\.5-199,cardmarket,trend,291\.05,EUR/);
+  assert.equal(JSON.parse(readFileSync(join(out, 'market.json'), 'utf8')).cards.length, 2);
+});

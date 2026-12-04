@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadData } from './loader.js';
-import { buildRows, indexPrices, portfolio, recentAlerts } from './data.js';
+import { ApiError, api, detectMode, getToken, setToken } from './api.js';
+import { buildRows, indexPrices, portfolio, recentAlerts } from '../shared/data.js';
 import CardModal from './CardModal.jsx';
 import { CollectionsView, SearchView, SetView, WatchlistView } from './views.jsx';
 import InvestView from './InvestView.jsx';
 
 const NONE = new Set();
+const EMPTY_DATA = { watchlist: [], prices: [], alerts: [] };
 const EMPTY = new Map();
 
 export default function App() {
@@ -17,9 +19,28 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [cardId, setCardId] = useState(null);
 
+  const [mode, setMode] = useState(null); // 'api' | 'static'
+  const [needCode, setNeedCode] = useState(false);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => { detectMode().then(setMode); }, []);
+
   useEffect(() => {
-    loadData().then(setData).catch((e) => setError(e.message));
-  }, []);
+    if (!mode) return;
+    if (mode === 'api' && !getToken()) { setNeedCode(true); setData(EMPTY_DATA); return; }
+    loadData(mode)
+      .then((d) => { setData(d); setNeedCode(false); setError(null); })
+      .catch((e) => {
+        if (e instanceof ApiError && e.status === 401) { setNeedCode(true); setData(EMPTY_DATA); }
+        else setError(e.message);
+      });
+  }, [mode, version]);
+
+  const backend = useMemo(() => ({
+    mode: mode || 'static',
+    canWrite: mode === 'api' && !needCode,
+    reload: () => setVersion((v) => v + 1),
+  }), [mode, needCode]);
 
   // Recherche lancée 350 ms après la dernière frappe (2 caractères minimum).
   useEffect(() => {
@@ -82,8 +103,9 @@ export default function App() {
         )}
         {!query && tab === 'watchlist' && (
           error ? <p className="error state">Impossible de charger la watchlist : {error}</p>
-            : !computed ? <p className="muted state">Chargement des prix…</p>
-              : <WatchlistView {...computed} onOpen={setCardId} />
+            : needCode ? <AccessGate onDone={() => setVersion((v) => v + 1)} />
+              : !computed ? <p className="muted state">Chargement des prix…</p>
+                : <WatchlistView {...computed} onOpen={setCardId} />
         )}
         {!query && tab === 'collections' && (
           openSet
@@ -91,17 +113,53 @@ export default function App() {
             : <CollectionsView onOpenSet={showSet} />
         )}
 
-        {!query && tab === 'invest' && <InvestView trackedIds={tracked} onOpen={setCardId} />}
+        {!query && tab === 'invest' && mode && <InvestView trackedIds={tracked} onOpen={setCardId} backend={backend} />}
 
         <footer className="muted small">
+          {mode === 'api' && !needCode && (
+            <button type="button" className="link small" onClick={() => { setToken(''); setVersion((v) => v + 1); }}>Se déconnecter</button>
+          )}{' '}
           Données <a href="https://tcgdex.dev">TCGdex</a> : prix Cardmarket (EUR) et TCGplayer (USD).
           Outil d'aide à la décision, pas un conseil financier.
         </footer>
       </main>
 
       {cardId && (
-        <CardModal cardId={cardId} tracked={tracked.has(cardId)} series={computed?.series ?? EMPTY} onClose={closeModal} />
+        <CardModal cardId={cardId} entry={data?.watchlist?.find((w) => w.id === cardId)} series={computed?.series ?? EMPTY}
+                   backend={backend} onClose={closeModal} />
       )}
     </>
+  );
+}
+
+/** Écran du code d'accès (une seule fois par navigateur). */
+function AccessGate({ onDone }) {
+  const [code, setCode] = useState('');
+  const [err, setErr] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true); setErr(null);
+    setToken(code.trim());
+    try {
+      await api('/auth', { auth: true });
+      onDone();
+    } catch (ex) {
+      setToken('');
+      setErr(ex.status === 401 ? 'Code incorrect.' : ex.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className="gate card-box" onSubmit={submit}>
+      <h2>Ta watchlist est privée</h2>
+      <p className="muted">Entre ton code d'accès (variable ACCESS_CODE sur Vercel). Il est gardé dans ce navigateur.</p>
+      <input className="input" type="password" autoComplete="current-password" value={code} onChange={(e) => setCode(e.target.value)}
+             aria-label="Code d'accès" placeholder="Code d'accès" />
+      <button type="submit" className="btn btn-primary" disabled={!code.trim() || busy}>{busy ? 'Vérification…' : 'Déverrouiller'}</button>
+      {err && <p className="error">{err}</p>}
+      <p className="muted small">Les onglets Collections et Investir restent accessibles sans code.</p>
+    </form>
   );
 }

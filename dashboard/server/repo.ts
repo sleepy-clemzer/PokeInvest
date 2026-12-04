@@ -1,0 +1,86 @@
+// Accès aux données (équivalent des repositories Spring) : uniquement des requêtes MongoDB.
+import type { AnyBulkWriteOperation, Db } from 'mongodb';
+import {
+  COLLECTIONS, historyToRows, historyUpdate, monthsBack,
+  type AlertDoc, type CardDoc, type HistoryDoc, type PriceRow, type WatchDoc,
+} from './model.js';
+
+const C = COLLECTIONS;
+
+/* ---------- Watchlist ---------- */
+
+export const listWatch = (db: Db) =>
+  db.collection<WatchDoc>(C.watchlist).find().sort({ addedAt: 1, _id: 1 }).toArray();
+
+export async function addWatch(db: Db, w: Partial<WatchDoc>, now: string) {
+  const { _id, ...fields } = w;
+  const res = await db.collection<WatchDoc>(C.watchlist).updateOne(
+    { _id: _id! },
+    { $set: fields, $setOnInsert: { addedAt: now } },
+    { upsert: true },
+  );
+  return res.upsertedCount === 1 ? 'created' : 'updated';
+}
+
+export async function updateWatch(db: Db, id: string, fields: Partial<WatchDoc>) {
+  const res = await db.collection<WatchDoc>(C.watchlist).findOneAndUpdate({ _id: id }, { $set: fields }, { returnDocument: 'after' });
+  return res;
+}
+
+export async function removeWatch(db: Db, id: string) {
+  return (await db.collection<WatchDoc>(C.watchlist).deleteOne({ _id: id })).deletedCount === 1;
+}
+
+/* ---------- Historique ---------- */
+
+/** Lignes de prix des cartes données depuis `from` (AAAA-MM-JJ) jusqu'à `to`. */
+export async function priceRows(db: Db, cards: string[] | null, to: string, days: number): Promise<PriceRow[]> {
+  const filter: Record<string, unknown> = { month: { $in: monthsBack(to, days) } };
+  if (cards) filter.card = { $in: cards };
+  const docs = await db.collection<HistoryDoc>(C.history).find(filter).toArray();
+  const from = new Date(new Date(`${to}T00:00:00Z`).getTime() - days * 86_400_000).toISOString().slice(0, 10);
+  return historyToRows(docs, from).filter((r) => r.date <= to);
+}
+
+export async function writePriceRows(db: Db, rows: PriceRow[]) {
+  if (!rows.length) return 0;
+  const ops = rows.map(historyUpdate) as AnyBulkWriteOperation<HistoryDoc>[];
+  let n = 0;
+  for (let i = 0; i < ops.length; i += 2000) {
+    const r = await db.collection<HistoryDoc>(C.history).bulkWrite(ops.slice(i, i + 2000), { ordered: false });
+    n += r.upsertedCount + r.modifiedCount;
+  }
+  return n;
+}
+
+/* ---------- Marché ---------- */
+
+export const marketMeta = (db: Db) =>
+  db.collection<{ _id: string; date: string; usdEur?: number; minPrice?: number }>(C.meta).findOne({ _id: 'market' });
+
+export const marketCards = (db: Db) => db.collection<CardDoc>(C.cards).find().toArray();
+
+export async function replaceMarket(db: Db, cards: CardDoc[], meta: { date: string; usdEur?: number; minPrice?: number }) {
+  const col = db.collection<CardDoc>(C.cards);
+  for (let i = 0; i < cards.length; i += 1000) {
+    await col.bulkWrite(cards.slice(i, i + 1000).map((c) => ({
+      replaceOne: { filter: { _id: c._id }, replacement: c, upsert: true },
+    })), { ordered: false });
+  }
+  const removed = await col.deleteMany({ _id: { $nin: cards.map((c) => c._id) } });
+  await db.collection(C.meta).updateOne({ _id: 'market' as any }, { $set: meta }, { upsert: true });
+  return { upserted: cards.length, removed: removed.deletedCount };
+}
+
+/* ---------- Alertes ---------- */
+
+export async function recentAlertsFrom(db: Db, from: string) {
+  return db.collection<AlertDoc>(C.alerts).find({ date: { $gte: from } }).sort({ date: -1 }).toArray();
+}
+
+export async function upsertAlerts(db: Db, alerts: AlertDoc[]) {
+  if (!alerts.length) return 0;
+  const r = await db.collection<AlertDoc>(C.alerts).bulkWrite(
+    alerts.map((a) => ({ replaceOne: { filter: { _id: a._id }, replacement: a, upsert: true } })), { ordered: false });
+  return r.upsertedCount;
+}
