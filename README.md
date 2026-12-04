@@ -25,8 +25,9 @@ GitHub Actions (jobs Java, chaque nuit)            │
   Routes privées : en-tête `Authorization: Bearer <ACCESS_CODE>`.
 - **MongoDB** : `cards` (marché ≥ 10 €), `history` (un document par carte et par mois), `watchlist`, `alerts`, `meta`.
 - **Jobs Java** inchangés : `dashboard/scripts/sync.ts` exporte de Mongo les fichiers dont ils ont besoin et réimporte leurs résultats.
-- **Sans `MONGODB_URI`** (secret GitHub absent, API non configurée), tout fonctionne comme avant avec les fichiers `data/`,
-  et le site passe en lecture seule.
+- **MongoDB est la source de vérité** depuis le 4 décembre 2026 (migration faite). Les anciens fichiers `data/` ont été
+  retirés du repo ; ils restent dans l'historique git. Sans le secret `MONGODB_URI`, les workflows repasseraient
+  en mode fichiers (secours).
 
 ### Mise en route du backend
 
