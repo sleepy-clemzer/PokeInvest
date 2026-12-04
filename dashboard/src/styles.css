@@ -1,36 +1,43 @@
 :root {
-  --page: #f6f7f9;
+  /* Jour : ambiance Mentali (lilas, rubis) */
+  --page: #f7f4fc;
   --surface: #ffffff;
-  --ink: #191919;
-  --ink-2: #666666;
-  --line: #e4e6ea;
-  --accent: #257de0;
+  --ink: #1d1630;
+  --ink-2: #625a73;
+  --line: #e6dff0;
+  --accent: #7a4cc9;
   --accent-ink: #ffffff;
   --brand: #ec4647;
+  --tab-on: #ec4647;
   --up: #008a17;
   --down: #dc3c3d;
-  --hover: #eef5fd;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 4px 14px rgba(0, 0, 0, .06);
-  color-scheme: light dark;
+  --hover: #f1eafb;
+  --shadow: 0 1px 2px rgba(40, 20, 70, .06), 0 4px 14px rgba(40, 20, 70, .07);
+  --glow: radial-gradient(1200px 400px at 50% -120px, #ece2fb, transparent);
+  color-scheme: light;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--ink);
   background: var(--page);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #0b0b0b;
-    --surface: #191919;
-    --ink: #efefef;
-    --ink-2: #9c9c9c;
-    --line: #2e2e2e;
-    --accent: #338ced;
-    --up: #0aac23;
-    --down: #eb6263;
-    --hover: #13253a;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
-  }
+:root[data-theme="dark"] {
+  /* Nuit : ambiance Noctali (noir bleuté, anneaux dorés) */
+  --page: #0c0e15;
+  --surface: #161a24;
+  --ink: #eef0f6;
+  --ink-2: #9aa1b2;
+  --line: #2a3040;
+  --accent: #f5c84c;
+  --accent-ink: #1a1406;
+  --tab-on: #f5c84c;
+  --up: #0aac23;
+  --down: #eb6263;
+  --hover: #222838;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  --glow: radial-gradient(1200px 400px at 50% -120px, #1b2133, transparent);
+  color-scheme: dark;
 }
+body { background: var(--glow), var(--page); background-repeat: no-repeat; min-height: 100vh; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -54,13 +61,13 @@ button, input, select { font: inherit; color: inherit; }
 .topbar-inner, .tabs { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 .topbar-inner { display: flex; align-items: center; gap: 16px; padding-top: 12px; padding-bottom: 8px; }
 .brand { display: flex; align-items: center; gap: 8px; background: none; border: 0; font-size: 1.2rem; font-weight: 700; cursor: pointer; padding: 0; white-space: nowrap; }
-.ball { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink);
-  background: linear-gradient(var(--brand) 0 44%, var(--ink) 44% 56%, #fff 56%); }
+.ball { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #1b1b22;
+  background: linear-gradient(#ec4647 0 44%, #1b1b22 44% 56%, #fff 56%); }
 .search { flex: 1; }
 .search input { width: 100%; height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--page); font-size: 16px; }
 .tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .tabs > button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 12px; cursor: pointer; color: var(--ink-2); font-weight: 500; }
-.tabs > button.on { color: var(--ink); border-bottom-color: var(--brand); }
+.tabs > button.on { color: var(--ink); border-bottom-color: var(--tab-on); }
 .tab-search { padding: 10px 12px; color: var(--ink-2); }
 
 .page { max-width: 1200px; margin: 0 auto; padding: 20px 16px 48px; }
@@ -262,3 +269,32 @@ table.rates th { padding: 8px 6px; color: var(--ink-2); font-weight: 500; }
 .btn-discord { background: #5865f2; border-color: #5865f2; color: #fff; flex: none; }
 .btn-discord:hover { background: #4752c4; }
 @media (max-width: 700px) { .account-name { display: none; } }
+
+/* Chargement : la Poké Ball tremble comme pendant une capture */
+.loader { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.loader p { margin: 0; }
+.ball { position: relative; flex: none; }
+.ball-lg { width: 44px; height: 44px; border-width: 3px; animation: wobble 1.3s ease-in-out infinite; transform-origin: 50% 90%; }
+.ball-lg::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; background: #fff; border: 3px solid #1b1b22; box-sizing: border-box; }
+@keyframes wobble {
+  0%, 55%, 100% { transform: rotate(0); }
+  62% { transform: rotate(-18deg); }
+  72% { transform: rotate(14deg); }
+  82% { transform: rotate(-8deg); }
+  90% { transform: rotate(0); }
+}
+
+/* Interrupteur jour (Mentali) / nuit (Noctali) */
+.themes { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 22px; background: var(--page); flex: none; }
+.themes button { width: 44px; height: 38px; padding: 0; border: 0; border-radius: 18px; background: none; cursor: pointer;
+  display: grid; place-items: center; overflow: hidden; color: var(--ink-2); font-size: 1.1rem; }
+.themes img { width: 32px; height: 32px; object-fit: contain; filter: grayscale(1); opacity: .5; transition: filter .2s, opacity .2s, transform .2s; }
+.themes button:hover img { opacity: .8; transform: translateY(-2px); }
+.themes button.on { background: var(--surface); box-shadow: var(--shadow); }
+.themes button.on img { filter: none; opacity: 1; }
+.themes .theme-dark.on { box-shadow: 0 0 0 1px #f5c84c66, var(--shadow); }
+.empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 40px 16px; }
+.empty h2 { margin: 0; font-size: 1.15rem; }
+.empty p { margin: 0; max-width: 460px; }
+@media (max-width: 700px) { .themes { order: 2; } }

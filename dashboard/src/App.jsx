@@ -7,6 +7,7 @@ import { CollectionsView, SearchView, SetView, WatchlistView } from './views.jsx
 import InvestView from './InvestView.jsx';
 import PullRatesView from './PullRatesView.jsx';
 import { LANGS, setLang, t, useLang } from './i18n.js';
+import { Loading, ThemeToggle } from './components.jsx';
 
 const NONE = new Set();
 const EMPTY_DATA = { watchlist: [], prices: [], alerts: [] };
@@ -101,6 +102,7 @@ export default function App() {
           ) : (
             <a className="btn btn-discord" href={LOGIN_URL}>{t('Se connecter')}</a>
           ))}
+          <ThemeToggle />
           <div className="langs" role="group" aria-label={t('Langue')}>
             {Object.entries(LANGS).map(([k, l]) => (
               <button key={k} type="button" className={lang === k ? 'on' : ''} aria-pressed={lang === k} title={l.name}
@@ -132,7 +134,7 @@ export default function App() {
         {!query && tab === 'watchlist' && (
           error ? <p className="error state">{t('Impossible de charger la watchlist : {e}', { e: error })}</p>
             : needCode ? <LoginGate />
-              : !computed ? <p className="muted state">{t('Chargement des prix…')}</p>
+              : !computed ? <Loading>{t("Le Pokédex récupère les prix…")}</Loading>
                 : <WatchlistView {...computed} onOpen={setCardId} />
         )}
         {!query && tab === 'collections' && (
@@ -163,7 +165,7 @@ export default function App() {
 function LoginGate() {
   return (
     <div className="gate card-box">
-      <h2>{t('Ta watchlist, ton portefeuille')}</h2>
+      <h2>{t("Bienvenue, Dresseur !")}</h2>
       <p className="muted">{t('Connecte-toi avec Discord : chacun a sa propre watchlist, privée. PokeInvest ne reçoit que ton pseudo et ton avatar.')}</p>
       <a className="btn btn-discord" href={LOGIN_URL}>{t('Se connecter avec Discord')}</a>
       <p className="muted small">{t('Les onglets Collections, Investir et Taux de drop restent accessibles sans compte.')}</p>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useTheme } from './theme.js';
 import { fmtDate, locale, t as tr } from './i18n.js';
 import {
   CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -6,20 +6,12 @@ import {
 
 // Palette catégorielle validée (slots 1 et 2), une variante par mode.
 const THEMES = {
-  light: { s1: '#257de0', s2: '#f47230', grid: '#e6e6e6', ink: '#666666', surface: '#ffffff' },
-  dark: { s1: '#338ced', s2: '#e76624', grid: '#2e2e2e', ink: '#9c9c9c', surface: '#191919' },
+  light: { s1: '#257de0', s2: '#f47230', grid: '#e6dff0', ink: '#625a73', surface: '#ffffff' },
+  dark: { s1: '#338ced', s2: '#e76624', grid: '#2a3040', ink: '#9aa1b2', surface: '#161a24' },
 };
 
-function useTheme() {
-  const query = '(prefers-color-scheme: dark)';
-  const [dark, setDark] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const onChange = (e) => setDark(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-  return dark ? THEMES.dark : THEMES.light;
+function useChartTheme() {
+  return useTheme() === 'dark' ? THEMES.dark : THEMES.light;
 }
 
 const shortDate = (d) => fmtDate(d, { day: '2-digit', month: 'short' });
@@ -58,7 +50,7 @@ function Chart({ data, lines, currency, height, t }) {
  * deux devises sur un même axe (ou deux axes) induiraient en erreur.
  */
 export default function PriceChart({ data, compact = false }) {
-  const t = useTheme();
+  const t = useChartTheme();
   if (data.cardmarket.length < 2) {
     return (
       <p className="muted">

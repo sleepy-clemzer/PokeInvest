@@ -1,14 +1,15 @@
 import { fmtDate, t as tr } from './i18n.js';
+import { useTheme } from './theme.js';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 const shortDate = (d) => fmtDate(d, { day: '2-digit', month: 'short' });
 
 /** Indice du marché, base 100 au premier jour : une seule série, un seul axe. */
 export default function MarketIndexChart({ data }) {
-  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const dark = useTheme() === 'dark';
   const t = dark
-    ? { line: '#338ced', grid: '#2e2e2e', ink: '#9c9c9c', surface: '#191919' }
-    : { line: '#257de0', grid: '#e6e6e6', ink: '#666666', surface: '#ffffff' };
+    ? { line: '#338ced', grid: '#2a3040', ink: '#9aa1b2', surface: '#161a24' }
+    : { line: '#257de0', grid: '#e6dff0', ink: '#625a73', surface: '#ffffff' };
   return (
     <ResponsiveContainer width="100%" height={200}>
       <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>

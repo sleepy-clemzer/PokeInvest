@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { setLogos } from '../shared/images.js';
 import { fmtMoney, getLang, locale, t } from './i18n.js';
+import { THEMES, setTheme, spriteUrl, useTheme } from './theme.js';
 
 export const eur = (v) => fmtMoney(v, 'EUR');
 export const usd = (v) => fmtMoney(v, 'USD');
@@ -55,10 +56,38 @@ export function SetTile({ set, onClick }) {
   );
 }
 
-export function Loading({ children = t('Chargement…') }) {
-  return <p className="muted state">{children}</p>;
+/** Chargement : une Poké Ball qui tremble, comme pendant une capture. */
+export function Loading({ children = t("La Poké Ball bouge…") }) {
+  return (
+    <div className="loader state" role="status">
+      <span className="ball ball-lg" aria-hidden="true" />
+      <p className="muted">{children}</p>
+    </div>
+  );
+}
+
+/** Interrupteur jour / nuit : Mentali pour le jour, Noctali pour la nuit. */
+export function ThemeToggle() {
+  const theme = useTheme();
+  const [broken, setBroken] = useState({});
+  return (
+    <div className="themes" role="group" aria-label={t('Thème')}>
+      {Object.entries(THEMES).map(([k, th]) => {
+        const label = k === 'light' ? t('Mode jour ({p})', { p: th.pokemon }) : t('Mode nuit ({p})', { p: th.pokemon });
+        return (
+          <button key={k} type="button" className={`theme-${k}${theme === k ? ' on' : ''}`} aria-pressed={theme === k}
+                  title={label} aria-label={label} onClick={() => setTheme(k)}>
+            {broken[k]
+              ? <span aria-hidden="true">{k === 'light' ? '☀' : '☾'}</span>
+              : <img src={spriteUrl(th.sprite)} alt="" width="32" height="32" referrerPolicy="no-referrer"
+                     onError={() => setBroken((b) => ({ ...b, [k]: true }))} />}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 export function ErrorMsg({ error }) {
-  return <p className="error state">{t('Impossible de joindre TCGdex : {e}', { e: String(error?.message || error) })}</p>;
+  return <p className="error state">{t("Le Pokédex ne répond plus (TCGdex) : {e}", { e: String(error?.message || error) })}</p>;
 }
