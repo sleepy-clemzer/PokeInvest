@@ -91,16 +91,23 @@ export function groupListings(items) {
 /** Nom d'extension sans préfixe de série (« ME05: Pitch Black » → « pitch black »), pour rapprocher les sources. */
 export const setKey = (name) => deaccent(String(name).replace(/^[^:]{1,12}:\s*/, '')).replace(/[^a-z0-9]+/g, ' ').trim();
 
-/** Liens de recherche vers les boutiques (prix à vérifier sur place). */
+/** Types affichés pour chaque extension, même sans prix relevé (les liens boutiques restent utiles). */
+export const DEFAULT_TYPES = ['booster', 'bundle', 'etb', 'display', 'upc'];
+
+/** Liens de recherche vers les boutiques, dans l'ordre d'affichage : [[nom, adresse]…] (prix à vérifier sur place). */
 export function shopLinks(setName, type) {
-  const q = `pokemon ${setName} ${SEARCH_WORDS[type] ?? ''}`.trim();
-  const e = encodeURIComponent(q);
-  return {
-    cardmarket: `https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(`${setName} ${SEARCH_WORDS[type] ?? ''}`.trim())}`,
-    ebay: `https://www.ebay.fr/sch/i.html?_nkw=${e}&LH_BIN=1&LH_ItemCondition=1000`,
-    amazon: `https://www.amazon.fr/s?k=${e}`,
-    fnac: `https://www.fnac.com/SearchResult/ResultList.aspx?Search=${e}`,
-  };
+  const words = SEARCH_WORDS[type] ?? '';
+  const q = encodeURIComponent(`pokemon ${setName} ${words}`.trim());
+  return [
+    ['Cardmarket', `https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(`${setName} ${words}`.trim())}`],
+    ['eBay', `https://www.ebay.fr/sch/i.html?_nkw=${q}&LH_BIN=1&LH_ItemCondition=1000`],
+    ['Amazon', `https://www.amazon.fr/s?k=${q}`],
+    ['Fnac', `https://www.fnac.com/SearchResult/ResultList.aspx?Search=${q}`],
+    ['Micromania', `https://www.micromania.fr/on/demandware.store/Sites-Micromania-Site/fr_FR/Search-Show?q=${q}`],
+    ['Leclerc', `https://www.e.leclerc/recherche?q=${q}`],
+    ['Carrefour', `https://www.carrefour.fr/s?q=${q}`],
+    ['Philibert', `https://www.philibertnet.com/fr/recherche?search_query=${q}`],
+  ];
 }
 
 /** Meilleur prix connu d'une ligne (en €) et sa source. */

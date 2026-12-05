@@ -51,9 +51,11 @@ test('rapprochement des noms et liens', () => {
   assert.equal(setKey('ME05: Pitch Black'), 'pitch black');
   assert.equal(setKey('SV: Prismatic Evolutions'), 'prismatic evolutions');
   assert.equal(setKey('Scarlet & Violet—151'), 'scarlet violet 151');
-  const l = shopLinks('Nuit Noire', 'etb');
-  assert.match(l.amazon, /^https:\/\/www\.amazon\.fr\/s\?k=pokemon%20Nuit%20Noire/);
-  assert.match(l.ebay, /LH_BIN=1/);
+  const l = Object.fromEntries(shopLinks('Nuit Noire', 'etb'));
+  assert.match(l.Amazon, /^https:\/\/www\.amazon\.fr\/s\?k=pokemon%20Nuit%20Noire/);
+  assert.match(l.eBay, /LH_BIN=1/);
+  assert.equal(Object.keys(l).length, 8);
+  for (const u of Object.values(l)) assert.match(u, /^https:\/\//);
 });
 
 test('meilleur prix', () => {
