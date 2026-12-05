@@ -22,9 +22,6 @@ export function Delta({ value, label }) {
 }
 
 /** Image avec replis : `src` peut être une liste d'adresses, essayées dans l'ordre jusqu'à ce qu'une charge. */
-/** pokemontcg.io renvoie une image de dos de carte (640 × 892, en 404) quand il n'a pas encore le scan : ce n'est pas une vraie image. */
-export const isPlaceholderScan = (img) => img.src.includes('images.pokemontcg.io') && img.naturalWidth === 640 && img.naturalHeight === 892;
-
 export function Img({ src, alt, className }) {
   const list = (Array.isArray(src) ? src : [src]).filter(Boolean);
   const key = list.join('|');
@@ -40,7 +37,7 @@ export function Img({ src, alt, className }) {
     );
   }
   return <img key={list[i]} src={list[i]} alt={alt} className={className} loading="lazy" referrerPolicy="no-referrer"
-              onError={next} onLoad={(e) => { if (isPlaceholderScan(e.currentTarget)) next(); }} />;
+              onError={next} />;
 }
 
 export function CardTile({ image, name, sub, price, variation, tracked, owned, missing, picking, edition, onClick }) {
