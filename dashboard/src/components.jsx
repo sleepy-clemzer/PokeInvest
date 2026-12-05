@@ -45,8 +45,10 @@ export function CardTile({ image, name, sub, price, variation, tracked, owned, m
         </span>
       )}
       {tracked && <span className="badge" title={t("Dans ta watchlist")}>{t('Suivie')}</span>}
-      {edition && (edition.includes('1st-edition') || edition.startsWith('shadowless')) && (
-        <span className="edition-tag">{edition.includes('1st-edition') ? t('1re éd.') : t('variant.shadowless')}</span>
+      {edition?.variant && (edition.variant.includes('1st-edition') || edition.variant.startsWith('shadowless')) && (
+        <span className="edition-tag">
+          {edition.variant.includes('1st-edition') ? t('1re éd.') : t('variant.shadowless')}{edition.lang ? ` · ${edition.lang.toUpperCase()}` : ''}
+        </span>
       )}
       {(owned || picking || missing) && (
         <span className={`caught${owned ? ' on' : ''}`} title={owned ? t('Dans ton classeur') : t('Pas encore attrapée')}>

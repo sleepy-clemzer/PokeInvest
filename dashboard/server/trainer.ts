@@ -24,7 +24,7 @@ export async function cardStatus(db: Db, user: string, card: string) {
   ]);
   return {
     owned: Boolean(copy), double: trades.some((t) => t.kind === 'double'), wanted: trades.some((t) => t.kind === 'wanted'),
-    copy: copy ? { variant: copy.variant ?? null, price: copy.price ?? null, priceAuto: copy.priceAuto ?? null } : null,
+    copy: copy ? { lang: copy.lang ?? null, variant: copy.variant ?? null, price: copy.price ?? null, priceAuto: copy.priceAuto ?? null } : null,
     usdEur: meta?.usdEur ?? null,
   };
 }

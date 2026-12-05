@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardVariants, copyValue, variantKey } from './variants.js';
+import { cardVariants, copyOptions, copyValue, hasFirstEdition, variantKey } from './variants.js';
 
 // Extraits réels de TCGdex (5 décembre 2026)
 const charizard = {
@@ -67,4 +67,18 @@ test('données traduites (TCGdex en français) : versions toujours reconnues', (
   assert.equal(v[1].key, 'sans ombre|1st-edition');
   assert.equal(v[1].first, true);
   assert.equal(v[1].mixed, true);
+});
+
+test('langue de l’exemplaire : pas de Shadowless en français', () => {
+  const card = { ...charizard, variants: { firstEdition: true }, pricing: { cardmarket: { trend: 372.28 } } };
+  assert.ok(hasFirstEdition(card));
+  assert.equal(copyOptions(card, 0.86, 'en').length, 4);
+  const fr = copyOptions(card, 0.86, 'fr');
+  assert.deepEqual(fr.map((v) => v.key), ['unlimited', '1st-edition']);
+  assert.equal(fr[0].eur, 286.93, 'illimitée : prix Cardmarket de la version Unlimited');
+  assert.equal(fr[1].eur, null, '1re édition française : pas de prix automatique fiable');
+  // carte moderne : la langue ne change rien
+  const modern = { variants: { firstEdition: false }, variants_detailed: [{ type: 'normal', size: 'standard' }, { type: 'reverse', size: 'standard' }] };
+  assert.ok(!hasFirstEdition(modern));
+  assert.deepEqual(copyOptions(modern, 1, 'fr').map((v) => v.key), ['normal', 'reverse']);
 });

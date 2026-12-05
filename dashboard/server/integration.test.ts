@@ -336,8 +336,13 @@ test('version possédée et cote : comptées dans la valeur du classeur', { skip
   assert.equal((await api('GET', 'binder')).body.value, 8500);
 
   const status = await api('GET', 'card', { query: { id: 'base1-4' } });
-  assert.deepEqual(status.body.copy, { variant: 'shadowless|1st-edition', price: 8500, priceAuto: 3096.21 });
+  assert.deepEqual(status.body.copy, { lang: null, variant: 'shadowless|1st-edition', price: 8500, priceAuto: 3096.21 });
+  // exemplaire français : 1re édition sans prix automatique, cote saisie
+  assert.equal((await api('POST', 'copy', { body: { card: 'base1-4', lang: 'de' } })).status, 400);
+  await api('POST', 'copy', { body: { card: 'base1-4', lang: 'fr', variant: '1st-edition', priceAuto: null, price: 4200 } });
+  assert.equal((await api('GET', 'binder')).body.value, 4200);
+  assert.equal((await api('GET', 'card', { query: { id: 'base1-4' } })).body.copy.lang, 'fr');
   const set = await api('GET', 'binder-set', { query: { set: 'base1' } });
-  assert.equal(set.body.copies['base1-4'].price, 8500);
+  assert.equal(set.body.copies['base1-4'].price, 4200);
   assert.equal((await api('GET', 'profile', { query: { id: 'discord:901' } })).status, 404, 'profil : utilisateur absent de la base de test');
 });

@@ -44,12 +44,12 @@ export async function summary(db: Db, user: string) {
 export async function ofSet(db: Db, user: string, set: string) {
   if (!/^[\w.]{1,30}$/.test(set)) throw new HttpError(400, 'extension invalide');
   const [owned, price] = await Promise.all([
-    db.collection<OwnedDoc>(C.owned).find({ user, set }, { projection: { card: 1, variant: 1, price: 1, priceAuto: 1 } }).toArray(),
+    db.collection<OwnedDoc>(C.owned).find({ user, set }, { projection: { card: 1, lang: 1, variant: 1, price: 1, priceAuto: 1 } }).toArray(),
     prices(db, { set }),
   ]);
   // exemplaires dont la version ou la cote change le prix
   const copies = Object.fromEntries(owned.filter((o) => o.variant || o.price != null || o.priceAuto != null)
-    .map((o) => [o.card, { variant: o.variant ?? null, price: o.price ?? null, priceAuto: o.priceAuto ?? null }]));
+    .map((o) => [o.card, { lang: o.lang ?? null, variant: o.variant ?? null, price: o.price ?? null, priceAuto: o.priceAuto ?? null }]));
   return { set, owned: owned.map((o) => o.card), prices: Object.fromEntries(price), copies };
 }
 
@@ -83,20 +83,22 @@ export async function toggle(db: Db, user: string, body: any) {
 
 const money = (v: unknown) => (v == null || v === '' ? null : Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) < 10_000_000 ? Math.round(Number(v) * 100) / 100 : NaN);
 
-/** Version possédée et cote d'un exemplaire : { card, variant, priceAuto, price }. La carte est cochée dans le classeur. */
+/** Langue, version possédée et cote d'un exemplaire : { card, lang, variant, priceAuto, price }. La carte est cochée dans le classeur. */
 export async function setCopy(db: Db, user: string, body: any) {
   const card = String(body?.card ?? '');
   if (!isCardId(card)) throw new HttpError(400, 'carte invalide');
   const variant = body?.variant == null || body.variant === '' ? null : String(body.variant);
   if (variant != null && !/^[\w|.-]{1,80}$/.test(variant)) throw new HttpError(400, 'version invalide');
+  const lang = body?.lang == null || body.lang === '' ? null : String(body.lang);
+  if (lang != null && !['en', 'fr'].includes(lang)) throw new HttpError(400, 'langue invalide');
   const priceAuto = money(body?.priceAuto);
   const price = money(body?.price);
   if (Number.isNaN(priceAuto) || Number.isNaN(price)) throw new HttpError(400, 'prix invalide');
   const now = new Date().toISOString();
   await db.collection<OwnedDoc>(C.owned).updateOne(
     { _id: `${user}|${card}` },
-    { $set: { variant, priceAuto, price, priceAt: now }, $setOnInsert: { user, card, set: setOfCard(card), addedAt: now } },
+    { $set: { lang: lang as OwnedDoc['lang'], variant, priceAuto, price, priceAt: now }, $setOnInsert: { user, card, set: setOfCard(card), addedAt: now } },
     { upsert: true },
   );
-  return { variant, priceAuto, price };
+  return { lang, variant, priceAuto, price };
 }

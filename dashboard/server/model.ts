@@ -21,6 +21,7 @@ export interface PushDoc { _id: string; user: string; sub: { endpoint: string; k
 
 export interface OwnedDoc {
   _id: string; user: string; card: string; set: string; addedAt: string;
+  lang?: 'en' | 'fr' | null; // langue de l'exemplaire (cartes qui ont eu une 1re édition)
   variant?: string | null; // version possédée (ex. « shadowless|1st-edition »)
   priceAuto?: number | null; // prix de cette version (TCGdex), mis à jour à chaque ouverture de la fiche
   price?: number | null; // cote saisie par le dresseur (prioritaire)
