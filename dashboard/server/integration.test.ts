@@ -450,14 +450,14 @@ test('valeur du classeur dans le temps et plus-values depuis l’ajout', { skip 
   const { history } = await import('./binder.js');
   const { writePriceRows } = await import('./repo.js');
   const user = 'discord:960';
-  await db.collection('cards').insertOne({ _id: 'sv03.5-199', name: 'Charizard ex', set: 'sv03.5', image: 'img', cm: { trend: 120 }, updated: '2026-12-05' } as any);
+  await db.collection('cards').insertOne({ _id: 'sv77-901', name: 'Charizard ex', set: 'sv77', image: 'img', cm: { trend: 120 }, updated: '2026-12-05' } as any);
   await writePriceRows(db, [
-    { date: '2026-12-01', card_id: 'sv03.5-199', source: 'cardmarket', metric: 'trend', price: 100 },
-    { date: '2026-12-03', card_id: 'sv03.5-199', source: 'cardmarket', metric: 'trend', price: 110 },
+    { date: '2026-12-01', card_id: 'sv77-901', source: 'cardmarket', metric: 'trend', price: 100 },
+    { date: '2026-12-03', card_id: 'sv77-901', source: 'cardmarket', metric: 'trend', price: 110 },
   ] as any);
   await db.collection('owned').insertMany([
-    { _id: `${user}|sv03.5-199`, user, card: 'sv03.5-199', set: 'sv03.5', addedAt: '2026-12-01T09:00:00Z' },
-    { _id: `${user}|base1-4`, user, card: 'base1-4', set: 'base1', addedAt: '2026-12-04T09:00:00Z', price: 900 },
+    { _id: `${user}|sv77-901`, user, card: 'sv77-901', set: 'sv77', addedAt: '2026-12-01T09:00:00Z' },
+    { _id: `${user}|base77-4`, user, card: 'base77-4', set: 'base77', addedAt: '2026-12-04T09:00:00Z', price: 900 },
   ] as any[]);
   const r: any = await history(db, user, '2026-12-05');
   assert.deepEqual(r.points.map((p: any) => p.value), [100, 100, 110, 1010, 1020]);
