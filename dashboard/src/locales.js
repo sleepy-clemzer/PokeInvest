@@ -878,6 +878,7 @@ export const EN = {
   "rarity.foil energy": "Foil Energy",
   "rarity.poké ball foil": "Poké Ball Foil",
   "rarity.master ball foil": "Master Ball Foil",
+  "Image bientôt disponible": "Image coming soon",
 };
 
 export const ES = {
@@ -1566,4 +1567,5 @@ export const ES = {
   "rarity.foil energy": "Energía brillante",
   "rarity.poké ball foil": "Motivo Poké Ball",
   "rarity.master ball foil": "Motivo Master Ball",
+  "Image bientôt disponible": "Imagen disponible pronto",
 };

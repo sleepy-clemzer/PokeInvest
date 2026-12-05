@@ -92,6 +92,9 @@ footer { margin-top: 40px; }
 .set-logo { width: 100%; height: 80px; object-fit: contain; margin-bottom: 6px; }
 .img-fallback { display: grid; place-items: center; color: var(--ink-2); font-size: 1.5rem; background: var(--line); border-radius: 6px; }
 .set-logo.img-fallback { height: 80px; }
+.card-fallback { aspect-ratio: 5 / 7; width: 100%; gap: 8px; align-content: center; padding: 10px; text-align: center; border-radius: 10px;
+  background: repeating-linear-gradient(135deg, var(--page) 0 10px, var(--line) 10px 20px); border: 2px dashed var(--line); }
+.card-fallback small { font-size: .72rem; line-height: 1.3; color: var(--ink-2); }
 .tile-name { font-weight: 600; font-size: .9rem; line-height: 1.25; }
 .tile-sub { color: var(--ink-2); font-size: .78rem; }
 .tile-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: .9rem; font-variant-numeric: tabular-nums; }
