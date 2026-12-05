@@ -28,9 +28,12 @@ Et comme c'est fait entre potes dresseurs : un quiz quotidien avec classement.
 | 📋 **Ma watchlist** | Ta liste de cartes suivies, privée, avec le prix Cardmarket du jour, la variation sur 7 jours et ton portefeuille (prix d'achat, plus-value). Les prix sont relevés chaque nuit. |
 | 🔔 **Bilan Discord quotidien** | Un seul message par jour dans le salon de ton serveur : l'humeur du marché, puis les alertes de chaque dresseur sous son nom (sans @), selon ses propres seuils : une carte qui monte (+X % sur 7 jours, confirmé 3 jours), qui baisse, ou qui passe sous le prix visé. |
 | 📒 **Mon classeur** | Coche les cartes que tu possèdes dans chaque extension : barre de complétion (« 151 : 87/207 »), valeur de ta collection, et ce qu'il te manque trié de la moins chère à la plus chère. |
+| 🎯 **Focus Pokémon** | Choisis un Pokémon (Magicarpe, Pikachu, ton préféré par défaut) : toutes ses cartes, toutes extensions confondues (hors TCG Pocket), celles que tu as et celles qui te manquent, avec la valeur de chacune. |
 | 📚 **Collections** | Toutes les extensions, de la plus récente à la plus ancienne, avec leurs cartes. Une recherche par nom de carte ou d'extension (`Dracaufeu`, `me6`, `30th`…). |
 | 🎴 **Versions (1re édition, Shadowless…)** | Pour les cartes qui existent en plusieurs versions (set de base, Jungle…), tu indiques la langue (anglaise : Unlimited, Shadowless, 1st Edition ; française : Illimitée, 1re édition) et la version dans la fiche : le site prend le prix de cette version (Cardmarket ou TCGplayer via TCGdex), signale les prix « mixtes » quand Cardmarket regroupe plusieurs versions, et accepte ta propre cote. |
 | 🃏 **Fiche carte** | Image, rareté, prix Cardmarket (tendance, moyennes 7 et 30 jours, prix bas) et TCGplayer, courbe d'historique, lien vers Cardmarket, bouton « Suivre ». |
+| 🏆 **Faut-il la faire grader ?** | Dans chaque fiche carte : prix brut contre PSA 10 (et PSA 9), frais de grading, d'envoi et de revente, chances d'obtenir un 10. Verdict, gain moyen attendu et seuil de rentabilité. Prix gradés issus des ventes eBay (via PokemonPriceTracker) si la clé est configurée, sinon saisis à la main. |
+| 📅 **Sorties** | Les prochaines extensions : compte à rebours, avant-premières, JCC Pokémon Live, ajout à ton agenda (.ics), notification la veille et ligne dans le bilan Discord. Liste tenue à la main dans `dashboard/shared/releases.json` (TCGdex n'ajoute une extension qu'à sa sortie). |
 | 📈 **Investir** | Tu donnes un budget, un horizon et un profil (prudent, équilibré, dynamique). Le site note toutes les cartes à 10 € ou plus (tendance, stabilité, âge de l'extension, facilité de revente, écart de prix Europe / États-Unis, frais) et propose une répartition, avec pour chaque carte le prix à atteindre pour rentrer dans tes frais. |
 | 🎴 **Taux de drop** | Pour 22 extensions Écarlate et Violet et Méga-Évolution : chances par rareté et par carte, valeur moyenne d'un booster, simulateur (booster, ETB, display) et coût moyen pour tirer chaque carte recherchée, comparé à son prix à l'unité. |
 | 🤝 **Échanges** | Chacun indique ses doubles et les cartes qu'il cherche (bouton dans la fiche carte) ; le site repère les échanges possibles entre potes, avec l'écart de valeur. |
@@ -75,7 +78,7 @@ GitHub Actions (jobs Java, chaque nuit)            │
 - **Logique partagée** front / API (`dashboard/shared`) : moteur Investir, taux de drop, quiz, Pokédex, testée avec `node:test`.
 - **Jobs Java 21** (`collector/`) : collecte, alertes et scan du marché. `dashboard/scripts/sync.ts` fait
   l'aller-retour entre MongoDB et les fichiers que lisent les jobs.
-- **MongoDB** : `cards`, `history`, `watchlist`, `users`, `alerts`, `meta`, `setcards`, `quizdays`, `quiz`, `owned` (classeur), `settotals`, `trades`, `push`.
+- **MongoDB** : `cards`, `history`, `watchlist`, `users`, `alerts`, `meta`, `setcards`, `quizdays`, `quiz`, `owned` (classeur), `settotals`, `trades`, `push`, `graded`.
 
 ### Installer sa propre instance
 
@@ -89,7 +92,12 @@ GitHub Actions (jobs Java, chaque nuit)            │
 4. Vérifier `https://<ton-site>/api/health` : `db`, `discord` et `session` doivent être à `true`.
 5. **Notifications (facultatif)** : générer une paire de clés une fois avec `npx web-push generate-vapid-keys`,
    puis `VAPID_PUBLIC_KEY` sur Vercel, et `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
-   (`mailto:ton@adresse`) dans les secrets GitHub. Le workflow `push.yml` envoie le rappel chaque matin.
+   (`mailto:ton@adresse`) dans les secrets GitHub. Le workflow `push.yml` envoie le rappel chaque matin,
+   et un rappel la veille de chaque sortie d'extension.
+6. **Cote gradée (facultatif)** : clé gratuite sur [PokemonPriceTracker](https://www.pokemonpricetracker.com/api),
+   à mettre dans `PPT_API_KEY` sur Vercel. L'offre gratuite (100 crédits par jour) est réservée aux projets
+   personnels sans revenus (ni pub ni affiliation) ; le site limite les recherches (`PPT_DAILY_LOOKUPS`, 15 par défaut)
+   et garde chaque cote une semaine en cache.
 
 ### Développer en local
 

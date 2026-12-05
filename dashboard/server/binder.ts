@@ -53,6 +53,19 @@ export async function ofSet(db: Db, user: string, set: string) {
   return { set, owned: owned.map((o) => o.card), prices: Object.fromEntries(price), copies };
 }
 
+/** Cartes possédées et prix connus parmi une liste de cartes de plusieurs extensions (page « Focus Pokémon »). */
+export async function ofCards(db: Db, user: string, body: any) {
+  const cards: string[] = Array.isArray(body?.cards) ? body.cards : [];
+  if (cards.length > 1500 || !cards.every((c) => typeof c === 'string' && isCardId(c))) throw new HttpError(400, 'cartes invalides');
+  const [owned, price] = await Promise.all([
+    db.collection<OwnedDoc>(C.owned).find({ user, card: { $in: cards } }, { projection: { card: 1, lang: 1, variant: 1, price: 1, priceAuto: 1 } }).toArray(),
+    prices(db, { ids: cards }),
+  ]);
+  const copies = Object.fromEntries(owned.filter((o) => o.variant || o.price != null || o.priceAuto != null)
+    .map((o) => [o.card, { lang: o.lang ?? null, variant: o.variant ?? null, price: o.price ?? null, priceAuto: o.priceAuto ?? null }]));
+  return { owned: owned.map((o) => o.card), prices: Object.fromEntries(price), copies };
+}
+
 /** Coche ou décoche des cartes : { cards: [id…], owned: true|false }. */
 export async function toggle(db: Db, user: string, body: any) {
   const cards: string[] = Array.isArray(body?.cards) ? body.cards : body?.card ? [body.card] : [];

@@ -49,6 +49,9 @@ public final class AlertsApp {
         }
 
         String digest = DailyDigest.message(today, byTrainer, MarketMood.read(dir.resolve("market.json")));
+        // calendrier des sorties : lu depuis le repo (lancé à la racine par GitHub Actions)
+        Path releases = Path.of(System.getenv().getOrDefault("RELEASES_FILE", "dashboard/shared/releases.json"));
+        digest = Releases.line(releases, today).map(l -> l + "\n\n").orElse("") + digest;
         System.out.println(digest);
 
         Path sent = dir.resolve("digest-sent.txt");

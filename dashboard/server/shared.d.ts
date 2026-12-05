@@ -29,3 +29,9 @@ declare module '*/shared/badges.js' {
 declare module '*/shared/variants.js' {
   export function copyValue(copy: { price?: number | null; priceAuto?: number | null } | null | undefined, marketPrice?: number | null): number | null;
 }
+declare module '*/shared/releases.js' {
+  export interface Release { id: string; names: Record<string, string>; date: string; prerelease?: string; live?: string; pokemon?: number }
+  export const RELEASES: Release[];
+  export function releasesTomorrow(today: string, list?: Release[]): Release[];
+  export function releaseName(r: Release, lang: string): string;
+}

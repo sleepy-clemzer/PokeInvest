@@ -7,6 +7,8 @@ import { BinderView, CollectionsView, SearchView, SetView, WatchlistView } from 
 import InvestView from './InvestView.jsx';
 import PullRatesView from './PullRatesView.jsx';
 import QuizView from './QuizView.jsx';
+import FocusView from './FocusView.jsx';
+import CalendarView from './CalendarView.jsx';
 import { LANGS, setLang, t, useLang } from './i18n.js';
 import { Loading, ThemeToggle } from './components.jsx';
 import TrainerSetup from './TrainerSetup.jsx';
@@ -16,7 +18,7 @@ import { setTrainer, skipSetup, skippedSetup, useTrainer } from './trainer.js';
 import { artwork } from '../shared/pokedex.js';
 
 const NONE = new Set();
-const TABS = ['watchlist', 'binder', 'collections', 'trades', 'invest', 'pulls', 'quiz'];
+const TABS = ['watchlist', 'binder', 'focus', 'collections', 'calendar', 'trades', 'invest', 'pulls', 'quiz'];
 const EMPTY_DATA = { watchlist: [], prices: [], alerts: [] };
 const EMPTY = new Map();
 
@@ -153,8 +155,14 @@ export default function App() {
         <button type="button" data-tour="tab-binder" className={!query && tab === 'binder' ? 'on' : ''} onClick={() => goTab('binder')}>
           {t('Mon classeur')}
         </button>
+        <button type="button" data-tour="tab-focus" className={!query && tab === 'focus' ? 'on' : ''} onClick={() => goTab('focus')}>
+          {t('Focus Pokémon')}
+        </button>
         <button type="button" data-tour="tab-collections" className={!query && tab === 'collections' ? 'on' : ''} onClick={() => goTab('collections')}>
           {t('Collections')}
+        </button>
+        <button type="button" data-tour="tab-calendar" className={!query && tab === 'calendar' ? 'on' : ''} onClick={() => goTab('calendar')}>
+          {t('Sorties')}
         </button>
         <button type="button" data-tour="tab-trades" className={!query && tab === 'trades' ? 'on' : ''} onClick={() => goTab('trades')}>
           {t('Échanges')}
@@ -187,7 +195,8 @@ export default function App() {
             ? <SetView setId={openSet} trackedIds={tracked} onBack={() => setOpenSet(null)} onOpen={setCardId} onShowPulls={showPulls} backend={backend} />
             : <CollectionsView onOpenSet={showSet} />
         )}
-
+        {!query && tab === 'focus' && mode && <FocusView backend={backend} onOpen={setCardId} />}
+        {!query && tab === 'calendar' && mode && <CalendarView backend={backend} onOpenSet={showSet} />}
         {!query && tab === 'invest' && mode && <InvestView trackedIds={tracked} onOpen={setCardId} backend={backend} />}
         {!query && tab === 'quiz' && mode && <QuizView mode={mode} backend={backend} onOpen={setCardId} onProfile={setProfileId}
                                                        initialGame={startParams.get('tab') === 'quiz' ? startParams.get('game') : null} />}

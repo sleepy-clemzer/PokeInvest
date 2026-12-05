@@ -346,3 +346,50 @@ test('version possédée et cote : comptées dans la valeur du classeur', { skip
   assert.equal(set.body.copies['base1-4'].price, 4200);
   assert.equal((await api('GET', 'profile', { query: { id: 'discord:901' } })).status, 404, 'profil : utilisateur absent de la base de test');
 });
+
+test('rappel la veille d’une sortie : tous les abonnés', { skip }, async () => {
+  const { sendReleaseReminders } = await import('../scripts/push-daily.js');
+  await db.collection('push').insertOne({ _id: 'https://p/r', user: 'discord:801', sub: { endpoint: 'https://p/r', keys: { p256dh: 'k', auth: 'a' } } } as any);
+  const list = [{ id: 'x1', names: { fr: 'Poings Test', en: 'Test Fists' }, date: '2027-02-06' }];
+  const payloads: any[] = [];
+  const none = await sendReleaseReminders(db, async () => { throw new Error('rien à envoyer'); }, '2027-02-04', list);
+  assert.equal(none.releases, 0);
+  const r = await sendReleaseReminders(db, async (_s: any, p: string) => { payloads.push(JSON.parse(p)); }, '2027-02-05', list);
+  assert.equal(r.releases, 1);
+  assert.ok(r.sent >= 1);
+  assert.match(payloads[0].title, /Demain : Poings Test/);
+  assert.equal(payloads[0].url, '/?tab=calendar');
+});
+
+test('focus Pokémon : cartes possédées de plusieurs extensions', { skip }, async () => {
+  const api = (method: string, action: string, extra: any = {}) =>
+    call('../api/trainer/[action].js', method, { query: { action, ...(extra.query || {}) }, body: extra.body, user: 'discord:950' });
+  await api('POST', 'binder-toggle', { body: { cards: ['base1-35'] } });
+  await api('POST', 'binder-toggle', { body: { cards: ['sv03.5-129'] } });
+  const r = await api('POST', 'binder-cards', { body: { cards: ['base1-35', 'sv03.5-129', 'me1-20'] } });
+  assert.equal(r.status, 200);
+  assert.deepEqual([...r.body.owned].sort(), ['base1-35', 'sv03.5-129']);
+  assert.equal((await api('POST', 'binder-cards', { body: { cards: ['pas une carte !'] } })).status, 400);
+});
+
+test('cote gradée : sans clé on ne cherche rien, avec clé on met en cache', { skip }, async () => {
+  const { graded } = await import('./graded.js');
+  await db.collection('meta').updateOne({ _id: 'market' } as any, { $set: { usdEur: 0.9 } }, { upsert: true });
+  assert.deepEqual(await graded(db, 'base1-4', async () => { throw new Error('pas d’appel'); }, ''), { enabled: false, found: false });
+  let calls = 0;
+  const fake = async (url: string) => {
+    calls++;
+    if (url.includes('tcgdex')) return { ok: true, status: 200, json: async () => ({ name: 'Charizard', localId: '4', set: { name: 'Base Set' } }) };
+    assert.match(url, /includeEbay=true/);
+    return { ok: true, status: 200, json: async () => ({ data: [
+      { externalCatalogId: 'base1-4', name: 'Charizard', cardNumber: '4/102', prices: { market: 400 },
+        ebay: { salesByGrade: { psa10: { count: 12, smartMarketPrice: { price: 10000 } }, psa9: { count: 30, medianPrice: 2000 } } } },
+    ] }) };
+  };
+  const r: any = await graded(db, 'base1-4', fake as any, 'cle');
+  assert.equal(r.found, true);
+  assert.deepEqual(r.eur, { raw: 360, psa10: 9000, psa9: 1800 });
+  assert.equal(r.sales.psa10, 12);
+  await graded(db, 'base1-4', fake as any, 'cle'); // en cache
+  assert.equal(calls, 2);
+});

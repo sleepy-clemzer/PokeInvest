@@ -6,6 +6,7 @@ import { COPY_LANGS, copyOptions, hasFirstEdition } from '../shared/variants.js'
 import { cardImages, setLogos } from '../shared/images.js';
 import { Delta, ErrorMsg, Img, Loading, eur, usd, typeClass } from './components.jsx';
 import PriceChart from './PriceChart.jsx';
+import Grading from './Grading.jsx';
 import { getLang, t, useLang } from './i18n.js';
 
 const GITHUB_EDIT = 'https://github.com/sleepy-clemzer/PokeInvest/edit/main/data/watchlist.json';
@@ -297,6 +298,7 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
                     ? <a className="btn btn-discord" href="/api/auth/login">{t('Se connecter pour suivre cette carte')}</a>
                   : <button type="button" className="btn btn-primary" onClick={follow}>{t('Suivre cette carte')}</button>}
               </div>
+              <Grading key={card.id} card={card} raw={cm?.trend ?? cm?.avg ?? null} backend={backend} />
               {backend.loggedIn && <MyCopy card={card} />}
               {tracked && backend.canWrite && <WatchEditor entry={entry} backend={backend} onDone={onClose} />}
               {copied === 'saved' && <p className="hint">{t("Carte capturée ! Elle rejoint ta watchlist et ses prix seront relevés chaque nuit.")}</p>}

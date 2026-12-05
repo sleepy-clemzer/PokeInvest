@@ -782,3 +782,60 @@ footer { line-height: 1.7; }
   .topbar .langs { grid-area: langs; }
   .driver-popover.pi-tour { max-width: calc(100vw - 24px); }
 }
+
+/* ---------- Focus Pokémon ---------- */
+.focus-head { display: grid; grid-template-columns: auto 1fr minmax(220px, 300px); gap: 18px; align-items: center; margin-bottom: 16px; }
+.focus-art { width: 120px; height: 120px; object-fit: contain; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .15)); }
+.focus-info h2 { margin: 2px 0 6px; }
+.focus-info .progress { margin: 6px 0; }
+.focus-pick { position: relative; display: grid; gap: 6px; }
+.focus-suggest { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; margin: 4px 0 0; padding: 4px; list-style: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); max-height: 320px; overflow: auto; }
+.focus-suggest button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 9px;
+  background: none; color: var(--ink); cursor: pointer; text-align: left; }
+.focus-suggest button:hover, .focus-suggest button:focus-visible { background: var(--page); }
+.focus-suggest img { width: 36px; height: 36px; object-fit: contain; }
+.focus-suggest .muted { margin-left: auto; }
+.btn.on { background: var(--accent); color: var(--on-accent, #fff); }
+@media (max-width: 720px) {
+  .focus-head { grid-template-columns: auto 1fr; }
+  .focus-art { width: 84px; height: 84px; }
+  .focus-pick { grid-column: 1 / -1; }
+}
+
+/* ---------- Calendrier des sorties ---------- */
+.calendar > h3 { margin-top: 28px; }
+.release { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; margin: 14px 0; overflow: hidden; }
+.release-art { width: 110px; height: 110px; object-fit: contain; }
+.release.big .release-art { width: 170px; height: 170px; }
+.release-body h3 { margin: 2px 0 4px; font-family: var(--font-display); }
+.release-body > p { margin: 6px 0; }
+.release-count { display: inline-block; margin: 0; padding: 3px 12px; border-radius: 999px; background: var(--accent-soft, var(--page));
+  border: 2px solid var(--accent); font-family: var(--font-display); font-weight: 600; }
+.milestones { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; padding: 0; list-style: none; }
+.milestones li { padding: 6px 12px; border-radius: 10px; background: var(--page); border: 1px solid var(--line); font-size: .9rem; }
+.milestones li.done { opacity: .6; text-decoration: line-through; }
+.release-remind { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.recent-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.recent-set { display: grid; gap: 6px; justify-items: center; text-align: center; cursor: pointer; color: var(--ink); font: inherit; }
+.recent-logo { height: 60px; max-width: 100%; object-fit: contain; }
+@media (max-width: 720px) {
+  .release, .release.big { grid-template-columns: 1fr; }
+  .release-art, .release.big .release-art { width: 100px; height: 100px; justify-self: center; }
+}
+
+/* ---------- Faut-il la faire grader ? ---------- */
+.grading { margin-top: 14px; }
+.grading summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; min-height: 32px; }
+.grade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.grade-field { display: grid; gap: 4px; margin-bottom: 8px; }
+.grade-field input[type="range"] { width: 100%; accent-color: var(--accent); }
+.grade-input { display: flex; align-items: center; gap: 6px; }
+.grade-input .input { width: 100%; min-width: 0; }
+.grade-verdict { margin: 10px 0; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--page); }
+.grade-verdict ul { margin: 6px 0 0; padding-left: 18px; }
+.grade-title { margin: 0; font-weight: 700; }
+.verdict-go { border-color: #7cc48b; }
+.verdict-maybe { border-color: #e7c66b; }
+.verdict-risky { border-color: #eaa36a; }
+.verdict-no { border-color: #e08b8b; }

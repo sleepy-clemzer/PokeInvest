@@ -16,7 +16,9 @@ function revealTab(el) {
 const TAB_STEPS = [
   ['watchlist', 'tour.watchlist'],
   ['binder', 'tour.binder'],
+  ['focus', 'tour.focus'],
   ['collections', 'tour.collections'],
+  ['calendar', 'tour.calendar'],
   ['trades', 'tour.trades'],
   ['invest', 'tour.invest'],
   ['pulls', 'tour.pulls'],
