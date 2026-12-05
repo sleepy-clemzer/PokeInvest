@@ -43,7 +43,7 @@ export default function Grading({ card, raw, backend }) {
   return (
     <section className={`grading card-box${open ? ' open' : ''}`}>
       <div className="grading-head">
-        <span className="grading-icon" aria-hidden="true">🏆</span>
+        <span className="ball ball-lg still grading-icon" aria-hidden="true" />
         <div className="grading-intro">
           <strong>{t('Faire grader cette carte ?')}</strong>
           <span className="muted small">{t('grading.teaser')}</span>
