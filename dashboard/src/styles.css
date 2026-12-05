@@ -749,3 +749,36 @@ footer { line-height: 1.7; }
 .variant-note { grid-column: 2 / -1; font-size: .78rem; color: var(--ink-2); }
 .edition-tag { position: absolute; left: 14px; bottom: 74px; padding: 2px 8px; border-radius: 999px; font-family: var(--font-display);
   font-size: .72rem; font-weight: 600; background: #2a2533; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+
+/* Bouton d'aide et visite guidée */
+.help-btn { width: 38px; height: 38px; flex: none; border-radius: 50%; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem;
+  color: var(--dex-ink); background: color-mix(in srgb, var(--dex-ink) 10%, transparent); border: 1px solid color-mix(in srgb, var(--dex-ink) 22%, transparent); }
+.help-btn:hover { background: color-mix(in srgb, var(--dex-ink) 18%, transparent); }
+.driver-popover.pi-tour { font-family: inherit; background: var(--dialog-bg); color: var(--dialog-ink); border: 4px solid var(--dialog-line); border-radius: 14px;
+  box-shadow: inset 0 0 0 3px var(--dialog-bg), inset 0 0 0 6px var(--dialog-inner), 0 10px 30px rgba(0, 0, 0, .25); padding: 18px 20px; max-width: 340px; }
+.driver-popover.pi-tour .driver-popover-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
+.driver-popover.pi-tour .driver-popover-description { font-size: .92rem; line-height: 1.5; color: var(--dialog-ink); }
+.driver-popover.pi-tour .driver-popover-progress-text { font-family: var(--font-pixel); font-size: .6rem; color: var(--ink-2); }
+.driver-popover.pi-tour .driver-popover-footer button { font-family: var(--font-display); font-weight: 600; font-size: .9rem; text-shadow: none; padding: 6px 12px;
+  border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 var(--line); }
+.driver-popover.pi-tour .driver-popover-footer .driver-popover-next-btn { background: var(--cta); color: var(--cta-ink); border-color: var(--cta-edge); box-shadow: 0 2px 0 var(--cta-edge); }
+.driver-popover.pi-tour .driver-popover-close-btn { color: var(--ink-2); }
+.driver-popover.pi-tour .driver-popover-arrow { border-color: var(--dialog-line); }
+.driver-popover.pi-tour .driver-popover-arrow-side-left.driver-popover-arrow,
+.driver-popover.pi-tour .driver-popover-arrow-side-right.driver-popover-arrow,
+.driver-popover.pi-tour .driver-popover-arrow-side-top.driver-popover-arrow,
+.driver-popover.pi-tour .driver-popover-arrow-side-bottom.driver-popover-arrow { border-color: transparent; }
+.driver-popover.pi-tour .driver-popover-arrow-side-bottom { border-bottom-color: var(--dialog-line); }
+.driver-popover.pi-tour .driver-popover-arrow-side-top { border-top-color: var(--dialog-line); }
+.driver-popover.pi-tour .driver-popover-arrow-side-left { border-left-color: var(--dialog-line); }
+.driver-popover.pi-tour .driver-popover-arrow-side-right { border-right-color: var(--dialog-line); }
+@media (max-width: 700px) {
+  .topbar-inner { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand brand account" "search search search" "themes help langs"; }
+  .topbar .brand { grid-area: brand; }
+  .topbar .account, .topbar > .topbar-inner > .btn-discord { grid-area: account; }
+  .topbar .search { grid-area: search; }
+  .topbar .themes { grid-area: themes; }
+  .topbar .help-btn { grid-area: help; justify-self: start; }
+  .topbar .langs { grid-area: langs; }
+  .driver-popover.pi-tour { max-width: calc(100vw - 24px); }
+}

@@ -41,6 +41,8 @@ Et comme c'est fait entre potes dresseurs : un quiz quotidien avec classement.
 fixe ton **type préféré**, qui donne sa couleur au site (en-tête, boutons, onglets), et ton **Pokémon préféré**,
 qui t'accompagne dans l'en-tête, les chargements et le classement du quiz. Modifiable à tout moment en cliquant sur ton pseudo.
 
+Une **visite guidée** (driver.js) présente chaque section à la première visite ; le bouton **?** de l'en-tête la relance.
+
 Le site est en **français, anglais et espagnol**, avec un mode **jour (Mentali)** et **nuit (Noctali)**.
 Il s'**installe comme une appli** sur le téléphone (écran d'accueil, icône Pokédex) et peut envoyer chaque matin
 un **rappel du Défi du jour** à ceux qui ne l'ont pas encore joué.
