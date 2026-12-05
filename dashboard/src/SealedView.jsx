@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
 import { DEFAULT_TYPES, SEALED_TYPES, bestPrice, shopLinks } from '../shared/sealed.js';
-import { listSets, setLogo } from './tcgdex.js';
+import { listSets } from './tcgdex.js';
+import { setLogos } from '../shared/images.js';
 import { ErrorMsg, Img, Loading, eur } from './components.jsx';
 import { fmtDate, getLang, t, useLang } from './i18n.js';
 
@@ -133,7 +134,7 @@ export default function SealedView({ mode }) {
                 {data.sets.map((s) => (
                   <button key={s.id} type="button" className={`sealed-set${s.id === setId ? ' on' : ''}`} aria-pressed={s.id === setId}
                           onClick={() => setSetId(s.id)} title={setName(s)}>
-                    <Img src={setLogo(s.logo)} alt="" className="sealed-set-logo" />
+                    <Img src={setLogos(s)} alt="" className="sealed-set-logo" />
                     <span>{setName(s)}</span>
                   </button>
                 ))}
