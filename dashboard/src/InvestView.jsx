@@ -3,8 +3,8 @@ import { loadMarket } from './loader.js';
 import { watchApi } from './api.js';
 import { cardImages } from '../shared/images.js';
 import {
-  HORIZONS, PROFILES, SELL_FEES, breakEvenMove, buildPlan, explain, marketBreadth, marketIndex, movers30, scenarios, scoreLabel,
-  sellerLinks, shipping,
+  CONDITIONS, HORIZONS, PROFILES, SELL_FEES, STRATEGIES, breakEvenMove, budgetSlots, buildPlan, explain, marketBreadth, marketIndex,
+  movers30, parseAmounts, scenarios, scoreLabel, sellerLinks, shipping,
 } from '../shared/invest.js';
 import { Delta, Img, Loading, eur } from './components.jsx';
 import MarketIndexChart from './MarketIndexChart.jsx';
@@ -15,11 +15,16 @@ const STORE_KEY = 'pokeinvest.invest';
 // Couleurs catégorielles validées, dans l'ordre fixe (slot 1 → 8), pour la barre de répartition.
 const SERIES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
 
+const DEFAULT_PREFS = {
+  budget: 300, profile: 'equilibre', horizon: 'moyen', strategy: 'dip', condition: 'NM', split: 'auto', count: 2, amounts: '200 + 100',
+  query: '', excludeTracked: true, excluded: [],
+};
+
 function loadPrefs() {
   try {
-    return { budget: 300, profile: 'equilibre', horizon: 'moyen', query: '', excludeTracked: true, excluded: [], ...JSON.parse(localStorage.getItem(STORE_KEY) || '{}') };
+    return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(STORE_KEY) || '{}') };
   } catch {
-    return { budget: 300, profile: 'equilibre', horizon: 'moyen', query: '', excludeTracked: true, excluded: [] };
+    return { ...DEFAULT_PREFS };
   }
 }
 
@@ -54,7 +59,7 @@ function Criteria({ result }) {
         const dots = Math.max(1, Math.round(c.value * 5));
         return (
           <li key={c.key} className={`crit crit-${c.level}`}>
-            <span className="crit-name">{t(`crit.${c.key}`)}</span>
+            <span className="crit-name">{t(c.key === 'trend' && result.strategy === 'dip' ? 'crit.dip' : `crit.${c.key}`)}</span>
             <span className="crit-dots" role="img" aria-label={t('{n} sur 5', { n: dots })}>
               {[1, 2, 3, 4, 5].map((d) => <i key={d} className={d <= dots ? 'on' : ''} />)}
             </span>
@@ -87,7 +92,7 @@ function PriceMonth({ cm }) {
   );
 }
 
-function Pick({ p, i, onReplace, onOpen, backend }) {
+function Pick({ p, i, onReplace, onOpen, backend, condition }) {
   const c = p.card;
   const [copied, setCopied] = useState(false);
   const bought = async () => {
@@ -124,7 +129,11 @@ function Pick({ p, i, onReplace, onOpen, backend }) {
         </header>
         <div className="pick-grid">
           <div>
+            {p.slot && <p className="muted small">{t('Pour ta part de {v}', { v: eur(p.slot) })}</p>}
             <div className="pick-price">{eur(p.metrics.price)} <span className="muted small">{t('+ {v} de port estimé', { v: eur(shipping(p.metrics.price)) })}</span></div>
+            {p.metrics.ref !== p.metrics.price && (
+              <p className="muted small">{t('Estimation en état {c} : {v} en Near Mint.', { c: t(`condition.${condition}`), v: eur(p.metrics.ref) })}</p>
+            )}
             <PriceMonth cm={c.cm} />
             <p className="breakeven">{t('Pour revendre sans perte, elle doit prendre')} <strong>+{p.metrics.breakEven.toFixed(0)}{getLang() === 'en' ? '%' : ' %'}</strong> {t('(port et commission compris).')}</p>
             {p.flags.map((f) => <p key={f.kind} className="flag">⚠ {t(`flag.${f.kind}`, f.params)}</p>)}
@@ -200,11 +209,13 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
     if (!market || !(prefs.budget > 0)) return null;
     const excludeIds = new Set(prefs.excluded);
     if (prefs.excludeTracked) trackedIds.forEach((id) => excludeIds.add(id));
+    const slots = budgetSlots({ split: prefs.split, budget: prefs.budget, count: prefs.count, amounts: parseAmounts(prefs.amounts) });
     return buildPlan(market.cards, {
-      budget: prefs.budget, profile: prefs.profile, horizon: prefs.horizon, query: prefs.query,
-      excludeIds, usdEur: market.usdEur, today: market.date, histories,
+      budget: prefs.budget, slots, profile: prefs.profile, horizon: prefs.horizon, strategy: prefs.strategy, condition: prefs.condition,
+      query: prefs.query, excludeIds, usdEur: market.usdEur, today: market.date, histories,
     });
   }, [market, prefs, trackedIds, histories]);
+  const amountsSum = parseAmounts(prefs.amounts).reduce((a, b) => a + b, 0);
 
   const movers = useMemo(() => (market ? movers30(market.cards, 5) : null), [market]);
   const index = useMemo(() => marketIndex(history), [history]);
@@ -225,13 +236,47 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
       <section className="card-box">
         <h2>{t('Ton projet')}</h2>
         <form className="invest-form" onSubmit={(e) => e.preventDefault()}>
+          <div className="field">
+            <span>{t('Répartition')}</span>
+            <Segmented label={t('Répartition')} prefix="split" value={prefs.split} options={{ auto: 1, count: 1, amounts: 1 }} onChange={(split) => set({ split })} />
+            <span className="muted small">{t(`split.${prefs.split}.hint`)}</span>
+          </div>
+          {prefs.split !== 'amounts' ? (
+            <label className="field">
+              <span>{t('Budget')}</span>
+              <span className="money-input">
+                <input type="number" inputMode="decimal" min="20" step="10" value={budgetInput}
+                       onChange={(e) => { setBudgetInput(e.target.value); const v = Number(e.target.value); if (v > 0) set({ budget: v }); }} />
+                <span>€</span>
+              </span>
+            </label>
+          ) : (
+            <label className="field">
+              <span>{t('Montant de chaque carte')}</span>
+              <input className="input" type="text" inputMode="decimal" value={prefs.amounts} placeholder="200 + 100"
+                     onChange={(e) => set({ amounts: e.target.value })} />
+              <span className="muted small">{t('Total : {v}', { v: eur(amountsSum) })}</span>
+            </label>
+          )}
+          {prefs.split === 'count' && (
+            <label className="field">
+              <span>{t('Nombre de cartes')}</span>
+              <input className="input" type="number" min="1" max="8" step="1" value={prefs.count}
+                     onChange={(e) => set({ count: Math.max(1, Math.min(8, Number(e.target.value) || 1)) })} />
+              <span className="muted small">{t('Environ {v} par carte', { v: eur(prefs.budget / Math.max(1, prefs.count)) })}</span>
+            </label>
+          )}
+          <div className="field">
+            <span>{t('Stratégie')}</span>
+            <Segmented label={t('Stratégie')} prefix="strategy" value={prefs.strategy} options={STRATEGIES} onChange={(strategy) => set({ strategy })} />
+            <span className="muted small">{t(`strategy.${prefs.strategy}.hint`)}</span>
+          </div>
           <label className="field">
-            <span>{t('Budget')}</span>
-            <span className="money-input">
-              <input type="number" inputMode="decimal" min="20" step="10" value={budgetInput}
-                     onChange={(e) => { setBudgetInput(e.target.value); const v = Number(e.target.value); if (v > 0) set({ budget: v }); }} />
-              <span>€</span>
-            </span>
+            <span>{t('État de la carte')}</span>
+            <select className="input" value={prefs.condition} onChange={(e) => set({ condition: e.target.value })}>
+              {Object.keys(CONDITIONS).map((c) => <option key={c} value={c}>{t(`condition.${c}`)}</option>)}
+            </select>
+            <span className="muted small">{t('condition.hint')}</span>
           </label>
           <div className="field"><span>{t('Horizon')}</span><Segmented label={t('Horizon')} prefix="horizon" value={prefs.horizon} options={HORIZONS} onChange={(horizon) => set({ horizon })} /></div>
           <div className="field">
@@ -253,7 +298,8 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
 
       {plan && (
         <section className="card-box">
-          <h2>{t('Proposition pour {b}', { b: eur(prefs.budget) })}</h2>
+          <h2>{t('Proposition pour {b}', { b: eur(plan.budget) })}</h2>
+          {plan.missing?.length > 0 && <p className="flag">⚠ {t('Aucune carte trouvée pour la part de {v} : essaie un autre montant ou une autre recherche.', { v: plan.missing.map(eur).join(', ') })}</p>}
           {plan.picks.length === 0 ? (
             <p className="muted">{t('Aucune carte ne rentre dans ce budget avec ces critères. Augmente le budget ou élargis la recherche (cartes à partir de 10 €).')}</p>
           ) : (
@@ -266,24 +312,26 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
               </div>
               <div className="alloc" role="img" aria-label={t("Répartition du budget par carte")}>
                 {plan.picks.map((p, i) => (
-                  <span key={p.card.id} style={{ width: `${(p.cost / prefs.budget) * 100}%`, background: SERIES[i % SERIES.length] }}
+                  <span key={p.card.id} style={{ width: `${(p.cost / plan.budget) * 100}%`, background: SERIES[i % SERIES.length] }}
                         title={`${p.card.name} : ${eur(p.cost)}`} />
                 ))}
-                {plan.remaining > 0 && <span className="alloc-rest" style={{ width: `${(plan.remaining / prefs.budget) * 100}%` }} title={t('Non investi · {v}', { v: eur(plan.remaining) })} />}
+                {plan.remaining > 0 && <span className="alloc-rest" style={{ width: `${(plan.remaining / plan.budget) * 100}%` }} title={t('Non investi · {v}', { v: eur(plan.remaining) })} />}
               </div>
               <ul className="alloc-legend">
                 {plan.picks.map((p, i) => (
-                  <li key={p.card.id}><span className="swatch" style={{ background: SERIES[i % SERIES.length] }} />{p.card.name} · {eur(p.cost)} ({Math.round((p.cost / prefs.budget) * 100)}{getLang() === 'en' ? '%' : ' %'})</li>
+                  <li key={p.card.id}><span className="swatch" style={{ background: SERIES[i % SERIES.length] }} />{p.card.name} · {eur(p.cost)} ({Math.round((p.cost / plan.budget) * 100)}{getLang() === 'en' ? '%' : ' %'})</li>
                 ))}
                 {plan.remaining > 0 && <li><span className="swatch rest" />{t('Non investi · {v}', { v: eur(plan.remaining) })}</li>}
               </ul>
               <p className="muted small">
-                {t('Règles : au plus {pct} % du budget par carte, 2 cartes par extension, cartes à partir de 10 €, frais de revente estimés à {fees} %.', { pct: Math.round(plan.maxShare * 100), fees: Math.round(SELL_FEES * 100) })}
+                {prefs.split === 'auto'
+                  ? t('Règles : au plus {pct} % du budget par carte, 2 cartes par extension, cartes à partir de 10 €, frais de revente estimés à {fees} %.', { pct: Math.round(plan.maxShare * 100), fees: Math.round(SELL_FEES * 100) })
+                  : t('Règles : une carte par part (entre 60 % et 100 % de la part, port compris), 2 cartes par extension, frais de revente estimés à {fees} %.', { fees: Math.round(SELL_FEES * 100) })}
               </p>
 
               <div className="picks">
                 {plan.picks.map((p, i) => (
-                  <Pick key={p.card.id} p={p} i={i} onOpen={onOpen} backend={backend}
+                  <Pick key={p.card.id} p={p} i={i} onOpen={onOpen} backend={backend} condition={prefs.condition}
                         onReplace={(id) => set({ excluded: [...prefs.excluded, id] })} />
                 ))}
               </div>
