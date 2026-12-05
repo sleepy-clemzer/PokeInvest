@@ -4,14 +4,14 @@ import { createPortal } from 'react-dom';
 import { boosterValue, openBooster } from '../shared/booster.js';
 import { cardImages, setLogos } from '../shared/images.js';
 import { Img, eur } from './components.jsx';
-import { t } from './i18n.js';
+import { getLang, rarityName, t } from './i18n.js';
 import { useTilt } from './fx.js';
 
 const RARE_SLOTS = new Set(['hit']);
 const isBig = (p) => p.slot === 'hit' || (p.price ?? 0) >= 5;
 
 function CardFace({ pull, quality = 'low' }) {
-  return <Img src={cardImages(pull.card.id, pull.card.image ?? undefined, quality)} alt={pull.card.name ?? ''} className="bo-face-img" />;
+  return <Img src={cardImages(pull.card.id, pull.card.image ?? undefined, quality, getLang())} alt={pull.card.name ?? ''} className="bo-face-img" />;
 }
 
 /** Une carte du paquet : dos visible, puis retournée. */
@@ -89,7 +89,7 @@ export default function BoosterOpening({ analysis, cards, set, packPrice, onClos
           </div>
           <p className="bo-hint" aria-live="polite">
             {flipped
-              ? <>{current.rarity && <span className="chip">{current.rarity}</span>} {current.price != null ? eur(current.price) : t('prix inconnu')}{current.slot === 'reverse' && ` · ${t('reverse')}`}</>
+              ? <>{current.rarity && <span className="chip">{rarityName(current.rarity)}</span>} {current.price != null ? eur(current.price) : t('prix inconnu')}{current.slot === 'reverse' && ` · ${t('reverse')}`}</>
               : upcomingHit ? t('Oh ? Cette carte brille…') : t('Clique pour retourner la carte')}
           </p>
           <button type="button" className="link small" onClick={finish}>{t('Tout retourner')}</button>

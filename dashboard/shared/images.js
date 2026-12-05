@@ -33,10 +33,12 @@ export function tcgdexBase(cardId) {
  * @param cardId   identifiant TCGdex (ex. sv03.5-199)
  * @param apiImage base d'image renvoyée par TCGdex (sans extension) ; undefined = inconnue, null = TCGdex n'en a pas
  * @param quality  'low' | 'high'
+ * @param lang     langue voulue (fr, es) : l'image de la carte imprimée dans cette langue d'abord, sinon l'anglaise
  */
-export function cardImages(cardId, apiImage, quality = 'low') {
+export function cardImages(cardId, apiImage, quality = 'low', lang = 'en') {
   const out = [];
   const base = apiImage === undefined ? tcgdexBase(cardId) : apiImage;
+  if (base && lang !== 'en' && base.includes('assets.tcgdex.net/en/')) out.push(`${base.replace('/en/', `/${lang}/`)}/${quality}.webp`);
   if (base) out.push(`${base}/${quality}.webp`);
   const [set, local] = splitId(cardId);
   const suffix = quality === 'high' ? '_hires' : '';

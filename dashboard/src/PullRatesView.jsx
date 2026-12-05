@@ -6,7 +6,7 @@ import { cardImages, setLogos } from '../shared/images.js';
 import { ErrorMsg, Img, Loading, eur } from './components.jsx';
 import BoosterOpening from './BoosterOpening.jsx';
 import { regionOf, useRegion } from './region.js';
-import { fmtDate, fmtInt, getLang, t, useLang } from './i18n.js';
+import { fmtDate, fmtInt, getLang, rarityName, t, useLang } from './i18n.js';
 
 // Palette catégorielle validée (ordre fixe) pour la répartition de la valeur d'un booster.
 const SERIES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
@@ -114,7 +114,7 @@ function PullRatesSet({ setId, mode, onBack, onOpen, autoOpen }) {
             <tbody>
               {a.rows.map((r) => (
                 <tr key={r.rarity}>
-                  <td>{r.rarity}{r.variant && <span className="muted small"> · {t('variante reverse')}</span>}</td>
+                  <td>{rarityName(r.rarity)}{r.variant && <span className="muted small"> · {t('variante reverse')}</span>}</td>
                   <td>
                     {r.p == null ? <span className="muted">{t('inconnu')}</span> : (
                       <span className="rate-cell">
@@ -166,10 +166,10 @@ function PullRatesSet({ setId, mode, onBack, onOpen, autoOpen }) {
               <div><span className="stat-label">{t('Chance de rentrer dans tes frais')}</span><span className="stat-value">{pct(sim.pWin, 0)}</span></div>
             </div>
             <div className="alloc" role="img" aria-label={t('Valeur moyenne d\'un booster par rareté')}>
-              {evRows.map((r, i) => <span key={r.rarity} style={{ width: `${(r.ev / a.evPerPack) * 100}%`, background: SERIES[i % SERIES.length] }} title={`${r.rarity} : ${eur(r.ev)}`} />)}
+              {evRows.map((r, i) => <span key={r.rarity} style={{ width: `${(r.ev / a.evPerPack) * 100}%`, background: SERIES[i % SERIES.length] }} title={`${rarityName(r.rarity)} : ${eur(r.ev)}`} />)}
             </div>
             <ul className="alloc-legend">
-              {evRows.map((r, i) => <li key={r.rarity}><span className="swatch" style={{ background: SERIES[i % SERIES.length] }} />{r.rarity} · {eur(r.ev)} / {t('booster')}</li>)}
+              {evRows.map((r, i) => <li key={r.rarity}><span className="swatch" style={{ background: SERIES[i % SERIES.length] }} />{rarityName(r.rarity)} · {eur(r.ev)} / {t('booster')}</li>)}
             </ul>
             <p className="muted small">{t('pull.evNote', { v: eur(a.evPerPack) })}</p>
             <h3>{t('Chance de tirer au moins une carte de chaque rareté en {n} boosters', { n: packs })}</h3>
@@ -178,7 +178,7 @@ function PullRatesSet({ setId, mode, onBack, onOpen, autoOpen }) {
                 const pr = atLeastOne(r.p, packs);
                 return (
                   <div key={r.rarity} className="sim-row">
-                    <span className="sim-label">{r.rarity}</span>
+                    <span className="sim-label">{rarityName(r.rarity)}</span>
                     <span className="sim-bar"><span className="gain" style={{ width: `${pr * 100}%`, background: 'var(--accent)' }} /></span>
                     <span className="num">{pct(pr, 0)}</span>
                   </div>
@@ -198,10 +198,10 @@ function PullRatesSet({ setId, mode, onBack, onOpen, autoOpen }) {
               const buy = c.openCost > c.card.trend;
               return (
                 <button key={c.card.id} type="button" className="chase-row" onClick={() => onOpen(c.card.id)}>
-                  <Img src={cardImages(c.card.id, c.card.image ?? null)} alt="" className="chase-img" />
+                  <Img src={cardImages(c.card.id, c.card.image ?? null, 'low', getLang())} alt="" className="chase-img" />
                   <span className="chase-main">
                     <strong>{c.card.name}</strong>
-                    <span className="muted small">{c.rarity} · {t('n° {n}', { n: c.card.localId })}</span>
+                    <span className="muted small">{rarityName(c.rarity)} · {t('n° {n}', { n: c.card.localId })}</span>
                     <span className="small">{t('{x} · 50 % de chances en {a} boosters, 90 % en {b}', { x: oneIn(c.oneIn), a: fmtInt(c.packs50), b: fmtInt(c.packs90) })}</span>
                   </span>
                   <span className="chase-price">

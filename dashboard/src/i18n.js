@@ -49,3 +49,11 @@ export function t(key, params) {
 export const fmtMoney = (v, currency) => (v == null ? '–' : v.toLocaleString(locale(), { style: 'currency', currency }));
 export const fmtDate = (d, opts) => new Date(d).toLocaleDateString(locale(), opts);
 export const fmtInt = (n) => n.toLocaleString(locale());
+
+/** Nom d'une rareté dans la langue du site (« Special Illustration Rare » → « Illustration spéciale rare »). */
+export function rarityName(r) {
+  if (!r) return r;
+  const k = `rarity.${String(r).toLowerCase()}`;
+  const v = t(k);
+  return v === k ? r : v;
+}

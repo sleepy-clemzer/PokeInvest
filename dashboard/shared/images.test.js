@@ -29,3 +29,10 @@ test('ordre des images à essayer', () => {
   assert.equal(cardImages('swsh7-215')[0], 'https://assets.tcgdex.net/en/swsh/swsh7/215/low.webp');
   assert.deepEqual(setLogos({ id: 'sv03.5' }), ['https://images.pokemontcg.io/sv3pt5/logo.png']);
 });
+
+test('cardImages : la carte en français d’abord, puis l’anglaise', () => {
+  const l = cardImages('sv03.5-129', 'https://assets.tcgdex.net/en/sv/sv03.5/129', 'low', 'fr');
+  assert.equal(l[0], 'https://assets.tcgdex.net/fr/sv/sv03.5/129/low.webp');
+  assert.equal(l[1], 'https://assets.tcgdex.net/en/sv/sv03.5/129/low.webp');
+  assert.equal(cardImages('sv03.5-129', undefined, 'low', 'en')[0], 'https://assets.tcgdex.net/en/sv/sv03.5/129/low.webp');
+});
