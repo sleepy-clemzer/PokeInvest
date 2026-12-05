@@ -934,6 +934,13 @@ export const EN = {
   "Estimation en état {c} : {v} en Near Mint.": "Estimate for {c}: {v} in Near Mint.",
   "Aucune carte trouvée pour la part de {v} : essaie un autre montant ou une autre recherche.": "No card found for the {v} share: try another amount or search.",
   "Règles : une carte par part (entre 60 % et 100 % de la part, port compris), 2 cartes par extension, frais de revente estimés à {fees} %.": "Rules: one card per share (60% to 100% of the share, shipping included), 2 cards per set, resale fees estimated at {fees}%.",
+  "Catalogue": "Catalog",
+  "Cartes françaises / anglaises": "French / English cards",
+  "Cartes japonaises": "Japanese cards",
+  "Filtrer : SV2a, M4, 151…": "Filter: SV2a, M4, 151…",
+  "Catalogue japonais : chaque carte a son propre prix Cardmarket (souvent différent de la version française). Le nom entre parenthèses renvoie à l’extension française qui reprend les mêmes cartes.": "Japanese catalog: each card has its own Cardmarket price (often different from the English version). The name in brackets is the international set that reprints the same cards.",
+  "🇯🇵 Version japonaise. Les prix des cartes sont relevés chaque nuit dès que l’extension est dans un classeur.": "🇯🇵 Japanese version. Card prices are collected every night once the set is in a binder.",
+  "🇯🇵 Version japonaise : prix Cardmarket de la carte japonaise, différent de la version française.": "🇯🇵 Japanese version: Cardmarket price of the Japanese card, different from the English one.",
 };
 
 export const ES = {
@@ -1656,4 +1663,11 @@ export const ES = {
   "Estimation en état {c} : {v} en Near Mint.": "Estimación en estado {c}: {v} en Near Mint.",
   "Aucune carte trouvée pour la part de {v} : essaie un autre montant ou une autre recherche.": "No se encontró carta para la parte de {v}: prueba otro importe u otra búsqueda.",
   "Règles : une carte par part (entre 60 % et 100 % de la part, port compris), 2 cartes par extension, frais de revente estimés à {fees} %.": "Reglas: una carta por parte (entre el 60 % y el 100 % de la parte, envío incluido), 2 cartas por expansión, comisiones de reventa estimadas en {fees} %.",
+  "Catalogue": "Catálogo",
+  "Cartes françaises / anglaises": "Cartas francesas / inglesas",
+  "Cartes japonaises": "Cartas japonesas",
+  "Filtrer : SV2a, M4, 151…": "Filtrar: SV2a, M4, 151…",
+  "Catalogue japonais : chaque carte a son propre prix Cardmarket (souvent différent de la version française). Le nom entre parenthèses renvoie à l’extension française qui reprend les mêmes cartes.": "Catálogo japonés: cada carta tiene su propio precio en Cardmarket (a menudo distinto de la versión internacional). El nombre entre paréntesis es la expansión internacional con las mismas cartas.",
+  "🇯🇵 Version japonaise. Les prix des cartes sont relevés chaque nuit dès que l’extension est dans un classeur.": "🇯🇵 Versión japonesa. Los precios se recogen cada noche en cuanto la expansión está en una carpeta.",
+  "🇯🇵 Version japonaise : prix Cardmarket de la carte japonaise, différent de la version française.": "🇯🇵 Versión japonesa: precio en Cardmarket de la carta japonesa, distinto de la versión internacional.",
 };

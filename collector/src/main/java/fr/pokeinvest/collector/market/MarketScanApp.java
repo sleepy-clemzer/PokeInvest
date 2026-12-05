@@ -34,6 +34,13 @@ public final class MarketScanApp {
         MarketScanner.Result r = new MarketScanner(new HttpJsonFetcher(base, delay)).run(dataDir, today, usdEur, tracked);
         System.out.printf("Scan terminé en %d min : %d cartes au catalogue, %d interrogées, %d ≥ 10 €, %d échecs%n",
                 (System.currentTimeMillis() - start) / 60000, r.catalog(), r.scanned(), r.kept(), r.failures());
+        // cartes japonaises des classeurs : catalogue /ja, prix Cardmarket de la version japonaise
+        java.util.Set<String> japan = JapanScanner.japaneseSets(binder);
+        if (!japan.isEmpty()) {
+            String jaBase = env("TCGDEX_JA_BASE_URL", base.replaceAll("/[a-z]{2}/?$", "") + "/ja");
+            JapanScanner.Result j = new JapanScanner(new HttpJsonFetcher(jaBase, delay)).run(dataDir, today, japan);
+            System.out.printf("Japon : %d extension(s), %d cartes, %d avec un prix, %d échecs%n", j.sets(), j.cards(), j.priced(), j.failures());
+        }
         if (r.scanned() > 0 && r.failures() > r.scanned() / 2) {
             System.err.println("Plus de la moitié des appels ont échoué.");
             System.exit(1);
