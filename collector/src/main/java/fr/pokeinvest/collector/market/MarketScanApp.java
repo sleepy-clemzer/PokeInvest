@@ -27,6 +27,10 @@ public final class MarketScanApp {
         long start = System.currentTimeMillis();
         java.util.Set<String> tracked = trackedSets(Path.of(env("PULLRATES_FILE", "dashboard/shared/pullrates.json")));
         System.out.println("Extensions suivies pour les taux de drop : " + tracked.size());
+        // + les extensions présentes dans au moins un classeur, pour que leur valeur soit complète (cartes sous 10 € comprises)
+        java.util.Set<String> binder = binderSets(dataDir.resolve("binder-sets.json"));
+        tracked.addAll(binder);
+        System.out.println("Extensions des classeurs : " + binder.size() + " (total suivi : " + tracked.size() + ")");
         MarketScanner.Result r = new MarketScanner(new HttpJsonFetcher(base, delay)).run(dataDir, today, usdEur, tracked);
         System.out.printf("Scan terminé en %d min : %d cartes au catalogue, %d interrogées, %d ≥ 10 €, %d échecs%n",
                 (System.currentTimeMillis() - start) / 60000, r.catalog(), r.scanned(), r.kept(), r.failures());
@@ -47,6 +51,22 @@ public final class MarketScanApp {
             }
         } catch (Exception e) {
             System.err.println("pullrates.json illisible (" + file + ") : " + e.getMessage());
+        }
+        return ids;
+    }
+
+    /** Extensions des classeurs (binder-sets.json écrit par l'export MongoDB) ; vide si le fichier manque. */
+    static java.util.Set<String> binderSets(Path file) {
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        if (!java.nio.file.Files.exists(file)) {
+            return ids;
+        }
+        try {
+            new com.fasterxml.jackson.databind.ObjectMapper().readTree(file.toFile()).forEach(s -> {
+                if (s.isTextual() && !s.asText().isBlank()) ids.add(s.asText());
+            });
+        } catch (Exception e) {
+            System.err.println("binder-sets.json illisible (" + file + ") : " + e.getMessage());
         }
         return ids;
     }

@@ -466,3 +466,16 @@ test('valeur du classeur dans le temps et plus-values depuis l’ajout', { skip 
   assert.equal(r.movers[0].name, 'Charizard ex');
   assert.equal(r.movers[0].gain, 20);
 });
+
+test('export : liste des extensions présentes dans les classeurs pour le scan du marché', { skip }, async () => {
+  const { exportFiles } = await import('../scripts/sync.js');
+  const { mkdtempSync, readFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  await db.collection('owned').insertOne({ _id: 'discord:970|me06-001', user: 'discord:970', card: 'me06-001', set: 'me06' } as any);
+  const dir = mkdtempSync(join(tmpdir(), 'pi-export-'));
+  await exportFiles(db, dir);
+  const sets = JSON.parse(readFileSync(join(dir, 'binder-sets.json'), 'utf8'));
+  assert.ok(sets.includes('me06'));
+  assert.deepEqual(sets, [...sets].sort());
+});
