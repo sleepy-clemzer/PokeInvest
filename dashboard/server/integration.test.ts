@@ -191,3 +191,14 @@ test('défi du jour : questions figées, correction serveur, une partie par jour
   const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
   assert.equal((await call('../api/quiz/[action].js', 'GET', { query: { action: 'img', date: tomorrow, i: String(silIndex) } })).status, 404, 'pas de défi à l’avance');
 });
+
+test('profil de dresseur : type et Pokémon préférés', { skip }, async () => {
+  await db.collection('users').insertOne({ _id: 'discord:42', name: 'Ondine', avatar: null } as any);
+  const post = (body: any, user?: string) => call('../api/auth/[action].js', 'POST', { query: { action: 'profile' }, body, user });
+  assert.equal((await post({ type: 'water', pokemon: 121 })).status, 401);
+  assert.equal((await post({ type: 'lumière', pokemon: 121 }, 'discord:42')).status, 400);
+  assert.equal((await post({ type: 'water', pokemon: 2000 }, 'discord:42')).status, 400);
+  assert.equal((await post({ type: 'water', pokemon: 121 }, 'discord:42')).status, 200);
+  const me = await call('../api/auth/[action].js', 'GET', { query: { action: 'me' }, user: 'discord:42' });
+  assert.deepEqual(me.body.user.trainer, { type: 'water', pokemon: 121 });
+});

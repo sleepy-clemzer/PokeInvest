@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { setLogos } from '../shared/images.js';
 import { fmtMoney, getLang, locale, t } from './i18n.js';
 import { THEMES, setTheme, spriteUrl, useTheme } from './theme.js';
+import { useTrainer } from './trainer.js';
+import { artwork } from '../shared/pokedex.js';
 
 export const eur = (v) => fmtMoney(v, 'EUR');
 export const usd = (v) => fmtMoney(v, 'USD');
@@ -58,9 +60,12 @@ export function SetTile({ set, onClick }) {
 
 /** Chargement : une Poké Ball qui tremble, comme pendant une capture. */
 export function Loading({ children = t("La Poké Ball bouge…") }) {
+  const trainer = useTrainer();
   return (
     <div className="loader state" role="status">
-      <span className="ball ball-lg" aria-hidden="true" />
+      {trainer?.pokemon
+        ? <img src={artwork(trainer.pokemon)} alt="" className="loader-partner hop" referrerPolicy="no-referrer" />
+        : <span className="ball ball-lg" aria-hidden="true" />}
       <p className="dialog">{children}</p>
     </div>
   );

@@ -9,6 +9,9 @@ import PullRatesView from './PullRatesView.jsx';
 import QuizView from './QuizView.jsx';
 import { LANGS, setLang, t, useLang } from './i18n.js';
 import { Loading, ThemeToggle } from './components.jsx';
+import TrainerSetup from './TrainerSetup.jsx';
+import { setTrainer, skipSetup, skippedSetup, useTrainer } from './trainer.js';
+import { artwork } from '../shared/pokedex.js';
 
 const NONE = new Set();
 const EMPTY_DATA = { watchlist: [], prices: [], alerts: [] };
@@ -29,6 +32,8 @@ export default function App() {
   const [needCode, setNeedCode] = useState(false); // = connexion requise
   const [user, setUser] = useState(null);
   const [version, setVersion] = useState(0);
+  const [setup, setSetup] = useState(null); // null | 'first' | 'edit'
+  const trainer = useTrainer();
 
   useEffect(() => { detectMode().then(setMode); }, []);
 
@@ -36,6 +41,8 @@ export default function App() {
     if (!mode) return;
     (mode === 'api' ? authApi.me() : Promise.resolve(null)).then((u) => {
     setUser(u);
+    if (mode === 'api') setTrainer(u?.trainer ?? null);
+    if (u && !u.trainer && !skippedSetup(u.id)) setSetup('first');
     if (mode === 'api' && !u) { setNeedCode(true); setData(EMPTY_DATA); return; }
     loadData(mode)
       .then((d) => { setData(d); setNeedCode(false); setError(null); })
@@ -98,8 +105,12 @@ export default function App() {
           </form>
           {mode === 'api' && (user ? (
             <div className="account">
-              {user.avatar && <img src={user.avatar} alt="" className="avatar" />}
-              <span className="account-name">{user.name}</span>
+              <button type="button" className="account-profile" onClick={() => setSetup('edit')} title={t('Mon profil de dresseur')}>
+                {trainer?.pokemon
+                  ? <img src={artwork(trainer.pokemon)} alt="" className="avatar partner" referrerPolicy="no-referrer" />
+                  : user.avatar && <img src={user.avatar} alt="" className="avatar" />}
+                <span className="account-name">{user.name}</span>
+              </button>
               <button type="button" className="link small" onClick={() => authApi.logout().finally(() => setVersion((v) => v + 1))}>{t('Se déconnecter')}</button>
             </div>
           ) : (
@@ -161,6 +172,10 @@ export default function App() {
         </footer>
       </main>
 
+      {setup && user && (
+        <TrainerSetup user={user} initial={setup === 'edit' ? trainer : null}
+                      onDone={() => setSetup(null)} onLater={() => { skipSetup(user.id); setSetup(null); }} />
+      )}
       {cardId && (
         <CardModal cardId={cardId} entry={data?.watchlist?.find((w) => w.id === cardId)} series={computed?.series ?? EMPTY}
                    backend={backend} onClose={closeModal} />

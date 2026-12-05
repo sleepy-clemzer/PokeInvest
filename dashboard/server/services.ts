@@ -1,5 +1,6 @@
 // Logique métier de l'API (équivalent des services Spring).
 import type { Db } from 'mongodb';
+import { parseTrainer } from '../shared/trainer.js';
 import * as repo from './repo.js';
 import { daysBefore, docToMarketEntry, parseWatchInput } from './model.js';
 import { HttpError } from './http.js';
@@ -63,7 +64,15 @@ export async function onLogin(db: Db, u: { _id: string; name: string; avatar?: s
 export async function me(db: Db, uid: string | null) {
   if (!uid) return { user: null };
   const u = await repo.getUser(db, uid);
-  return { user: u ? { id: u._id, name: u.name, avatar: u.avatar ?? null } : null };
+  return { user: u ? { id: u._id, name: u.name, avatar: u.avatar ?? null, trainer: u.trainer ?? null } : null };
+}
+
+/** Enregistre le type et le Pokémon préférés du dresseur connecté. */
+export async function saveTrainer(db: Db, uid: string, body: unknown) {
+  const r = parseTrainer(body);
+  if (!r.trainer) throw new HttpError(400, r.error ?? 'profil invalide');
+  await repo.setTrainer(db, uid, r.trainer);
+  return { trainer: r.trainer };
 }
 
 /** Marché complet pour la section Investir : cartes ≥ 10 €, méta, et 60 jours de prix tendance. */

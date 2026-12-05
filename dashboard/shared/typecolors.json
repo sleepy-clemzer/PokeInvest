@@ -1,0 +1,110 @@
+{
+ "normal": {
+  "id": 1,
+  "base": "#9fa19f",
+  "chip": "#9fa19f",
+  "chipInk": "#1a1406"
+ },
+ "fighting": {
+  "id": 2,
+  "base": "#ff8000",
+  "chip": "#ff8000",
+  "chipInk": "#1a1406"
+ },
+ "flying": {
+  "id": 3,
+  "base": "#81b9ef",
+  "chip": "#81b9ef",
+  "chipInk": "#1a1406"
+ },
+ "poison": {
+  "id": 4,
+  "base": "#9141cb",
+  "chip": "#9141cb",
+  "chipInk": "#ffffff"
+ },
+ "ground": {
+  "id": 5,
+  "base": "#915121",
+  "chip": "#915121",
+  "chipInk": "#ffffff"
+ },
+ "rock": {
+  "id": 6,
+  "base": "#afa981",
+  "chip": "#afa981",
+  "chipInk": "#1a1406"
+ },
+ "bug": {
+  "id": 7,
+  "base": "#91a119",
+  "chip": "#91a119",
+  "chipInk": "#1a1406"
+ },
+ "ghost": {
+  "id": 8,
+  "base": "#704170",
+  "chip": "#704170",
+  "chipInk": "#ffffff"
+ },
+ "steel": {
+  "id": 9,
+  "base": "#60a1b8",
+  "chip": "#60a1b8",
+  "chipInk": "#1a1406"
+ },
+ "fire": {
+  "id": 10,
+  "base": "#e62829",
+  "chip": "#e51f20",
+  "chipInk": "#ffffff"
+ },
+ "water": {
+  "id": 11,
+  "base": "#2980ef",
+  "chip": "#2980ef",
+  "chipInk": "#1a1406"
+ },
+ "grass": {
+  "id": 12,
+  "base": "#3fa129",
+  "chip": "#3fa129",
+  "chipInk": "#1a1406"
+ },
+ "electric": {
+  "id": 13,
+  "base": "#fac000",
+  "chip": "#fac000",
+  "chipInk": "#1a1406"
+ },
+ "psychic": {
+  "id": 14,
+  "base": "#ef4179",
+  "chip": "#ef4179",
+  "chipInk": "#1a1406"
+ },
+ "ice": {
+  "id": 15,
+  "base": "#3dcef3",
+  "chip": "#3dcef3",
+  "chipInk": "#1a1406"
+ },
+ "dragon": {
+  "id": 16,
+  "base": "#5060e1",
+  "chip": "#5060e1",
+  "chipInk": "#ffffff"
+ },
+ "dark": {
+  "id": 17,
+  "base": "#624d4e",
+  "chip": "#624d4e",
+  "chipInk": "#ffffff"
+ },
+ "fairy": {
+  "id": 18,
+  "base": "#ef70ef",
+  "chip": "#ef70ef",
+  "chipInk": "#1a1406"
+ }
+}

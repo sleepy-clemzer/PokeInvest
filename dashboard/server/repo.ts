@@ -67,6 +67,8 @@ export async function upsertUser(db: Db, u: { _id: string; name: string; avatar?
 }
 
 export const getUser = (db: Db, id: string) => db.collection<UserDoc>(C.users).findOne({ _id: id });
+export const setTrainer = (db: Db, id: string, trainer: { type: string; pokemon: number }) =>
+  db.collection<UserDoc>(C.users).updateOne({ _id: id }, { $set: { trainer } });
 export const countUsers = (db: Db) => db.collection<UserDoc>(C.users).countDocuments();
 
 /* ---------- Historique ---------- */

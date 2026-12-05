@@ -11,6 +11,8 @@
         var th = localStorage.getItem('pokeinvest.theme');
         if (th !== 'light' && th !== 'dark') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = th;
+        var tr = JSON.parse(localStorage.getItem('pokeinvest.trainer') || 'null');
+        if (tr && /^[a-z]+$/.test(tr.type)) document.documentElement.dataset.type = tr.type;
       } catch (e) {}
     </script>
   </head>
