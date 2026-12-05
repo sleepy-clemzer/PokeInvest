@@ -45,6 +45,8 @@ Et comme c'est fait entre potes dresseurs : un quiz quotidien avec classement.
 fixe ton **type préféré**, qui donne sa couleur au site (en-tête, boutons, onglets), et ton **Pokémon préféré**,
 qui t'accompagne dans l'en-tête, les chargements et le classement du quiz. Modifiable à tout moment en cliquant sur ton pseudo.
 
+Les cartes ont un **reflet holographique** qui suit la souris ou le doigt. Cocher une carte lance une **animation de capture** (la Poké Ball tremble trois fois… clic !), et compléter une extension déclenche une **fête**. Ton **Pokémon partenaire** t'accompagne en bas de l'écran (sprite animé) et te parle quand tu cliques dessus ; on peut le ranger dans sa Poké Ball.
+
 Sur la page d'accueil, un encart **« Le savais-tu ? »** donne chaque jour une anecdote Pokémon (jeux ou cartes), en trois langues.
 
 Une **visite guidée** (driver.js) présente chaque section à la première visite ; le bouton **?** de l'en-tête la relance.

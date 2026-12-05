@@ -7,6 +7,7 @@ import { cardImages, setLogos } from '../shared/images.js';
 import { Delta, ErrorMsg, Img, Loading, eur, usd, typeClass } from './components.jsx';
 import PriceChart from './PriceChart.jsx';
 import Grading from './Grading.jsx';
+import { useTilt } from './fx.js';
 import { getLang, t, useLang } from './i18n.js';
 
 const GITHUB_EDIT = 'https://github.com/sleepy-clemzer/PokeInvest/edit/main/data/watchlist.json';
@@ -181,6 +182,7 @@ function MyCopy({ card }) {
 }
 
 export default function CardModal({ cardId, entry, series: watchSeries, backend, onClose }) {
+  const tilt = useTilt(16);
   const lang = useLang();
   const tracked = Boolean(entry);
   const [remoteSeries, setRemoteSeries] = useState(null);
@@ -242,7 +244,7 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
         {!card && !error && <Loading>{t("Une carte sauvage apparaît !")}</Loading>}
         {card && (
           <div className="modal-body">
-            <div className="modal-img-wrap">
+            <div className="modal-img-wrap holo holo-big" {...tilt}>
               <Img src={cardImages(card.id, card.image ?? null, 'high')} alt={card.name} className="modal-img" />
             </div>
             <div className="modal-info">

@@ -9,6 +9,7 @@ import { copyValue } from '../shared/variants.js';
 import { CardTile, ErrorMsg, Loading, eur } from './components.jsx';
 import { fmtInt, getLang, t, useLang } from './i18n.js';
 import { useTrainer } from './trainer.js';
+import { celebrate } from './fx.js';
 
 const KEY = 'pokeinvest.focus';
 const saved = () => { try { return Number(localStorage.getItem(KEY)) || null; } catch { return null; } };
@@ -63,7 +64,12 @@ export default function FocusView({ backend, onOpen }) {
     const has = binder.owned.has(id);
     const flip = (on) => setBinder((b) => { const owned = new Set(b.owned); if (on) owned.add(id); else owned.delete(id); return { ...b, owned }; });
     flip(!has);
-    try { await binderApi.toggle([id], !has); } catch (e) { flip(has); setError(e); }
+    try {
+      await binderApi.toggle([id], !has);
+      if (!has && cards.every((c) => c.id === id || binder.owned.has(c.id))) {
+        celebrate({ name: t('toutes les cartes {name}', { name: pokemon ? nameIn(pokemon, getLang()) : '' }) });
+      }
+    } catch (e) { flip(has); setError(e); }
   };
 
   const stats = useMemo(() => {

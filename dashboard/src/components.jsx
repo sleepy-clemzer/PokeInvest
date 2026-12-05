@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useTilt } from './fx.js';
 import { setLogos } from '../shared/images.js';
 import { fmtMoney, getLang, locale, t } from './i18n.js';
 import { THEMES, setTheme, spriteUrl, useTheme } from './theme.js';
@@ -32,9 +33,23 @@ export function Img({ src, alt, className }) {
 }
 
 export function CardTile({ image, name, sub, price, variation, tracked, owned, missing, picking, edition, onClick }) {
+  const tilt = useTilt(8);
+  // capture : quand on coche la carte, une Poké Ball tombe, tremble trois fois… et clic !
+  const [catching, setCatching] = useState(false);
+  const was = useRef(owned);
+  useEffect(() => {
+    if (owned && was.current === false && picking) {
+      setCatching(true);
+      const id = setTimeout(() => setCatching(false), 1600);
+      was.current = owned;
+      return () => clearTimeout(id);
+    }
+    was.current = owned;
+    return undefined;
+  }, [owned, picking]);
   return (
-    <button type="button" className={`tile${picking ? ' picking' : ''}${owned ? ' owned' : ''}${missing ? ' missing' : ''}`} onClick={onClick}
-            aria-pressed={picking ? Boolean(owned) : undefined}>
+    <button type="button" className={`tile holo${picking ? ' picking' : ''}${owned ? ' owned' : ''}${missing ? ' missing' : ''}${catching ? ' catching' : ''}`}
+            onClick={onClick} aria-pressed={picking ? Boolean(owned) : undefined} {...tilt}>
       <Img src={image} alt="" className="tile-img" />
       <span className="tile-name">{name}</span>
       {sub && <span className="tile-sub">{sub}</span>}
@@ -53,6 +68,12 @@ export function CardTile({ image, name, sub, price, variation, tracked, owned, m
       {(owned || picking || missing) && (
         <span className={`caught${owned ? ' on' : ''}`} title={owned ? t('Dans ton classeur') : t('Pas encore attrapée')}>
           <span className="ball" aria-hidden="true" />
+        </span>
+      )}
+      {catching && (
+        <span className="capture-fx" aria-hidden="true">
+          <span className="ball capture-ball" />
+          <span className="capture-stars"><i /><i /><i /><i /><i /></span>
         </span>
       )}
     </button>
