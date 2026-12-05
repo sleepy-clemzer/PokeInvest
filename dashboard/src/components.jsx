@@ -22,14 +22,25 @@ export function Delta({ value, label }) {
 }
 
 /** Image avec replis : `src` peut être une liste d'adresses, essayées dans l'ordre jusqu'à ce qu'une charge. */
+/** pokemontcg.io renvoie une image de dos de carte (640 × 892, en 404) quand il n'a pas encore le scan : ce n'est pas une vraie image. */
+export const isPlaceholderScan = (img) => img.src.includes('images.pokemontcg.io') && img.naturalWidth === 640 && img.naturalHeight === 892;
+
 export function Img({ src, alt, className }) {
   const list = (Array.isArray(src) ? src : [src]).filter(Boolean);
   const key = list.join('|');
   const [state, setState] = useState({ key, i: 0 });
   const i = state.key === key ? state.i : 0;
-  if (i >= list.length) return <div className={`${className} img-fallback`} aria-hidden="true">?</div>;
+  const next = () => setState({ key, i: i + 1 });
+  if (i >= list.length) {
+    const card = /tile-img|bo-face-img|chase-img|modal-img|cv-thumb/.test(className ?? '');
+    return (
+      <div className={`${className} img-fallback${card ? ' card-fallback' : ''}`} aria-hidden="true">
+        {card ? <><span className="ball" /><small>{t('Image bientôt disponible')}</small></> : '?'}
+      </div>
+    );
+  }
   return <img key={list[i]} src={list[i]} alt={alt} className={className} loading="lazy" referrerPolicy="no-referrer"
-              onError={() => setState({ key, i: i + 1 })} />;
+              onError={next} onLoad={(e) => { if (isPlaceholderScan(e.currentTarget)) next(); }} />;
 }
 
 export function CardTile({ image, name, sub, price, variation, tracked, owned, missing, picking, edition, onClick }) {
