@@ -22,8 +22,10 @@ test('catalogue : extensions japonaises triées, plus récentes d’abord, avec 
 
 test('images : seulement TCGdex japonais, logo de l’extension équivalente', () => {
   assert.equal(jaImageBase('ja.SV2a-201'), 'https://assets.tcgdex.net/ja/SV/SV2a/201');
-  assert.deepEqual(cardImages('ja.SV2a-201', undefined), ['https://assets.tcgdex.net/ja/SV/SV2a/201/low.webp']);
-  assert.deepEqual(cardImages('ja.SV2a-201', 'https://x/ja/SV/SV2a/201', 'high'), ['https://x/ja/SV/SV2a/201/high.webp']);
+  const lim = 'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpc';
+  assert.deepEqual(cardImages('ja.SV2a-201', undefined), ['https://assets.tcgdex.net/ja/SV/SV2a/201/low.webp', `${lim}/SV2a/SV2a_201_R_JP_SM.png`]);
+  assert.deepEqual(cardImages('ja.M4-001', null, 'high'), ['https://assets.tcgdex.net/ja/M/M4/001/high.webp', `${lim}/M4/M4_1_R_JP_LG.png`]);
+  assert.deepEqual(cardImages('ja.SV2a-201', 'https://x/ja/SV/SV2a/201', 'high')[0], 'https://x/ja/SV/SV2a/201/high.webp');
   assert.ok(setLogos(jpSet('SV2a'))[0].includes('/en/sv/sv03.5/logo'));
   assert.deepEqual(setLogos(jpSet('PMCG1')), []);
 });
