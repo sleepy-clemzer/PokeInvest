@@ -115,6 +115,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
 
   const binder = useBinderSet(setId, backend?.loggedIn, state.set?.cards?.length);
   const [picking, setPicking] = useState(false);
+  const [show, setShow] = useState('all'); // all | owned | missing
   const { set, error } = state;
   const cards = useMemo(() => {
     const list = set?.cards || [];
@@ -147,12 +148,20 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
           <div className="toolbar">
             <input type="search" className="input" placeholder={t("Nom ou numéro dans la collection")} value={filter}
                    onChange={(e) => setFilter(e.target.value)} aria-label={t("Filtrer les cartes")} />
+            {binder.data && (
+              <div className="segmented" role="group" aria-label={t('Afficher')}>
+                {[['all', t('Toutes')], ['owned', t('Possédées')], ['missing', t('Manquantes')]].map(([k, l]) => (
+                  <button key={k} type="button" className={show === k ? 'on' : ''} aria-pressed={show === k} onClick={() => setShow(k)}>{l}</button>
+                ))}
+              </div>
+            )}
             {picking && <span className="muted small">{t('Clique sur les cartes que tu possèdes pour les cocher.')}</span>}
           </div>
           <div className="tiles">
-            {cards.map((c) => (
+            {cards.filter((c) => show === 'all' || !binder.data || (show === 'owned') === binder.data.owned.has(c.id)).map((c) => (
               <CardTile key={c.id} image={cardImages(c.id, c.image ?? null)} name={c.name} sub={t('n° {n}', { n: c.localId })}
                         tracked={trackedIds.has(c.id)} owned={binder.data?.owned.has(c.id)} picking={picking}
+                        missing={Boolean(binder.data) && !binder.data.owned.has(c.id)}
                         onClick={() => (picking ? binder.toggle(c.id) : onOpen(c.id))} />
             ))}
           </div>
