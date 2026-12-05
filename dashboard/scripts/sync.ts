@@ -102,10 +102,12 @@ export async function importFiles(db: Db, dir: string) {
     market = await repo.replaceMarket(db, m.cards.map(marketEntryToDoc), { date: m.date, usdEur: m.usdEur, minPrice: m.minPrice });
   }
   let setcards = 0;
-  const setCardsFile = join(dir, 'setcards.json');
-  if (existsSync(setCardsFile)) {
-    const { cards } = JSON.parse(readFileSync(setCardsFile, 'utf8'));
-    setcards = await repo.upsertSetCards(db, cards.map(({ id, ...c }: any) => ({ _id: id, ...c })));
+  // setcards-ja.json : cartes japonaises des classeurs (identifiants « ja.… »)
+  for (const name of ['setcards.json', 'setcards-ja.json']) {
+    const file = join(dir, name);
+    if (!existsSync(file)) continue;
+    const { cards } = JSON.parse(readFileSync(file, 'utf8'));
+    setcards += await repo.upsertSetCards(db, cards.map(({ id, ...c }: any) => ({ _id: id, ...c })));
   }
   return { priceRows: prices.length + marketRows.length, written, alerts, market, setcards };
 }

@@ -34,6 +34,14 @@ public final class TcgdexSource implements PriceSource {
                 .build();
     }
 
+    /** Carte japonaise du site (« ja.SV2a-201 ») : même API, catalogue /ja. */
+    String url(String cardId) {
+        if (cardId.startsWith("ja.")) {
+            return baseUrl.replace("/en/", "/ja/") + cardId.substring(3);
+        }
+        return baseUrl + cardId;
+    }
+
     @Override
     public String name() {
         return "tcgdex";
@@ -41,7 +49,7 @@ public final class TcgdexSource implements PriceSource {
 
     @Override
     public List<PriceRow> fetch(String cardId, LocalDate date) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + cardId))
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url(cardId)))
                 .timeout(Duration.ofSeconds(20))
                 .header("Accept", "application/json")
                 .header("User-Agent", "PokeInvest-collector (+https://github.com/sleepy-clemzer/PokeInvest)")

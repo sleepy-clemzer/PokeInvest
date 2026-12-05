@@ -292,7 +292,7 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
               )}
 
               <div className="actions">
-                <a className="btn" href={`https://www.cardmarket.com/${getLang()}/Pokemon/Products/Search?searchString=${encodeURIComponent(card.name)}`}
+                <a className="btn" href={`https://www.cardmarket.com/${getLang()}/Pokemon/Products/Search?searchString=${encodeURIComponent(card.lang === 'ja' ? (card.nameLocal || card.nameJa) : card.name)}`}
                    target="_blank" rel="noreferrer">{t('Voir sur Cardmarket')}</a>
                 {tracked
                   ? <span className="btn btn-done">{t('✓ Dans ta watchlist')}</span>
@@ -300,7 +300,8 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
                     ? <a className="btn btn-discord" href="/api/auth/login">{t('Se connecter pour suivre cette carte')}</a>
                   : <button type="button" className="btn btn-primary" onClick={follow}>{t('Suivre cette carte')}</button>}
               </div>
-              <Grading key={card.id} card={card} raw={cm?.trend ?? cm?.avg ?? null} backend={backend} />
+              {card.lang === 'ja' && <p className="muted small">{t('🇯🇵 Version japonaise : prix Cardmarket de la carte japonaise, différent de la version française.')}</p>}
+              {card.lang !== 'ja' && <Grading key={card.id} card={card} raw={cm?.trend ?? cm?.avg ?? null} backend={backend} />}
               {backend.loggedIn && <MyCopy card={card} />}
               {tracked && backend.canWrite && <WatchEditor entry={entry} backend={backend} onDone={onClose} />}
               {copied === 'saved' && <p className="hint">{t("Carte capturée ! Elle rejoint ta watchlist et ses prix seront relevés chaque nuit.")}</p>}

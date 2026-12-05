@@ -1,6 +1,8 @@
 // Client navigateur de l'API TCGdex (gratuite, sans clé, CORS ouvert) : https://tcgdex.dev
 
 import { getLang } from './i18n.js';
+import { JP_SETS, isJa, jaId, jaRaw, jpSet } from '../shared/japan.js';
+import { POKEMON, allNames, nameIn, pokemonById } from '../shared/pokedex.js';
 
 // Racine de l'API sans la langue (VITE_TCGDEX_API peut encore finir par /en : on l'enlève).
 export const API_ROOT = (import.meta.env?.VITE_TCGDEX_API || 'https://api.tcgdex.net/v2').replace(/\/(en|fr|es)?\/?$/, '');
@@ -44,8 +46,8 @@ export function matchSets(sets, query) {
   if (!q) return sets;
   const nq = normalizeSetId(q);
   return sets.filter((s) => {
-    const id = normalizeSetId(s.id);
-    return id === nq || id.startsWith(nq) || s.name.toLowerCase().includes(q);
+    const ids = [s.id, s.raw].filter(Boolean).map(normalizeSetId);
+    return ids.some((id) => id === nq || id.startsWith(nq)) || s.name.toLowerCase().includes(q);
   });
 }
 
@@ -77,8 +79,29 @@ export async function listPokemonCards(dexId) {
     .sort((a, b) => b.setIndex - a.setIndex || String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true }));
 }
 
+/** Extensions japonaises (catalogue à part, identifiants « ja.… »), plus récentes d'abord. */
+export const listJaSets = () => JP_SETS;
+
+/** Carte japonaise au format du site : identifiants préfixés, nom du Pokémon dans la langue du site en plus. */
+function jaCard(c) {
+  if (!c) return c;
+  const set = jpSet(c.set?.id ?? jaRaw(c.id).slice(0, jaRaw(c.id).lastIndexOf('-')));
+  const poke = c.dexId?.length ? pokemonById(c.dexId[0]) : null;
+  const local = poke ? nameIn(poke, getLang()) : null;
+  return {
+    ...c, id: jaId(c.id), lang: 'ja', nameJa: c.name, nameLocal: local,
+    name: local && !c.name.includes(local) ? `${c.name} (${local})` : c.name,
+    set: set ? { ...c.set, ...set } : c.set,
+  };
+}
+
 /** Une collection avec ses cartes (id, localId, name, image), traduite quand c'est possible. */
 export async function getSet(id) {
+  if (isJa(id)) {
+    const set = await get(`/sets/${encodeURIComponent(jaRaw(id))}`, 'ja');
+    if (!set) return null;
+    return { ...set, ...jpSet(id), cards: (set.cards || []).map((c) => ({ ...c, id: jaId(c.id) })) };
+  }
   const [local, en] = await both(`/sets/${encodeURIComponent(id)}`);
   if (!local || !en) return local || en;
   const tr = new Map((local.cards || []).map((c) => [c.id, c]));
@@ -90,6 +113,7 @@ export async function getSet(id) {
 
 /** Fiche complète d'une carte ; les prix viennent de la version anglaise si la traduction n'en a pas. */
 export async function getCard(id) {
+  if (isJa(id)) return jaCard(await get(`/cards/${encodeURIComponent(jaRaw(id))}`, 'ja'));
   const [local, en] = await both(`/cards/${encodeURIComponent(id)}`);
   if (!local) return en;
   return {
@@ -103,10 +127,17 @@ export async function getCard(id) {
 export async function searchCards(query) {
   const q = query.trim();
   if (q.length < 2) return [];
-  const [local, en] = await both(`/cards?name=${encodeURIComponent(q)}`);
+  // texte en japonais (kana, kanji) : on cherche aussi dans le catalogue japonais
+  // ou nom exact d'un Pokémon (« Dracaufeu », « Charizard ») : ses cartes japonaises via le numéro du Pokédex
+  const jp = /[\u3040-\u30ff\u4e00-\u9fff]/.test(q);
+  const lq = q.toLowerCase();
+  const poke = jp ? null : POKEMON.find((p) => allNames(p).some((n) => n?.toLowerCase() === lq));
+  const jaPath = jp ? `/cards?name=${encodeURIComponent(q)}` : poke ? `/cards?dexId=eq:${poke.id}` : null;
+  const [[local, en], ja] = await Promise.all([both(`/cards?name=${encodeURIComponent(q)}`), jaPath ? get(jaPath, 'ja').catch(() => null) : null]);
   const seen = new Set();
   const merged = [];
-  for (const c of [...(local || []).slice().reverse(), ...(en || []).slice().reverse()]) {
+  const jaCards = (ja || []).map((c) => ({ ...c, id: jaId(c.id) })).filter((c) => jpSet(c.id.slice(0, c.id.lastIndexOf('-'))));
+  for (const c of [...(local || []).slice().reverse(), ...(en || []).slice().reverse(), ...jaCards.slice().reverse()]) {
     if (!seen.has(c.id)) { seen.add(c.id); merged.push(c); }
   }
   return merged;

@@ -2,6 +2,8 @@
 // (promos, sous-séries « Gallery », vieilles extensions… environ 11 % des cartes à 10 € ou plus).
 
 // Identifiants d'extension qui ne suivent pas la règle générale (TCGdex → pokemontcg.io).
+import { isJa, jaImageBase } from './japan.js';
+
 const PTCG_SETS = {
   hgssp: 'hsp', bog: 'bp', cel25cc: 'cel25c',
   'sm3.5': 'sm35', 'sm7.5': 'sm75', 'sm11.5': 'sm115', 'swsh3.5': 'swsh35', 'swsh4.5': 'swsh45', 'swsh4.5sv': 'swsh45sv',
@@ -37,6 +39,11 @@ export function tcgdexBase(cardId) {
  */
 export function cardImages(cardId, apiImage, quality = 'low', lang = 'en') {
   const out = [];
+  // carte japonaise : seul TCGdex a ses scans (pas pokemontcg.io)
+  if (isJa(cardId)) {
+    const jb = apiImage === undefined ? jaImageBase(cardId) : apiImage;
+    return jb ? [`${jb}/${quality}.webp`] : [];
+  }
   const base = apiImage === undefined ? tcgdexBase(cardId) : apiImage;
   if (base && lang !== 'en' && base.includes('assets.tcgdex.net/en/')) out.push(`${base.replace('/en/', `/${lang}/`)}/${quality}.webp`);
   if (base) out.push(`${base}/${quality}.webp`);
@@ -54,6 +61,12 @@ const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) |
 
 /** Logo d'une extension : logo local, sinon TCGdex, sinon pokemontcg.io. */
 export function setLogos(set) {
+  // extension japonaise : logo de l'extension internationale équivalente quand il y en a une
+  if (isJa(set.id)) {
+    if (!set.pair) return [];
+    const serie = set.pair.match(/^[a-z]+/)?.[0];
+    return setLogos({ id: set.pair, logo: serie === 'sv' || serie === 'me' ? `https://assets.tcgdex.net/en/${serie}/${set.pair}/logo` : null });
+  }
   const out = [];
   const local = LOCAL_LOGOS[set.id];
   if (local) out.push(`${BASE}logos/${local}.webp`);

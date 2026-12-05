@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getSet, listSets, matchSets, searchCards } from './tcgdex.js';
+import { getSet, listJaSets, listSets, matchSets, searchCards } from './tcgdex.js';
 import { cardImages, setLogos } from '../shared/images.js';
 import { CardTile, ErrorMsg, Img, Loading, SetTile, eur } from './components.jsx';
 import { fmtDate, fmtInt, t, useLang } from './i18n.js';
@@ -86,9 +86,25 @@ function useSets() {
   return state;
 }
 
+// catalogue affiché dans « Collections » : international ou japonais (gardé entre deux visites)
+const CATALOG_KEY = 'pi-catalog';
+const readCatalog = () => { try { return localStorage.getItem(CATALOG_KEY) === 'ja' ? 'ja' : 'intl'; } catch { return 'intl'; } };
+
+/** Extensions japonaises avec, entre parenthèses, le nom de l'extension internationale qui reprend leurs cartes. */
+function jaSets(intl) {
+  const names = new Map((intl || []).map((s) => [s.id, s.name]));
+  return listJaSets().map((s) => (s.pair && names.get(s.pair) ? { ...s, name: `${s.name} (${names.get(s.pair)})` } : s));
+}
+
+/** Toutes les extensions connues (internationales puis japonaises), pour retrouver un nom ou un logo. */
+const withJa = (sets) => [...(sets || []), ...jaSets(sets)];
+
 export function CollectionsView({ onOpenSet }) {
-  const { sets, error } = useSets();
+  const { sets: intl, error } = useSets();
+  const [catalog, setCatalog] = useState(readCatalog);
   const [filter, setFilter] = useState('');
+  const pick = (c) => { setCatalog(c); try { localStorage.setItem(CATALOG_KEY, c); } catch { /* navigation privée */ } };
+  const sets = useMemo(() => (catalog === 'ja' ? jaSets(intl) : intl), [catalog, intl]);
   const shown = useMemo(() => (sets ? matchSets(sets, filter) : []), [sets, filter]);
 
   if (error) return <ErrorMsg error={error} />;
@@ -96,10 +112,16 @@ export function CollectionsView({ onOpenSet }) {
   return (
     <>
       <div className="toolbar">
-        <input type="search" className="input" placeholder={t("Filtrer : me6, 30th, Evolving Skies…")} value={filter}
+        <div className="segmented" role="group" aria-label={t('Catalogue')}>
+          {[['intl', t('Cartes françaises / anglaises')], ['ja', t('Cartes japonaises')]].map(([k, l]) => (
+            <button key={k} type="button" className={catalog === k ? 'on' : ''} aria-pressed={catalog === k} onClick={() => pick(k)}>{l}</button>
+          ))}
+        </div>
+        <input type="search" className="input" placeholder={catalog === 'ja' ? t('Filtrer : SV2a, M4, 151…') : t("Filtrer : me6, 30th, Evolving Skies…")} value={filter}
                onChange={(e) => setFilter(e.target.value)} aria-label={t("Filtrer les collections")} />
         <span className="muted small">{t('{n} collection(s), de la plus récente à la plus ancienne', { n: shown.length })}</span>
       </div>
+      {catalog === 'ja' && <p className="muted small">{t('Catalogue japonais : chaque carte a son propre prix Cardmarket (souvent différent de la version française). Le nom entre parenthèses renvoie à l’extension française qui reprend les mêmes cartes.')}</p>}
       {shown.length === 0
         ? <p className="muted state">{t('Aucune collection ne correspond à « {q} ».', { q: filter })}</p>
         : <div className="tiles sets">{shown.map((s) => <SetTile key={s.id} set={s} onClick={() => onOpenSet(s.id)} />)}</div>}
@@ -108,7 +130,7 @@ export function CollectionsView({ onOpenSet }) {
 }
 
 export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backend }) {
-  useRegion(regionOf(setId));
+  useRegion(regionOf(listJaSets().find((s) => s.id === setId)?.pair ?? setId));
   const lang = useLang();
   const [state, setState] = useState({ set: null, error: null });
   const [filter, setFilter] = useState('');
@@ -144,6 +166,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
                 {set.cardCount?.total > set.cardCount?.official ? t(' (+{k} secrètes)', { k: set.cardCount.total - set.cardCount.official }) : ''}
                 {set.releaseDate && t(' · sortie le {d}', { d: fmtDate(set.releaseDate) })}
               </p>
+              {set.lang === 'ja' && <p className="muted small">{t('🇯🇵 Version japonaise. Les prix des cartes sont relevés chaque nuit dès que l’extension est dans un classeur.')}</p>}
               {findSet(set.id) && onShowPulls && (
                 <span className="actions">
                   <button type="button" className="btn btn-primary small-btn" onClick={() => onShowPulls(set.id, true)}>{t('🎁 Ouvrir un booster virtuel')}</button>
@@ -305,7 +328,7 @@ export function BinderView({ backend, onOpenSet, onOpen }) {
   if (error) return <ErrorMsg error={error} />;
   if (!data || !sets) return <Loading>{t('On feuillette le classeur…')}</Loading>;
 
-  const byId = new Map(sets.map((s) => [s.id, s]));
+  const byId = new Map(withJa(sets).map((s) => [s.id, s]));
   const started = data.sets
     .map((s) => ({ ...s, info: byId.get(s.set), total: byId.get(s.set)?.cardCount?.total || 0 }))
     .filter((s) => s.info)
@@ -365,7 +388,7 @@ export function SearchView({ query, trackedIds, onOpen, onOpenSet }) {
   }, [query, lang]);
 
   const matchingSets = useMemo(() => (sets ? matchSets(sets, query).slice(0, 6) : []), [sets, query]);
-  const setName = useMemo(() => new Map((sets || []).map((s) => [s.id, s.name])), [sets]);
+  const setName = useMemo(() => new Map(withJa(sets).map((s) => [s.id, s.lang === 'ja' ? `🇯🇵 ${s.name}` : s.name])), [sets]);
   const { cards, error } = state;
 
   return (
