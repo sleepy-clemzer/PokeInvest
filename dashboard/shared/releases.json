@@ -1,0 +1,23 @@
+{
+  "_comment": "Prochaines extensions du JCC Pokémon (dates de sortie en boutique, version internationale). Liste tenue à la main : TCGdex n'ajoute une extension qu'à sa sortie. Ajouter les annonces officielles ici, avec leurs sources.",
+  "releases": [
+    {
+      "id": "me07",
+      "names": { "fr": "Méga-Évolution – Poings Fluides", "en": "Mega Evolution—Flowing Fists" },
+      "serie": "Méga-Évolution",
+      "date": "2027-02-06",
+      "prerelease": "2027-01-23",
+      "live": "2027-02-04",
+      "pokemon": 448,
+      "highlight": {
+        "fr": "Les premières Méga-Évolutions Z du JCC, menées par Méga-Lucario Z-ex. Plus de 110 cartes.",
+        "en": "The first Z Mega Evolutions in the TCG, led by Mega Lucario Z ex. Over 110 cards.",
+        "es": "Las primeras Megaevoluciones Z del JCC, encabezadas por Mega-Lucario Z ex. Más de 110 cartas."
+      },
+      "sources": [
+        "https://www.pokebip.com/news/7645/jcc-pokemon-nouvelle-extension-mega-evolution-poings-fluides",
+        "https://www.pokemon-france.com/en/news/pokemon-tcg-mega-evolution-flowing-fists-brings-z-mega-evolutions-on-february-6-2027/"
+      ]
+    }
+  ]
+}

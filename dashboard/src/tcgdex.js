@@ -60,6 +60,23 @@ export async function listSets() {
     .reverse();
 }
 
+/** Toutes les cartes d'un Pokémon (numéro du Pokédex national), sans TCG Pocket, de la plus ancienne à la plus récente. */
+export async function listPokemonCards(dexId) {
+  const n = Number(dexId);
+  if (!Number.isInteger(n) || n < 1) return [];
+  const [[local, en], sets] = await Promise.all([both(`/cards?dexId=eq:${n}`), listSets()]);
+  const order = new Map(sets.map((s, i) => [s.id, { i, name: s.name, logo: s.logo }])); // listSets : plus récentes d'abord
+  const tr = new Map((local || []).map((c) => [c.id, c]));
+  const setOf = (id) => id.slice(0, id.lastIndexOf('-'));
+  return (en || local || [])
+    .filter((c) => order.has(setOf(c.id)))
+    .map((c) => {
+      const set = order.get(setOf(c.id));
+      return { ...c, name: tr.get(c.id)?.name || c.name, image: tr.get(c.id)?.image || c.image, set: setOf(c.id), setName: set.name, setIndex: set.i };
+    })
+    .sort((a, b) => b.setIndex - a.setIndex || String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true }));
+}
+
 /** Une collection avec ses cartes (id, localId, name, image), traduite quand c'est possible. */
 export async function getSet(id) {
   const [local, en] = await both(`/sets/${encodeURIComponent(id)}`);

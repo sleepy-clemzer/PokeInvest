@@ -14,6 +14,7 @@ export const COLLECTIONS = {
   settotals: 'settotals', // nombre de cartes de chaque extension (vu par le site) : { _id: set, total }
   trades: 'trades', // doubles et cartes recherchées : { _id: "<user>|<carte>|<kind>", user, card, kind, name, image }
   push: 'push', // abonnements aux notifications : { _id: endpoint, user, sub }
+  graded: 'graded', // cote des cartes gradées (PokemonPriceTracker), en cache une semaine : { _id: carte, at, … }
 } as const;
 
 export interface TradeDoc { _id: string; user: string; card: string; kind: 'double' | 'wanted'; name: string; image?: string | null; addedAt: string }
