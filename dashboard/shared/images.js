@@ -48,9 +48,15 @@ export function cardImages(cardId, apiImage, quality = 'low', lang = 'en') {
   return out;
 }
 
-/** Logo d'une extension : TCGdex, sinon pokemontcg.io. */
+// Logos fournis à la main pour les extensions dont TCGdex n'a pas (encore) de logo (dossier public/logos).
+const LOCAL_LOGOS = { me05: 'me05', me06: 'me06', '30th': '30th', '30th-c': '30th' };
+const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
+
+/** Logo d'une extension : logo local, sinon TCGdex, sinon pokemontcg.io. */
 export function setLogos(set) {
   const out = [];
+  const local = LOCAL_LOGOS[set.id];
+  if (local) out.push(`${BASE}logos/${local}.webp`);
   if (set.logo) out.push(`${set.logo}.webp`);
   out.push(`https://images.pokemontcg.io/${ptcgSetId(set.id)}/logo.png`);
   return out;

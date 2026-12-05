@@ -36,3 +36,9 @@ test('cardImages : la carte en français d’abord, puis l’anglaise', () => {
   assert.equal(l[1], 'https://assets.tcgdex.net/en/sv/sv03.5/129/low.webp');
   assert.equal(cardImages('sv03.5-129', undefined, 'low', 'en')[0], 'https://assets.tcgdex.net/en/sv/sv03.5/129/low.webp');
 });
+
+test('setLogos : logo local pour Règne Delta et les 30 ans, avant TCGdex', () => {
+  assert.equal(setLogos({ id: 'me06', logo: null })[0], '/logos/me06.webp');
+  assert.equal(setLogos({ id: '30th-c' })[0], '/logos/30th.webp');
+  assert.ok(setLogos({ id: 'sv03.5', logo: 'https://x/l' })[0].startsWith('https://x/l'));
+});
