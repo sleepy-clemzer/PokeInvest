@@ -107,6 +107,17 @@ test('migration des fichiers puis API complète', { skip }, async () => {
   const outAll = mkdtempSync(join(tmpdir(), 'pi-all-'));
   await sync.exportFiles(db, outAll);
   assert.deepEqual(JSON.parse(readFileSync(join(outAll, 'watchlist.json'), 'utf8')).map((w: any) => w.id).sort(), ['sv03.5-199', 'swsh7-215']);
+  // et la watchlist de chacun, avec ses propres seuils, pour le bilan Discord du jour
+  const subs = JSON.parse(readFileSync(join(outAll, 'subscriptions.json'), 'utf8'));
+  const mine = subs.find((x: any) => x.user === 'discord:2' && x.id === 'swsh7-215');
+  assert.equal(mine.prixMax, 1500);
+  assert.ok(mine.name);
+  // bilan déjà publié : la date est gardée en base puis réexportée
+  writeFileSync(join(outAll, 'digest-sent.txt'), `${today}\n`);
+  await sync.importFiles(db, outAll);
+  const again = mkdtempSync(join(tmpdir(), 'pi-digest-'));
+  await sync.exportFiles(db, again);
+  assert.equal(readFileSync(join(again, 'digest-sent.txt'), 'utf8').trim(), today);
 
   assert.equal((await call('../api/watchlist/[id].js', 'DELETE', { user: 'discord:2', query: { id: 'swsh7-215' } })).status, 200);
   assert.equal((await call('../api/watchlist/[id].js', 'DELETE', { user: 'discord:2', query: { id: 'swsh7-215' } })).status, 404);

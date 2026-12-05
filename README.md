@@ -26,7 +26,7 @@ Et comme c'est fait entre potes dresseurs : un quiz quotidien avec classement.
 | Section | À quoi ça sert |
 |---|---|
 | 📋 **Ma watchlist** | Ta liste de cartes suivies, privée, avec le prix Cardmarket du jour, la variation sur 7 jours et ton portefeuille (prix d'achat, plus-value). Les prix sont relevés chaque nuit. |
-| 🔔 **Alertes Discord** | Un message quand une carte monte (+X % sur 7 jours, confirmé 3 jours), baisse, ou passe sous le prix que tu vises. |
+| 🔔 **Bilan Discord quotidien** | Un seul message par jour dans le salon de ton serveur : l'humeur du marché, puis les alertes de chaque dresseur sous son nom (sans @), selon ses propres seuils : une carte qui monte (+X % sur 7 jours, confirmé 3 jours), qui baisse, ou qui passe sous le prix visé. |
 | 📚 **Collections** | Toutes les extensions, de la plus récente à la plus ancienne, avec leurs cartes. Une recherche par nom de carte ou d'extension (`Dracaufeu`, `me6`, `30th`…). |
 | 🃏 **Fiche carte** | Image, rareté, prix Cardmarket (tendance, moyennes 7 et 30 jours, prix bas) et TCGplayer, courbe d'historique, lien vers Cardmarket, bouton « Suivre ». |
 | 📈 **Investir** | Tu donnes un budget, un horizon et un profil (prudent, équilibré, dynamique). Le site note toutes les cartes à 10 € ou plus (tendance, stabilité, âge de l'extension, facilité de revente, écart de prix Europe / États-Unis, frais) et propose une répartition, avec pour chaque carte le prix à atteindre pour rentrer dans tes frais. |

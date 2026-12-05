@@ -1,6 +1,6 @@
 // Synchronisation entre MongoDB et les fichiers de travail des jobs Java (GitHub Actions).
 //
-//   npx tsx scripts/sync.ts export  <dossier>   Mongo → watchlist.json, prices.csv, alerts.csv, market.json
+//   npx tsx scripts/sync.ts export  <dossier>   Mongo → watchlist.json, subscriptions.json, prices.csv, alerts.csv, market.json
 //   npx tsx scripts/sync.ts import  <dossier>   prices.csv, alerts.csv, market.json, market/*.csv → Mongo
 //   npx tsx scripts/sync.ts migrate <dossier>   import + watchlist.json (cartes absentes seulement)
 //
@@ -11,7 +11,7 @@ import Papa from 'papaparse';
 import type { Db } from 'mongodb';
 import { closeDb, ensureIndexes, getDb } from '../server/db.js';
 import * as repo from '../server/repo.js';
-import { COLLECTIONS, docToMarketEntry, isCardId, isDate, marketEntryToDoc, type AlertDoc, type PriceRow, type WatchDoc } from '../server/model.js';
+import { COLLECTIONS, docToMarketEntry, isCardId, isDate, marketEntryToDoc, type AlertDoc, type PriceRow, type UserDoc, type WatchDoc } from '../server/model.js';
 
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
 const csv = (text: string) => Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true }).data;
@@ -24,6 +24,18 @@ export async function exportFiles(db: Db, dir: string) {
   writeFileSync(join(dir, 'watchlist.json'), JSON.stringify(watch.map((w) => ({
     id: repo.cardOf(w), nom: w.nom, achat: null, alerte: w.alerte ?? null, prixMax: null,
   })), null, 2) + '\n');
+
+  // watchlist de chaque dresseur (ses propres seuils) pour le bilan Discord du jour
+  const [docs, users] = await Promise.all([
+    db.collection<WatchDoc>(COLLECTIONS.watchlist).find({ user: { $exists: true } }).toArray(),
+    db.collection<UserDoc>(COLLECTIONS.users).find({}, { projection: { name: 1 } }).toArray(),
+  ]);
+  const names = new Map(users.map((u) => [u._id, u.name]));
+  writeFileSync(join(dir, 'subscriptions.json'), JSON.stringify(docs.map((w) => ({
+    user: w.user, name: names.get(w.user!) ?? w.user, id: repo.cardOf(w), nom: w.nom, alerte: w.alerte ?? null, prixMax: w.prixMax ?? null,
+  })), null, 2) + '\n');
+  const digest = await db.collection<{ _id: string; date: string }>(COLLECTIONS.meta).findOne({ _id: 'digest' });
+  if (digest) writeFileSync(join(dir, 'digest-sent.txt'), `${digest.date}\n`);
 
   const rows = watch.length ? await repo.priceRows(db, watch.map(repo.cardOf), today(), 45) : [];
   writeFileSync(join(dir, 'prices.csv'), ['date,card_id,source,metric,price,currency',
@@ -71,6 +83,13 @@ export async function importFiles(db: Db, dir: string) {
       price: Number(r.price), variation_pct: r.variation_pct ? Number(r.variation_pct) : null, message: r.message,
     }));
     alerts = await repo.upsertAlerts(db, docs);
+  }
+
+  // bilan Discord déjà publié aujourd'hui : on le note pour ne jamais le reposter
+  const sentFile = join(dir, 'digest-sent.txt');
+  if (existsSync(sentFile)) {
+    const date = readFileSync(sentFile, 'utf8').trim();
+    if (isDate(date)) await db.collection<{ _id: string; date: string }>(COLLECTIONS.meta).updateOne({ _id: 'digest' }, { $set: { date } }, { upsert: true });
   }
 
   let market = null;
