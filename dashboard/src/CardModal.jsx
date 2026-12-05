@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cardImage, getCard, watchlistEntry } from './tcgdex.js';
 import { chartData, indexPrices, variation } from '../shared/data.js';
 import { api, binderApi, trainerApi, watchApi } from './api.js';
+import { cardVariants } from '../shared/variants.js';
 import { cardImages, setLogos } from '../shared/images.js';
 import { Delta, ErrorMsg, Img, Loading, eur, usd, typeClass } from './components.jsx';
 import PriceChart from './PriceChart.jsx';
@@ -63,6 +64,64 @@ function WatchEditor({ entry, backend, onDone }) {
   );
 }
 
+const variantName = (v) => v.labels.map((l) => t(l)).join(' · ');
+
+/** Version possédée (1re édition, Shadowless…) et cote personnelle, pour les cartes qui existent en plusieurs versions. */
+function MyVersion({ card, state, onSaved }) {
+  const variants = cardVariants(card, state.usdEur);
+  const copy = state.copy || {};
+  const [variant, setVariant] = useState(copy.variant ?? '');
+  const [price, setPrice] = useState(copy.price ?? '');
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState(null);
+  const chosen = variants.find((v) => v.key === variant) || null;
+
+  // le prix de la version bouge : on le rafraîchit à chaque ouverture de la fiche
+  useEffect(() => {
+    const v = variants.find((x) => x.key === copy.variant);
+    if (v && v.eur != null && v.eur !== copy.priceAuto) {
+      trainerApi.copy({ card: card.id, variant: v.key, priceAuto: v.eur, price: copy.price }).then(onSaved).catch(() => {});
+    }
+  }, [card.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!variants.length) return null;
+  const save = async () => {
+    setSaving(true); setError(null); setSaved(false);
+    try {
+      const r = await trainerApi.copy({ card: card.id, variant: variant || null, priceAuto: chosen?.eur ?? null, price: price === '' ? null : Number(String(price).replace(',', '.')) });
+      onSaved(r); setSaved(true);
+    } catch (e) { setError(e); } finally { setSaving(false); }
+  };
+  return (
+    <div className="my-version">
+      <p className="my-copy-title">{t('Ma version')}</p>
+      <div className="variant-list" role="radiogroup" aria-label={t('Ma version')}>
+        {variants.map((v) => (
+          <label key={v.key} className={`variant-opt${variant === v.key ? ' on' : ''}`}>
+            <input type="radio" name="variant" value={v.key} checked={variant === v.key} onChange={() => { setVariant(v.key); setSaved(false); }} />
+            <span className="variant-name">{variantName(v)}</span>
+            <span className="variant-price">{v.eur != null ? eur(v.eur) : '—'}</span>
+            {v.mixed && <span className="variant-note">{v.first
+              ? t('Cardmarket mélange 1re édition et Shadowless dans la même fiche : prix approximatif, souvent trop bas pour une 1re édition.')
+              : t('Cardmarket mélange Shadowless et 1re édition dans la même fiche : prix approximatif, parfois gonflé par les ventes de 1re édition.')}</span>}
+          </label>
+        ))}
+      </div>
+      <label className="field">
+        <span>{t('Ma cote (€, facultatif) : remplace le prix automatique')}</span>
+        <input className="input" type="number" inputMode="decimal" min="0" step="any" value={price} placeholder={chosen?.eur != null ? String(Math.round(chosen.eur)) : '—'}
+               onChange={(e) => { setPrice(e.target.value); setSaved(false); }} />
+      </label>
+      <div className="actions">
+        <button type="button" className="btn btn-primary" onClick={save} disabled={saving}>{t('Enregistrer ma version')}</button>
+        {saved && <span className="muted small">{t('Enregistré.')}</span>}
+      </div>
+      {error && <p className="hint error">{t('Échec : {e}', { e: error.message })}</p>}
+    </div>
+  );
+}
+
 /** « Ma carte » : possédée (classeur), en double ou recherchée (échanges entre potes). */
 function MyCopy({ card }) {
   const [state, setState] = useState(null);
@@ -98,6 +157,7 @@ function MyCopy({ card }) {
           {state.wanted ? '✓ ' : ''}{t('Je la cherche')}
         </button>
       </div>
+      {state.owned && <MyVersion card={card} state={state} onSaved={(copy) => setState((s) => ({ ...s, copy }))} />}
       <p className="muted small">{t('Ton classeur et tes échanges : tes doubles et tes recherches sont visibles par les autres dresseurs pour trouver des échanges.')}</p>
       {error && <p className="hint error">{t('Échec : {e}', { e: error.message })}</p>}
     </div>

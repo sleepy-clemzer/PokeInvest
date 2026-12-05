@@ -255,7 +255,7 @@ test('échanges, statut de carte, badges et profil public, notifications', { ski
 
   // Sacha a un Dracaufeu en double et cherche un Évoli ; Pierre l'inverse
   const st = await trade('discord:501', 'sv03.5-199', 'double');
-  assert.deepEqual(st.body, { owned: true, double: true, wanted: false }, 'un double est coché dans le classeur');
+  assert.deepEqual([st.body.owned, st.body.double, st.body.wanted], [true, true, false], 'un double est coché dans le classeur');
   await trade('discord:501', 'sv08.5-161', 'wanted');
   await trade('discord:502', 'sv08.5-161', 'double');
   await trade('discord:502', 'sv03.5-199', 'wanted');
@@ -269,7 +269,7 @@ test('échanges, statut de carte, badges et profil public, notifications', { ski
   assert.deepEqual(t.body.matches[0].get.map((c: any) => c.card), ['sv08.5-161']);
 
   const card = await api('GET', 'card', 'discord:502', { query: { id: 'sv08.5-161' } });
-  assert.deepEqual(card.body, { owned: true, double: true, wanted: false });
+  assert.deepEqual([card.body.owned, card.body.double, card.body.wanted], [true, true, false]);
 
   // profil public : badges, valeur masquée aux autres tant que le réglage est désactivé
   const p = await api('GET', 'profile', 'discord:502', { query: { id: 'discord:501' } });
@@ -315,4 +315,29 @@ test('rappel du Défi du jour : seulement ceux qui n’ont pas joué, abonnement
   assert.equal(r.skipped, 1);
   assert.equal(r.removed, 1);
   assert.equal(await db.collection('push').countDocuments({ _id: 'https://p/gone' } as any), 0);
+});
+
+test('version possédée et cote : comptées dans la valeur du classeur', { skip }, async () => {
+  await db.collection('cards').insertOne({ _id: 'base1-4', name: 'Charizard', set: 'base1', setName: 'Base Set', image: 'x', cm: { trend: 287 }, updated: today } as any);
+  const api = (method: string, action: string, extra: any = {}) =>
+    call('../api/trainer/[action].js', method, { query: { action, ...(extra.query || {}) }, body: extra.body, user: 'discord:901' });
+
+  assert.equal((await api('POST', 'copy', { body: { card: 'base1-4', variant: 'x y' } })).status, 400);
+  assert.equal((await api('POST', 'copy', { body: { card: 'base1-4', price: -5 } })).status, 400);
+
+  // sans version : prix du marché
+  await api('POST', 'binder-toggle', { body: { cards: ['base1-4'] } });
+  assert.equal((await api('GET', 'binder')).body.value, 287);
+
+  // 1re édition : prix de la version, puis cote saisie (prioritaire)
+  await api('POST', 'copy', { body: { card: 'base1-4', variant: 'shadowless|1st-edition', priceAuto: 3096.21 } });
+  assert.equal((await api('GET', 'binder')).body.value, 3096.21);
+  await api('POST', 'copy', { body: { card: 'base1-4', variant: 'shadowless|1st-edition', priceAuto: 3096.21, price: 8500 } });
+  assert.equal((await api('GET', 'binder')).body.value, 8500);
+
+  const status = await api('GET', 'card', { query: { id: 'base1-4' } });
+  assert.deepEqual(status.body.copy, { variant: 'shadowless|1st-edition', price: 8500, priceAuto: 3096.21 });
+  const set = await api('GET', 'binder-set', { query: { set: 'base1' } });
+  assert.equal(set.body.copies['base1-4'].price, 8500);
+  assert.equal((await api('GET', 'profile', { query: { id: 'discord:901' } })).status, 404, 'profil : utilisateur absent de la base de test');
 });

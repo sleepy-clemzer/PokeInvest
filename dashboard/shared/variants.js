@@ -1,0 +1,70 @@
+// Versions d'une carte (1re édition, Shadowless, Unlimited…) et leur prix, à partir de `variants_detailed` de TCGdex.
+//
+// Points d'attention, vérifiés sur le set de base :
+// - chaque version peut avoir sa propre fiche Cardmarket (prix en euros) ou des prix TCGplayer par version
+//   (« 1st-edition-holofoil », « unlimited-holofoil » : dollars, convertis en euros) ;
+// - Cardmarket range parfois plusieurs versions dans la même fiche (set de base : 1re édition et Shadowless) :
+//   le prix est alors « mixte », on l'indique et on laisse le dresseur saisir sa propre cote.
+
+const FIRST = '1st-edition';
+const SUBTYPE_KEYS = {
+  unlimited: 'variant.unlimited',
+  shadowless: 'variant.shadowless',
+  'shadowless-red-cheek': 'variant.red-cheek',
+  '1999-2000-copyright': 'variant.copyright',
+  'missing-expansion-symbol': 'variant.no-symbol',
+};
+const TYPE_KEYS = { holo: 'variant.holo', normal: 'variant.normal', reverse: 'variant.reverse' };
+
+/** Clé stable d'une version : sous-type (ou type) puis tampons, ex. « shadowless|1st-edition ». */
+export const variantKey = (v) => [v.subtype || v.type || 'normal', ...[...(v.stamp || [])].sort()].join('|');
+
+function tcgUsd(tcg, first) {
+  if (!tcg) return null;
+  const keys = first ? ['1st-edition-holofoil', '1st-edition', '1st-edition-normal'] : ['unlimited-holofoil', 'unlimited', 'unlimited-normal'];
+  for (const k of keys) if (tcg[k]?.marketPrice > 0) return tcg[k].marketPrice;
+  return null;
+}
+
+/**
+ * Versions d'une carte TCGdex avec leur prix en euros.
+ * Renvoie [] si la carte n'existe qu'en une version (rien à choisir).
+ * Chaque version : { key, labels: [clé de traduction…], first, eur, source: 'cardmarket'|'tcgplayer'|null, mixed }
+ */
+export function cardVariants(card, usdEur) {
+  const list = (card?.variants_detailed || []).filter((v) => !v.size || v.size === 'standard');
+  // fiches Cardmarket partagées entre une 1re édition et une version sans tampon : prix mixte
+  const cmFirst = new Set(); const cmOther = new Set();
+  for (const v of list) {
+    const id = v.thirdParty?.cardmarket;
+    if (id) ((v.stamp || []).includes(FIRST) ? cmFirst : cmOther).add(id);
+  }
+  const out = new Map();
+  for (const v of list) {
+    const key = variantKey(v);
+    if (out.has(key)) continue;
+    const first = (v.stamp || []).includes(FIRST);
+    const labels = [];
+    if (first) labels.push('variant.first');
+    if (v.subtype && SUBTYPE_KEYS[v.subtype]) labels.push(SUBTYPE_KEYS[v.subtype]);
+    else if (v.subtype) labels.push(v.subtype);
+    else if (!first) labels.push(TYPE_KEYS[v.type] || v.type || 'variant.normal');
+    for (const s of v.stamp || []) if (s !== FIRST) labels.push(s);
+
+    const cmId = v.thirdParty?.cardmarket;
+    const mixed = Boolean(cmId && cmFirst.has(cmId) && cmOther.has(cmId));
+    const usd = tcgUsd(v.pricing?.tcgplayer, first);
+    const cm = v.pricing?.cardmarket?.trend > 0 ? v.pricing.cardmarket.trend : null;
+    let eur = null; let source = null;
+    // un prix TCGplayer propre à la version vaut mieux qu'une fiche Cardmarket qui mélange les versions
+    if (usd && usdEur && (mixed || first)) { eur = usd * usdEur; source = 'tcgplayer'; }
+    else if (cm) { eur = cm; source = 'cardmarket'; }
+    else if (usd && usdEur) { eur = usd * usdEur; source = 'tcgplayer'; }
+    out.set(key, { key, labels, first, eur: eur == null ? null : Math.round(eur * 100) / 100, source, mixed: mixed && source === 'cardmarket' });
+  }
+  const variants = [...out.values()];
+  return variants.length > 1 ? variants : [];
+}
+
+/** Valeur retenue pour un exemplaire : ta cote, sinon le prix de la version, sinon le prix du marché. */
+export const copyValue = (copy, marketPrice) => copy?.price ?? copy?.priceAuto ?? marketPrice ?? null;

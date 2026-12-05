@@ -736,3 +736,16 @@ footer { line-height: 1.7; }
   .modal-info h2 { font-size: 1.35rem; margin-right: 0; }
   .chips-toggle .toggle-chip { flex: 1 1 auto; }
 }
+
+/* Version possédée */
+.my-version { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.variant-list { display: grid; gap: 6px; }
+.variant-opt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 8px 10px;
+  border: 2px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; }
+.variant-opt.on { border-color: var(--cta); background: var(--hover); }
+.variant-opt input { width: 18px; height: 18px; margin: 0; }
+.variant-name { font-weight: 600; }
+.variant-price { font-variant-numeric: tabular-nums; font-weight: 700; }
+.variant-note { grid-column: 2 / -1; font-size: .78rem; color: var(--ink-2); }
+.edition-tag { position: absolute; left: 14px; bottom: 74px; padding: 2px 8px; border-radius: 999px; font-family: var(--font-display);
+  font-size: .72rem; font-weight: 600; background: #2a2533; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
