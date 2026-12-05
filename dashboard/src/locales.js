@@ -150,6 +150,7 @@ export const FR_IDS = {
   "tour.sealed.title": "Scellé",
   "tour.sealed.text": "Boosters, ETB, displays, UPC : le prix de chaque produit des extensions récentes sur TCGplayer et eBay, avec des liens vers Cardmarket, Amazon et la Fnac.",
   "grading.teaser": "Compare la carte brute avec une PSA 10, frais compris, et obtiens un verdict.",
+  "cv.note": "Courbe reconstituée avec les prix Cardmarket relevés chaque nuit et la date à laquelle tu as coché chaque carte. Les cartes sans historique (souvent sous 10 €) comptent à leur prix du jour, et ta propre cote reste fixe.",
 };
 
 export const EN = {
@@ -778,6 +779,20 @@ export const EN = {
   "Faire grader cette carte ?": "Grade this card?",
   "Calculer": "Calculate",
   "Masquer": "Hide",
+  "cv.note": "Curve rebuilt from Cardmarket prices recorded every night and the date you ticked each card. Cards without history (often under €10) count at today's price, and your own valuation stays fixed.",
+  "Valeur de ma collection": "My collection's value",
+  "Plus-value depuis l’ajout de tes cartes : {g}": "Gain since you added your cards: {g}",
+  "30 j": "30 d",
+  "90 j": "90 d",
+  "1 an": "1 yr",
+  "Valeur": "Value",
+  "Plus belles hausses depuis leur ajout": "Biggest gains since added",
+  "Plus fortes baisses depuis leur ajout": "Biggest drops since added",
+  "{a} → {b} depuis le {d}": "{a} → {b} since {d}",
+  "Le savais-tu ?": "Did you know?",
+  "Le savais-tu ? · Côté cartes": "Did you know? · Card corner",
+  "Une autre anecdote →": "Another fact →",
+  "Masquer pour aujourd’hui": "Hide for today",
 };
 
 export const ES = {
@@ -1398,4 +1413,18 @@ export const ES = {
   "Faire grader cette carte ?": "¿Gradear esta carta?",
   "Calculer": "Calcular",
   "Masquer": "Ocultar",
+  "cv.note": "Curva reconstruida con los precios de Cardmarket registrados cada noche y la fecha en que marcaste cada carta. Las cartas sin historial (a menudo de menos de 10 €) cuentan a su precio de hoy, y tu propia valoración se mantiene fija.",
+  "Valeur de ma collection": "Valor de mi colección",
+  "Plus-value depuis l’ajout de tes cartes : {g}": "Plusvalía desde que añadiste tus cartas: {g}",
+  "30 j": "30 d",
+  "90 j": "90 d",
+  "1 an": "1 año",
+  "Valeur": "Valor",
+  "Plus belles hausses depuis leur ajout": "Mayores subidas desde que las añadiste",
+  "Plus fortes baisses depuis leur ajout": "Mayores bajadas desde que las añadiste",
+  "{a} → {b} depuis le {d}": "{a} → {b} desde el {d}",
+  "Le savais-tu ?": "¿Sabías que…?",
+  "Le savais-tu ? · Côté cartes": "¿Sabías que…? · Cartas",
+  "Une autre anecdote →": "Otra curiosidad →",
+  "Masquer pour aujourd’hui": "Ocultar por hoy",
 };

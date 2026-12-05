@@ -445,3 +445,24 @@ test('produits scellés : extensions TCGdex, prix TCGplayer et annonces eBay, vu
   await collectSealed(db, fake as any, { PPT_API_KEY: 'k', SEALED_CREDITS: '4' });
   assert.ok(urls.some((u) => u.includes('Chaos')));
 });
+
+test('valeur du classeur dans le temps et plus-values depuis l’ajout', { skip }, async () => {
+  const { history } = await import('./binder.js');
+  const { writePriceRows } = await import('./repo.js');
+  const user = 'discord:960';
+  await db.collection('cards').insertOne({ _id: 'sv77-901', name: 'Charizard ex', set: 'sv77', image: 'img', cm: { trend: 120 }, updated: '2026-12-05' } as any);
+  await writePriceRows(db, [
+    { date: '2026-12-01', card_id: 'sv77-901', source: 'cardmarket', metric: 'trend', price: 100 },
+    { date: '2026-12-03', card_id: 'sv77-901', source: 'cardmarket', metric: 'trend', price: 110 },
+  ] as any);
+  await db.collection('owned').insertMany([
+    { _id: `${user}|sv77-901`, user, card: 'sv77-901', set: 'sv77', addedAt: '2026-12-01T09:00:00Z' },
+    { _id: `${user}|base77-4`, user, card: 'base77-4', set: 'base77', addedAt: '2026-12-04T09:00:00Z', price: 900 },
+  ] as any[]);
+  const r: any = await history(db, user, '2026-12-05');
+  assert.deepEqual(r.points.map((p: any) => p.value), [100, 100, 110, 1010, 1020]);
+  assert.equal(r.summary.value, 1020);
+  assert.equal(r.summary.gain, 20);
+  assert.equal(r.movers[0].name, 'Charizard ex');
+  assert.equal(r.movers[0].gain, 20);
+});

@@ -27,7 +27,7 @@ Et comme c'est fait entre potes dresseurs : un quiz quotidien avec classement.
 |---|---|
 | 📋 **Ma watchlist** | Ta liste de cartes suivies, privée, avec le prix Cardmarket du jour, la variation sur 7 jours et ton portefeuille (prix d'achat, plus-value). Les prix sont relevés chaque nuit. |
 | 🔔 **Bilan Discord quotidien** | Un seul message par jour dans le salon de ton serveur : l'humeur du marché, puis les alertes de chaque dresseur sous son nom (sans @), selon ses propres seuils : une carte qui monte (+X % sur 7 jours, confirmé 3 jours), qui baisse, ou qui passe sous le prix visé. |
-| 📒 **Mon classeur** | Coche les cartes que tu possèdes dans chaque extension : barre de complétion (« 151 : 87/207 »), valeur de ta collection, et ce qu'il te manque trié de la moins chère à la plus chère. |
+| 📒 **Mon classeur** | Coche les cartes que tu possèdes dans chaque extension : barre de complétion (« 151 : 87/207 »), valeur de ta collection, et ce qu'il te manque trié de la moins chère à la plus chère. Une courbe montre la valeur du classeur jour par jour (30 jours, 90 jours, 1 an), reconstituée à partir des prix relevés chaque nuit et de la date d'ajout de chaque carte, avec la plus-value depuis l'ajout et les cartes qui ont le plus monté ou baissé. |
 | 🎯 **Focus Pokémon** | Choisis un Pokémon (Magicarpe, Pikachu, ton préféré par défaut) : toutes ses cartes, toutes extensions confondues (hors TCG Pocket), celles que tu as et celles qui te manquent, avec la valeur de chacune. |
 | 📚 **Collections** | Toutes les extensions, de la plus récente à la plus ancienne, avec leurs cartes. Une recherche par nom de carte ou d'extension (`Dracaufeu`, `me6`, `30th`…). |
 | 🎴 **Versions (1re édition, Shadowless…)** | Pour les cartes qui existent en plusieurs versions (set de base, Jungle…), tu indiques la langue (anglaise : Unlimited, Shadowless, 1st Edition ; française : Illimitée, 1re édition) et la version dans la fiche : le site prend le prix de cette version (Cardmarket ou TCGplayer via TCGdex), signale les prix « mixtes » quand Cardmarket regroupe plusieurs versions, et accepte ta propre cote. |
@@ -44,6 +44,8 @@ Et comme c'est fait entre potes dresseurs : un quiz quotidien avec classement.
 À la première connexion, un **questionnaire de dresseur** (test de personnalité façon Donjon Mystère, ou choix direct)
 fixe ton **type préféré**, qui donne sa couleur au site (en-tête, boutons, onglets), et ton **Pokémon préféré**,
 qui t'accompagne dans l'en-tête, les chargements et le classement du quiz. Modifiable à tout moment en cliquant sur ton pseudo.
+
+Sur la page d'accueil, un encart **« Le savais-tu ? »** donne chaque jour une anecdote Pokémon (jeux ou cartes), en trois langues.
 
 Une **visite guidée** (driver.js) présente chaque section à la première visite ; le bouton **?** de l'en-tête la relance.
 

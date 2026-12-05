@@ -48,6 +48,7 @@ export const quizApi = {
 
 export const binderApi = {
   summary: () => api('/trainer/binder'),
+  history: () => api('/trainer/binder-history'),
   set: (set) => api(`/trainer/binder-set?set=${encodeURIComponent(set)}`),
   cards: (cards) => api('/trainer/binder-cards', { method: 'POST', body: { cards } }),
   toggle: (cards, owned, total) => api('/trainer/binder-toggle', { method: 'POST', body: { cards, owned, total } }),

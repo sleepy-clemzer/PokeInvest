@@ -43,3 +43,9 @@ declare module '*/shared/sealed.js' {
   export function groupListings(items: { title: string; price: number; url: string }[]): Record<string, Group>;
   export function setKey(name: string): string;
 }
+declare module '*/shared/collection.js' {
+  export function valueHistory(a: { owned: { card: string; addedAt?: string; price?: number | null; priceAuto?: number | null }[];
+    series: Map<string, [string, number][]>; current: Map<string, number>; today: string; maxDays?: number }):
+    { points: { date: string; value: number; cards: number }[]; cards: { card: string; addedAt: string; then: number | null; now: number | null; gain: number | null }[]; start: string | null };
+  export function valueSummary(r: any, days?: number): { value: number; gain: number; invested: number; change: number; changePct: number | null };
+}

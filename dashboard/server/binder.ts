@@ -3,6 +3,8 @@ import type { Db } from 'mongodb';
 import { COLLECTIONS as C, type CardDoc, type OwnedDoc, type SetCardDoc, isCardId, setOfCard } from './model.js';
 import { HttpError } from './http.js';
 import { copyValue } from '../shared/variants.js';
+import { valueHistory, valueSummary } from '../shared/collection.js';
+import * as repo from './repo.js';
 
 const MAX_TOGGLE = 500;
 
@@ -114,4 +116,34 @@ export async function setCopy(db: Db, user: string, body: any) {
     { upsert: true },
   );
   return { lang, variant, priceAuto, price };
+}
+
+/** Valeur du classeur jour par jour (365 jours au plus) et cartes qui ont le plus monté ou baissé depuis leur ajout. */
+export async function history(db: Db, user: string, today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })) {
+  const owned = await db.collection<OwnedDoc>(C.owned).find({ user }, { projection: { card: 1, addedAt: 1, price: 1, priceAuto: 1 } }).toArray();
+  const ids = owned.map((o) => o.card);
+  const [current, rows] = await Promise.all([prices(db, { ids }), ids.length ? repo.priceRows(db, ids, today, 366) : []]);
+  const series = new Map<string, [string, number][]>();
+  for (const r of rows) {
+    if (r.source !== 'cardmarket' || r.metric !== 'trend') continue;
+    const l = series.get(r.card_id) ?? [];
+    l.push([r.date, r.price]);
+    series.set(r.card_id, l);
+  }
+  for (const l of series.values()) l.sort((a, b) => a[0].localeCompare(b[0]));
+  const result = valueHistory({ owned, series, current, today });
+  const moved = result.cards.filter((c) => c.gain != null && c.gain !== 0);
+  const pick = [...moved].sort((a, b) => b.gain! - a.gain!);
+  const top = [...pick.slice(0, 5), ...pick.slice(-5).filter((c) => c.gain! < 0)];
+  const uniq = [...new Map(top.map((c) => [c.card, c])).values()];
+  const names = new Map<string, { name: string; image: string | null }>();
+  const want = { _id: { $in: uniq.map((c) => c.card) } };
+  for (const d of await db.collection<SetCardDoc>(C.setcards).find(want, { projection: { name: 1, image: 1 } }).toArray()) names.set(d._id, { name: d.name, image: d.image ?? null });
+  for (const d of await db.collection<CardDoc>(C.cards).find(want, { projection: { name: 1, image: 1 } }).toArray()) names.set(d._id, { name: d.name, image: d.image ?? null });
+  return {
+    points: result.points,
+    summary: valueSummary(result),
+    movers: uniq.map((c) => ({ ...c, name: names.get(c.card)?.name ?? c.card, image: names.get(c.card)?.image ?? null })),
+    tracked: series.size, cards: owned.length,
+  };
 }

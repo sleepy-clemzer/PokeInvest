@@ -6,6 +6,7 @@ import { fmtDate, fmtInt, t, useLang } from './i18n.js';
 import { binderApi } from './api.js';
 import { copyValue } from '../shared/variants.js';
 import { findSet } from '../shared/pullrates.js';
+import CollectionValue from './CollectionValue.jsx';
 
 /* ---------- Ma watchlist ---------- */
 
@@ -269,7 +270,7 @@ function BinderProgress({ set, binder, picking, onPick, onOpen }) {
 }
 
 /** Onglet « Mon classeur » : toutes les extensions commencées. */
-export function BinderView({ backend, onOpenSet }) {
+export function BinderView({ backend, onOpenSet, onOpen }) {
   const { sets } = useSets();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -305,6 +306,7 @@ export function BinderView({ backend, onOpenSet }) {
         <div className="stat"><span className="stat-label">{t('Extensions commencées')}</span><span className="stat-value">{fmtInt(started.length)}</span></div>
         <div className="stat"><span className="stat-label">{t('Extensions complètes')}</span><span className="stat-value">{fmtInt(complete)}</span></div>
       </div>
+      {data.cards > 0 && <CollectionValue onOpen={onOpen} />}
       {data.cards > data.priced && <p className="muted small">{t('Valeur calculée sur {n} carte(s) au prix connu ; les autres valent en général moins de 10 €.', { n: fmtInt(data.priced) })}</p>}
       {started.length === 0 ? (
         <p className="dialog">{t('Ton classeur est vide ! Ouvre une extension dans « Collections » et clique sur « Cocher mes cartes ».')}</p>
