@@ -10,6 +10,7 @@ import QuizView from './QuizView.jsx';
 import { LANGS, setLang, t, useLang } from './i18n.js';
 import { Loading, ThemeToggle } from './components.jsx';
 import TrainerSetup from './TrainerSetup.jsx';
+import { startTour, tourDone } from './tour.js';
 import { TradesView, TrainerProfile } from './Social.jsx';
 import { setTrainer, skipSetup, skippedSetup, useTrainer } from './trainer.js';
 import { artwork } from '../shared/pokedex.js';
@@ -91,6 +92,13 @@ export default function App() {
 
   const tracked = computed?.trackedIds ?? NONE;
   const closeModal = useCallback(() => setCardId(null), []);
+  // visite guidée à la première visite (après le questionnaire de dresseur s'il s'affiche)
+  useEffect(() => {
+    if (!data || setup || profileId || cardId || tourDone()) return undefined; // data : connexion vérifiée
+    const id = setTimeout(() => startTour({ loggedIn: Boolean(user) }), 900);
+    return () => clearTimeout(id);
+  }, [data, setup, profileId, cardId, user]);
+
   // sur téléphone, l'onglet actif reste visible dans la barre qu'on fait glisser
   useEffect(() => {
     const nav = document.querySelector('.tabs');
@@ -128,6 +136,8 @@ export default function App() {
             <a className="btn btn-discord" href={LOGIN_URL}>{t('Se connecter')}</a>
           ))}
           <ThemeToggle />
+          <button type="button" className="help-btn" data-tour="help" onClick={() => startTour({ loggedIn: Boolean(user) })}
+                  title={t('Visite guidée')} aria-label={t('Visite guidée')}>?</button>
           <div className="langs" role="group" aria-label={t('Langue')}>
             {Object.entries(LANGS).map(([k, l]) => (
               <button key={k} type="button" className={lang === k ? 'on' : ''} aria-pressed={lang === k} title={l.name}
@@ -137,25 +147,25 @@ export default function App() {
         </div>
       </header>
       <nav className="tabs" aria-label={t("Sections")}>
-        <button type="button" className={!query && tab === 'watchlist' ? 'on' : ''} onClick={() => goTab('watchlist')}>
+        <button type="button" data-tour="tab-watchlist" className={!query && tab === 'watchlist' ? 'on' : ''} onClick={() => goTab('watchlist')}>
           {t('Ma watchlist')}
         </button>
-        <button type="button" className={!query && tab === 'binder' ? 'on' : ''} onClick={() => goTab('binder')}>
+        <button type="button" data-tour="tab-binder" className={!query && tab === 'binder' ? 'on' : ''} onClick={() => goTab('binder')}>
           {t('Mon classeur')}
         </button>
-        <button type="button" className={!query && tab === 'collections' ? 'on' : ''} onClick={() => goTab('collections')}>
+        <button type="button" data-tour="tab-collections" className={!query && tab === 'collections' ? 'on' : ''} onClick={() => goTab('collections')}>
           {t('Collections')}
         </button>
-        <button type="button" className={!query && tab === 'trades' ? 'on' : ''} onClick={() => goTab('trades')}>
+        <button type="button" data-tour="tab-trades" className={!query && tab === 'trades' ? 'on' : ''} onClick={() => goTab('trades')}>
           {t('Échanges')}
         </button>
-        <button type="button" className={!query && tab === 'invest' ? 'on' : ''} onClick={() => goTab('invest')}>
+        <button type="button" data-tour="tab-invest" className={!query && tab === 'invest' ? 'on' : ''} onClick={() => goTab('invest')}>
           {t('Investir')}
         </button>
-        <button type="button" className={!query && tab === 'pulls' ? 'on' : ''} onClick={() => goTab('pulls')}>
+        <button type="button" data-tour="tab-pulls" className={!query && tab === 'pulls' ? 'on' : ''} onClick={() => goTab('pulls')}>
           {t('Taux de drop')}
         </button>
-        <button type="button" className={!query && tab === 'quiz' ? 'on' : ''} onClick={() => goTab('quiz')}>
+        <button type="button" data-tour="tab-quiz" className={!query && tab === 'quiz' ? 'on' : ''} onClick={() => goTab('quiz')}>
           {t('Quiz')}
         </button>
         {query && <span className="tab-search">{t('Résultats pour « {q} »', { q: query })} <button type="button" className="link" onClick={() => setInput('')}>{t('effacer')}</button></span>}
