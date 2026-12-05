@@ -37,6 +37,7 @@ Et comme c'est fait entre potes dresseurs : un quiz quotidien avec classement.
 | 📈 **Investir** | Tu donnes un budget, un horizon et un profil (prudent, équilibré, dynamique). Le site note toutes les cartes à 10 € ou plus (tendance, stabilité, âge de l'extension, facilité de revente, écart de prix Europe / États-Unis, frais) et propose une répartition, avec pour chaque carte le prix à atteindre pour rentrer dans tes frais. |
 | 📦 **Scellé** | Benchmark des boosters, bundles, ETB, displays, UPC… des 24 dernières extensions : prix TCGplayer (converti en euros), annonces eBay France neuves en VF et en VA (prix bas, médiane, annonce la moins chère), source la moins chère en vert, liens de recherche Cardmarket, Amazon, Fnac et eBay. Vue par extension ou par produit (toutes les ETB côte à côte). |
 | 🎴 **Taux de drop** | Pour 22 extensions Écarlate et Violet et Méga-Évolution : chances par rareté et par carte, valeur moyenne d'un booster, simulateur (booster, ETB, display) et coût moyen pour tirer chaque carte recherchée, comparé à son prix à l'unité. |
+| 🎁 **Booster virtuel** | Depuis une extension (Collections ou Taux de drop) : on déchire le sachet, on retourne les 10 cartes une à une (4 communes, 3 peu communes, 2 reverses, puis la rare ou la « hit » tirée avec les vrais taux de drop), aura dorée et étincelles sur les grosses cartes, puis la valeur du booster comparée à son prix. |
 | 🤝 **Échanges** | Chacun indique ses doubles et les cartes qu'il cherche (bouton dans la fiche carte) ; le site repère les échanges possibles entre potes, avec l'écart de valeur. |
 | 🏅 **Badges et profil** | 8 badges d'arène (première capture, 25 cartes suivies, extension complète, 7 jours de Défi, 800 points, plus-value, échange trouvé, Maître Pokémon) sur un profil de dresseur que les potes consultent depuis le classement ou les échanges. |
 | ❓ **Quiz** | *Quel est ce Pokémon ?* (silhouettes des 1 025 Pokémon), *Le Juste Prix* (devine le prix d'une carte) et le **défi du jour** : 10 questions identiques pour tous, une partie par jour, série de jours et classement des Dresseurs. |
@@ -46,6 +47,8 @@ fixe ton **type préféré**, qui donne sa couleur au site (en-tête, boutons, o
 qui t'accompagne dans l'en-tête, les chargements et le classement du quiz. Modifiable à tout moment en cliquant sur ton pseudo.
 
 Les cartes ont un **reflet holographique** qui suit la souris ou le doigt. Cocher une carte lance une **animation de capture** (la Poké Ball tremble trois fois… clic !), et compléter une extension déclenche une **fête**. Ton **Pokémon partenaire** t'accompagne en bas de l'écran (sprite animé) et te parle quand tu cliques dessus ; on peut le ranger dans sa Poké Ball.
+
+Quand tu regardes une extension, le bas de la page prend le **paysage de sa région** (herbes hautes de Kanto, pagode de Johto, plage de Hoenn, montagnes de Sinnoh, Unys, Kalos, Alola, Galar, Paldea), en version nuit avec étoiles en mode sombre.
 
 Sur la page d'accueil, un encart **« Le savais-tu ? »** donne chaque jour une anecdote Pokémon (jeux ou cartes), en trois langues.
 

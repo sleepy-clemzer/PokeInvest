@@ -13,6 +13,7 @@ import SealedView from './SealedView.jsx';
 import Lore from './Lore.jsx';
 import Partner from './Partner.jsx';
 import Celebrate from './Celebrate.jsx';
+import RegionScene from './RegionScene.jsx';
 import { LANGS, setLang, t, useLang } from './i18n.js';
 import { Loading, ThemeToggle } from './components.jsx';
 import TrainerSetup from './TrainerSetup.jsx';
@@ -39,6 +40,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [cardId, setCardId] = useState(null);
   const [pullSet, setPullSet] = useState(null);
+  const [autoOpen, setAutoOpen] = useState(false);
 
   const [mode, setMode] = useState(null); // 'api' | 'static'
   const [needCode, setNeedCode] = useState(false); // = connexion requise
@@ -112,7 +114,7 @@ export default function App() {
     if (nav && on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
   }, [tab]);
   const goTab = (t) => { setTab(t); setOpenSet(null); setPullSet(null); setInput(''); setQuery(''); };
-  const showPulls = (id) => { setTab('pulls'); setPullSet(id); setInput(''); setQuery(''); window.scrollTo(0, 0); };
+  const showPulls = (id, open = false) => { setTab('pulls'); setPullSet(id); setAutoOpen(open); setInput(''); setQuery(''); window.scrollTo(0, 0); };
   const showSet = (id) => { setTab('collections'); setOpenSet(id); setInput(''); setQuery(''); window.scrollTo(0, 0); };
 
   return (
@@ -211,7 +213,7 @@ export default function App() {
                                                        initialGame={startParams.get('tab') === 'quiz' ? startParams.get('game') : null} />}
         {!query && tab === 'trades' && mode && <TradesView backend={backend} onOpen={setCardId} onProfile={setProfileId} />}
         {!query && tab === 'pulls' && mode && (
-          <PullRatesView mode={mode} openSet={pullSet} onOpenSet={showPulls} onBack={() => setPullSet(null)} onOpen={setCardId} />
+          <PullRatesView mode={mode} openSet={pullSet} autoOpen={autoOpen} onOpenSet={showPulls} onBack={() => setPullSet(null)} onOpen={setCardId} />
         )}
 
         <footer className="muted small">
@@ -228,6 +230,7 @@ export default function App() {
         <TrainerSetup user={user} initial={setup === 'edit' ? trainer : null}
                       onDone={() => setSetup(null)} onLater={() => { skipSetup(user.id); setSetup(null); }} />
       )}
+      <RegionScene />
       <Partner />
       <Celebrate />
       {cardId && (

@@ -4,6 +4,8 @@ import { listSets } from './tcgdex.js';
 import { DATA, PACKS, analyzeSet, atLeastOne, chaseCards, findSet, simulate, summary } from '../shared/pullrates.js';
 import { cardImages, setLogos } from '../shared/images.js';
 import { ErrorMsg, Img, Loading, eur } from './components.jsx';
+import BoosterOpening from './BoosterOpening.jsx';
+import { regionOf, useRegion } from './region.js';
 import { fmtDate, fmtInt, getLang, t, useLang } from './i18n.js';
 
 // Palette catégorielle validée (ordre fixe) pour la répartition de la valeur d'un booster.
@@ -52,7 +54,9 @@ function PullRatesList({ mode, onOpenSet }) {
 
 /* ---------- Page d'une extension ---------- */
 
-function PullRatesSet({ setId, mode, onBack, onOpen }) {
+function PullRatesSet({ setId, mode, onBack, onOpen, autoOpen }) {
+  useRegion(regionOf(setId));
+  const [opening, setOpening] = useState(Boolean(autoOpen));
   const names = useSetNames();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -88,8 +92,13 @@ function PullRatesSet({ setId, mode, onBack, onOpen }) {
           <p className="muted small">
             {t('pull.source', { n: fmtInt(a.packs) })} <a href={a.source.url} target="_blank" rel="noreferrer">{a.source.name}</a>
           </p>
+          <button type="button" className="btn btn-primary small-btn" onClick={() => setOpening(true)}>{t('🎁 Ouvrir un booster virtuel')}</button>
         </div>
       </header>
+      {opening && (
+        <BoosterOpening analysis={a} cards={data.cards ?? []} set={info} packPrice={packPrice}
+                        onClose={() => setOpening(false)} onOpen={onOpen} />
+      )}
       <p className="disclaimer">{t('pull.disclaimer')}</p>
 
       <section className="card-box">
@@ -210,8 +219,8 @@ function PullRatesSet({ setId, mode, onBack, onOpen }) {
   );
 }
 
-export default function PullRatesView({ mode, openSet, onOpenSet, onBack, onOpen }) {
+export default function PullRatesView({ mode, openSet, onOpenSet, onBack, onOpen, autoOpen }) {
   return openSet
-    ? <PullRatesSet setId={openSet} mode={mode} onBack={onBack} onOpen={onOpen} />
+    ? <PullRatesSet key={openSet} setId={openSet} mode={mode} onBack={onBack} onOpen={onOpen} autoOpen={autoOpen} />
     : <PullRatesList mode={mode} onOpenSet={onOpenSet} />;
 }
