@@ -11,6 +11,8 @@ import FocusView from './FocusView.jsx';
 import CalendarView from './CalendarView.jsx';
 import SealedView from './SealedView.jsx';
 import Lore from './Lore.jsx';
+import Partner from './Partner.jsx';
+import Celebrate from './Celebrate.jsx';
 import { LANGS, setLang, t, useLang } from './i18n.js';
 import { Loading, ThemeToggle } from './components.jsx';
 import TrainerSetup from './TrainerSetup.jsx';
@@ -226,6 +228,8 @@ export default function App() {
         <TrainerSetup user={user} initial={setup === 'edit' ? trainer : null}
                       onDone={() => setSetup(null)} onLater={() => { skipSetup(user.id); setSetup(null); }} />
       )}
+      <Partner />
+      <Celebrate />
       {cardId && (
         <CardModal cardId={cardId} entry={data?.watchlist?.find((w) => w.id === cardId)} series={computed?.series ?? EMPTY}
                    backend={backend} onClose={closeModal} />

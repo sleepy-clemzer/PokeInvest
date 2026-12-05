@@ -7,6 +7,7 @@ import { binderApi } from './api.js';
 import { copyValue } from '../shared/variants.js';
 import { findSet } from '../shared/pullrates.js';
 import CollectionValue from './CollectionValue.jsx';
+import { celebrate } from './fx.js';
 
 /* ---------- Ma watchlist ---------- */
 
@@ -115,7 +116,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
       .catch((error) => setState({ set: null, error }));
   }, [setId, lang]);
 
-  const binder = useBinderSet(setId, backend?.loggedIn, state.set?.cards?.length);
+  const binder = useBinderSet(setId, backend?.loggedIn, state.set?.cards?.length, state.set?.cards, state.set?.name);
   const [picking, setPicking] = useState(false);
   const [show, setShow] = useState('all'); // all | owned | missing
   const { set, error } = state;
@@ -177,7 +178,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
 /* ---------- Classeur ---------- */
 
 /** Cartes possédées d'une extension (connecté seulement), avec cochage optimiste. */
-function useBinderSet(setId, enabled, total) {
+function useBinderSet(setId, enabled, total, cards, name) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -193,12 +194,20 @@ function useBinderSet(setId, enabled, total) {
     const flip = (on) => setData((d) => { const owned = new Set(d.owned); if (on) owned.add(cardId); else owned.delete(cardId); return { ...d, owned }; });
     flip(!has);
     setError(null);
-    try { await binderApi.toggle([cardId], !has, total); } catch (e) { flip(has); setError(e); }
+    try {
+      await binderApi.toggle([cardId], !has, total);
+      if (!has) cheer(new Set([...data.owned, cardId]));
+    } catch (e) { flip(has); setError(e); }
   };
+  // extension complète : on fait la fête
+  const cheer = (owned) => { if (cards?.length && cards.every((c) => owned.has(c.id))) celebrate({ name }); };
   const setAll = async (ids, on) => {
     const before = data.owned;
     setData((d) => { const owned = new Set(d.owned); ids.forEach((id) => (on ? owned.add(id) : owned.delete(id))); return { ...d, owned }; });
-    try { await binderApi.toggle(ids, on, total); } catch (e) { setData((d) => ({ ...d, owned: before })); setError(e); }
+    try {
+      await binderApi.toggle(ids, on, total);
+      if (on) cheer(new Set([...before, ...ids]));
+    } catch (e) { setData((d) => ({ ...d, owned: before })); setError(e); }
   };
   return { data, error, toggle, setAll };
 }
