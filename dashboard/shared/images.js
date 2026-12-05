@@ -2,7 +2,7 @@
 // (promos, sous-séries « Gallery », vieilles extensions… environ 11 % des cartes à 10 € ou plus).
 
 // Identifiants d'extension qui ne suivent pas la règle générale (TCGdex → pokemontcg.io).
-import { isJa, jaImageBase } from './japan.js';
+import { isJa, jaImageBase, jaRaw } from './japan.js';
 
 const PTCG_SETS = {
   hgssp: 'hsp', bog: 'bp', cel25cc: 'cel25c',
@@ -39,10 +39,16 @@ export function tcgdexBase(cardId) {
  */
 export function cardImages(cardId, apiImage, quality = 'low', lang = 'en') {
   const out = [];
-  // carte japonaise : seul TCGdex a ses scans (pas pokemontcg.io)
+  // carte japonaise : TCGdex (scan souvent absent, même quand l'API n'en donne pas on essaie l'adresse déduite),
+  // puis le CDN de Limitless TCG (cartes japonaises depuis Soleil et Lune : tpc/M4/M4_1_R_JP_SM.png)
   if (isJa(cardId)) {
-    const jb = apiImage === undefined ? jaImageBase(cardId) : apiImage;
-    return jb ? [`${jb}/${quality}.webp`] : [];
+    const out = [];
+    const jb = apiImage || jaImageBase(cardId);
+    if (jb) out.push(`${jb}/${quality}.webp`);
+    const [set, local] = splitId(jaRaw(cardId));
+    const n = local.replace(/^0+(\d)/, '$1');
+    out.push(`https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpc/${set}/${set}_${n}_R_JP_${quality === 'high' ? 'LG' : 'SM'}.png`);
+    return out;
   }
   const base = apiImage === undefined ? tcgdexBase(cardId) : apiImage;
   if (base && lang !== 'en' && base.includes('assets.tcgdex.net/en/')) out.push(`${base.replace('/en/', `/${lang}/`)}/${quality}.webp`);
