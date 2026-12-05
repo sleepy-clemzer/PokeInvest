@@ -48,7 +48,7 @@ qui t'accompagne dans l'en-tête, les chargements et le classement du quiz. Modi
 
 Les cartes ont un **reflet holographique** qui suit la souris ou le doigt. Cocher une carte lance une **animation de capture** (la Poké Ball tremble trois fois… clic !), et compléter une extension déclenche une **fête**. Ton **Pokémon partenaire** t'accompagne en bas de l'écran (sprite animé) et te parle quand tu cliques dessus ; on peut le ranger dans sa Poké Ball.
 
-Quand tu regardes une extension, le bas de la page prend le **paysage de sa région** (herbes hautes de Kanto, pagode de Johto, plage de Hoenn, montagnes de Sinnoh, Unys, Kalos, Alola, Galar, Paldea), en version nuit avec étoiles en mode sombre.
+Quand tu regardes une extension, le bas de la page prend le **paysage de sa région en pixel art façon GBA** (herbes hautes de Kanto, pagode de Johto, plage de Hoenn, sapins de Sinnoh, ville d'Unys, tour Prisme de Kalos, volcan d'Alola, château de Galar, moulin de Paldea), en version nuit étoilée avec fenêtres allumées en mode sombre.
 
 Sur la page d'accueil, un encart **« Le savais-tu ? »** donne chaque jour une anecdote Pokémon (jeux ou cartes), en trois langues.
 
