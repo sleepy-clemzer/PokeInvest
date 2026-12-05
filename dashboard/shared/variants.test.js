@@ -55,3 +55,16 @@ test('carte en une seule version : rien à choisir ; valeur d’un exemplaire', 
   assert.equal(copyValue(null, 287), 287);
   assert.equal(copyValue({}, undefined), null);
 });
+
+test('données traduites (TCGdex en français) : versions toujours reconnues', () => {
+  const fr = { variants_detailed: [
+    { type: 'Holo', subtype: 'illimité', size: 'Standard', thirdParty: { cardmarket: 1 }, pricing: { cardmarket: { trend: 372.28 } } },
+    { type: 'Holo', subtype: 'sans ombre', size: 'Standard', stamp: ['1re Édition'], thirdParty: { cardmarket: 2 }, pricing: { cardmarket: { trend: 3096.21 } } },
+    { type: 'Holo', subtype: 'sans ombre', size: 'Standard', thirdParty: { cardmarket: 2 }, pricing: { cardmarket: { trend: 3096.21 } } },
+  ] };
+  const v = cardVariants(fr, 0.86);
+  assert.equal(v.length, 3);
+  assert.equal(v[1].key, 'sans ombre|1st-edition');
+  assert.equal(v[1].first, true);
+  assert.equal(v[1].mixed, true);
+});
