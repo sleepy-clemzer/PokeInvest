@@ -75,7 +75,10 @@ export async function getSet(id) {
 export async function getCard(id) {
   const [local, en] = await both(`/cards/${encodeURIComponent(id)}`);
   if (!local) return en;
-  return { ...local, image: local.image || en?.image, pricing: local.pricing || en?.pricing, set: local.set || en?.set };
+  return {
+    ...local, image: local.image || en?.image, pricing: local.pricing || en?.pricing, set: local.set || en?.set,
+    variants_detailed: local.variants_detailed || en?.variants_detailed,
+  };
 }
 
 /** Recherche par nom dans la langue du site et en anglais (« Dracaufeu » comme « Charizard »), plus récentes d'abord. */

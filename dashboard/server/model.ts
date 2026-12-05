@@ -19,7 +19,13 @@ export const COLLECTIONS = {
 export interface TradeDoc { _id: string; user: string; card: string; kind: 'double' | 'wanted'; name: string; image?: string | null; addedAt: string }
 export interface PushDoc { _id: string; user: string; sub: { endpoint: string; keys: { p256dh: string; auth: string } }; createdAt: string }
 
-export interface OwnedDoc { _id: string; user: string; card: string; set: string; addedAt: string }
+export interface OwnedDoc {
+  _id: string; user: string; card: string; set: string; addedAt: string;
+  variant?: string | null; // version possédée (ex. « shadowless|1st-edition »)
+  priceAuto?: number | null; // prix de cette version (TCGdex), mis à jour à chaque ouverture de la fiche
+  price?: number | null; // cote saisie par le dresseur (prioritaire)
+  priceAt?: string;
+}
 /** Extension d'une carte TCGdex : tout ce qui précède le dernier tiret (sv03.5-199 → sv03.5). */
 export const setOfCard = (id: string) => id.slice(0, id.lastIndexOf('-'));
 

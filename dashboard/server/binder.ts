@@ -2,6 +2,7 @@
 import type { Db } from 'mongodb';
 import { COLLECTIONS as C, type CardDoc, type OwnedDoc, type SetCardDoc, isCardId, setOfCard } from './model.js';
 import { HttpError } from './http.js';
+import { copyValue } from '../shared/variants.js';
 
 const MAX_TOGGLE = 500;
 
@@ -20,13 +21,13 @@ export async function prices(db: Db, filter: { set?: string; ids?: string[] }) {
 
 /** Vue d'ensemble : pour chaque extension commencée, nombre de cartes et valeur des cartes au prix connu. */
 export async function summary(db: Db, user: string) {
-  const owned = await db.collection<OwnedDoc>(C.owned).find({ user }, { projection: { card: 1, set: 1 } }).toArray();
+  const owned = await db.collection<OwnedDoc>(C.owned).find({ user }, { projection: { card: 1, set: 1, price: 1, priceAuto: 1 } }).toArray();
   const price = await prices(db, { ids: owned.map((o) => o.card) });
   const bySet = new Map<string, { set: string; owned: number; value: number; priced: number }>();
   for (const o of owned) {
     const s = bySet.get(o.set) ?? { set: o.set, owned: 0, value: 0, priced: 0 };
     s.owned += 1;
-    const p = price.get(o.card);
+    const p = copyValue(o, price.get(o.card));
     if (p) { s.value += p; s.priced += 1; }
     bySet.set(o.set, s);
   }
@@ -43,10 +44,13 @@ export async function summary(db: Db, user: string) {
 export async function ofSet(db: Db, user: string, set: string) {
   if (!/^[\w.]{1,30}$/.test(set)) throw new HttpError(400, 'extension invalide');
   const [owned, price] = await Promise.all([
-    db.collection<OwnedDoc>(C.owned).find({ user, set }, { projection: { card: 1 } }).toArray(),
+    db.collection<OwnedDoc>(C.owned).find({ user, set }, { projection: { card: 1, variant: 1, price: 1, priceAuto: 1 } }).toArray(),
     prices(db, { set }),
   ]);
-  return { set, owned: owned.map((o) => o.card), prices: Object.fromEntries(price) };
+  // exemplaires dont la version ou la cote change le prix
+  const copies = Object.fromEntries(owned.filter((o) => o.variant || o.price != null || o.priceAuto != null)
+    .map((o) => [o.card, { variant: o.variant ?? null, price: o.price ?? null, priceAuto: o.priceAuto ?? null }]));
+  return { set, owned: owned.map((o) => o.card), prices: Object.fromEntries(price), copies };
 }
 
 /** Coche ou décoche des cartes : { cards: [id…], owned: true|false }. */
@@ -75,4 +79,24 @@ export async function toggle(db: Db, user: string, body: any) {
     await db.collection<{ _id: string; total: number }>(C.settotals).updateOne({ _id: set }, { $max: { total } }, { upsert: true });
   }
   return { ok: true, count: await col.countDocuments({ user }) };
+}
+
+const money = (v: unknown) => (v == null || v === '' ? null : Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) < 10_000_000 ? Math.round(Number(v) * 100) / 100 : NaN);
+
+/** Version possédée et cote d'un exemplaire : { card, variant, priceAuto, price }. La carte est cochée dans le classeur. */
+export async function setCopy(db: Db, user: string, body: any) {
+  const card = String(body?.card ?? '');
+  if (!isCardId(card)) throw new HttpError(400, 'carte invalide');
+  const variant = body?.variant == null || body.variant === '' ? null : String(body.variant);
+  if (variant != null && !/^[\w|.-]{1,80}$/.test(variant)) throw new HttpError(400, 'version invalide');
+  const priceAuto = money(body?.priceAuto);
+  const price = money(body?.price);
+  if (Number.isNaN(priceAuto) || Number.isNaN(price)) throw new HttpError(400, 'prix invalide');
+  const now = new Date().toISOString();
+  await db.collection<OwnedDoc>(C.owned).updateOne(
+    { _id: `${user}|${card}` },
+    { $set: { variant, priceAuto, price, priceAt: now }, $setOnInsert: { user, card, set: setOfCard(card), addedAt: now } },
+    { upsert: true },
+  );
+  return { variant, priceAuto, price };
 }

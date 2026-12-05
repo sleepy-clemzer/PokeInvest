@@ -4,6 +4,7 @@ import { cardImages, setLogos } from '../shared/images.js';
 import { CardTile, ErrorMsg, Img, Loading, SetTile, eur } from './components.jsx';
 import { fmtDate, fmtInt, t, useLang } from './i18n.js';
 import { binderApi } from './api.js';
+import { copyValue } from '../shared/variants.js';
 import { findSet } from '../shared/pullrates.js';
 
 /* ---------- Ma watchlist ---------- */
@@ -162,6 +163,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
               <CardTile key={c.id} image={cardImages(c.id, c.image ?? null)} name={c.name} sub={t('n° {n}', { n: c.localId })}
                         tracked={trackedIds.has(c.id)} owned={binder.data?.owned.has(c.id)} picking={picking}
                         missing={Boolean(binder.data) && !binder.data.owned.has(c.id)}
+                        edition={binder.data?.owned.has(c.id) ? binder.data.copies?.[c.id]?.variant : null}
                         onClick={() => (picking ? binder.toggle(c.id) : onOpen(c.id))} />
             ))}
           </div>
@@ -181,7 +183,7 @@ function useBinderSet(setId, enabled, total) {
     if (!enabled) { setData(null); return; }
     let alive = true;
     binderApi.set(setId)
-      .then((r) => alive && setData({ owned: new Set(r.owned), prices: r.prices }))
+      .then((r) => alive && setData({ owned: new Set(r.owned), prices: r.prices, copies: r.copies || {} }))
       .catch((e) => alive && setError(e));
     return () => { alive = false; };
   }, [setId, enabled]);
@@ -203,7 +205,10 @@ function useBinderSet(setId, enabled, total) {
 function BinderProgress({ set, binder, picking, onPick, onOpen }) {
   const [showMissing, setShowMissing] = useState(false);
   const all = set.cards || [];
-  const { owned, prices } = binder.data;
+  const { owned, copies } = binder.data;
+  // prix retenu : ta cote, sinon le prix de ta version, sinon le prix du marché
+  const prices = { ...binder.data.prices };
+  for (const [id, c] of Object.entries(copies)) { const v = copyValue(c, prices[id]); if (v != null) prices[id] = v; }
   const have = all.filter((c) => owned.has(c.id));
   const missing = all.filter((c) => !owned.has(c.id));
   const pct = all.length ? Math.round((have.length / all.length) * 100) : 0;

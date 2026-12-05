@@ -8,6 +8,7 @@ import { prices } from './binder.js';
 import * as repo from './repo.js';
 import { earnedBadges, longestStreak } from '../shared/badges.js';
 import { streak } from '../shared/quiz.js';
+import { copyValue } from '../shared/variants.js';
 
 const KINDS = new Set(['double', 'wanted']);
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
@@ -16,11 +17,16 @@ const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/P
 
 export async function cardStatus(db: Db, user: string, card: string) {
   if (!isCardId(card)) throw new HttpError(400, 'carte invalide');
-  const [owned, trades] = await Promise.all([
-    db.collection<OwnedDoc>(C.owned).countDocuments({ _id: `${user}|${card}` }),
+  const [copy, trades, meta] = await Promise.all([
+    db.collection<OwnedDoc>(C.owned).findOne({ _id: `${user}|${card}` }),
     db.collection<TradeDoc>(C.trades).find({ user, card }, { projection: { kind: 1 } }).toArray(),
+    repo.marketMeta(db),
   ]);
-  return { owned: owned > 0, double: trades.some((t) => t.kind === 'double'), wanted: trades.some((t) => t.kind === 'wanted') };
+  return {
+    owned: Boolean(copy), double: trades.some((t) => t.kind === 'double'), wanted: trades.some((t) => t.kind === 'wanted'),
+    copy: copy ? { variant: copy.variant ?? null, price: copy.price ?? null, priceAuto: copy.priceAuto ?? null } : null,
+    usdEur: meta?.usdEur ?? null,
+  };
 }
 
 /* ---------- Échanges ---------- */
@@ -86,7 +92,7 @@ export async function trades(db: Db, user: string) {
 
 async function stats(db: Db, uid: string) {
   const [owned, watch, quiz, tradeData] = await Promise.all([
-    db.collection<OwnedDoc>(C.owned).find({ user: uid }, { projection: { card: 1, set: 1 } }).toArray(),
+    db.collection<OwnedDoc>(C.owned).find({ user: uid }, { projection: { card: 1, set: 1, price: 1, priceAuto: 1 } }).toArray(),
     repo.listWatch(db, uid),
     db.collection<{ date: string; total: number; done: boolean }>(C.quiz).find({ user: uid, done: true }, { projection: { date: 1, total: 1 } }).toArray(),
     trades(db, uid),
@@ -104,7 +110,8 @@ async function stats(db: Db, uid: string) {
     for (const r of rows) if (r.source === 'cardmarket' && r.metric === 'trend') last.set(r.card_id, r.price);
   }
   const inProfit = bought.filter((w) => (last.get(repo.cardOf(w)) ?? 0) > (w.achat ?? Infinity)).length;
-  const value = [...(await prices(db, { ids: owned.map((o) => o.card) })).values()].reduce((s, p) => s + p, 0);
+  const market = await prices(db, { ids: owned.map((o) => o.card) });
+  const value = owned.reduce((s, o) => s + (copyValue(o, market.get(o.card)) ?? 0), 0);
   const dates = quiz.map((q) => q.date);
   return {
     ownedCards: owned.length, setsStarted: bySet.size, completeSets, watched: watch.length, inProfit,

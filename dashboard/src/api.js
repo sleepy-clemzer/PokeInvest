@@ -55,6 +55,7 @@ export const binderApi = {
 export const trainerApi = {
   card: (id) => api(`/trainer/card?id=${encodeURIComponent(id)}`),
   trade: (body) => api('/trainer/trade', { method: 'POST', body }),
+  copy: (body) => api('/trainer/copy', { method: 'POST', body }),
   trades: () => api('/trainer/trades'),
   profile: (id) => api(`/trainer/profile${id ? `?id=${encodeURIComponent(id)}` : ''}`),
   settings: (body) => api('/trainer/settings', { method: 'POST', body }),

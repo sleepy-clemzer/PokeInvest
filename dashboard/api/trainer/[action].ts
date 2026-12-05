@@ -1,7 +1,7 @@
 import { getDb } from '../../server/db.js';
 import { HttpError, handler, jsonBody, param, send } from '../../server/http.js';
 import { requireUser } from '../../server/auth.js';
-import { ofSet, summary, toggle } from '../../server/binder.js';
+import { ofSet, setCopy, summary, toggle } from '../../server/binder.js';
 import { cardStatus, profile, pushKey, saveSettings, setPush, setTrade, trades } from '../../server/trainer.js';
 
 /**
@@ -9,7 +9,8 @@ import { cardStatus, profile, pushKey, saveSettings, setPush, setTrade, trades }
  *   GET  binder        → classeur : extensions commencées, nombre de cartes, valeur
  *   GET  binder-set    → ?set=sv03.5 : cartes possédées et prix connus d'une extension
  *   POST binder-toggle → { cards: [id…], owned, total? }
- *   GET  card          → ?id=sv03.5-199 : possédée, en double, recherchée
+ *   GET  card          → ?id=sv03.5-199 : possédée (version, cote), en double, recherchée
+ *   POST copy          → { card, variant, priceAuto, price } : version possédée et cote
  *   GET  trades        → mes doubles, mes recherches, échanges possibles
  *   POST trade         → { card, kind: double|wanted, on, name, image }
  *   GET  profile       → ?id=discord:… : profil public (badges, classeur, quiz)
@@ -37,6 +38,7 @@ export default handler({
     const body = await jsonBody(req);
     if (action === 'binder-toggle') return send(res, 200, await toggle(db, user, body));
     if (action === 'trade') return send(res, 200, await setTrade(db, user, body));
+    if (action === 'copy') return send(res, 200, await setCopy(db, user, body));
     if (action === 'settings') return send(res, 200, await saveSettings(db, user, body));
     if (action === 'push') return send(res, 200, await setPush(db, user, body));
     throw new HttpError(404, 'action inconnue');
