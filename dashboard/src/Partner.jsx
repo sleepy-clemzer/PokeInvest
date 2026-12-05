@@ -35,8 +35,8 @@ export default function Partner() {
 
   if (hidden) {
     return (
-      <div className="partner">
-        <button type="button" className="partner-btn partner-min" onClick={() => toggle(false)} title={t('Faire revenir {name}', { name })}
+      <div className="buddy">
+        <button type="button" className="buddy-btn buddy-min" onClick={() => toggle(false)} title={t('Faire revenir {name}', { name })}
                 aria-label={t('Faire revenir {name}', { name })}>
           <span className="ball" aria-hidden="true" />
         </button>
@@ -44,14 +44,14 @@ export default function Partner() {
     );
   }
   return (
-    <div className={`partner${line ? ' talking' : ''}`}>
-      {line && <p className="partner-bubble" role="status">{t(line, { name })}</p>}
-      <button type="button" className="partner-btn" onClick={() => say(LINES[Math.floor(Math.random() * LINES.length)])}
+    <div className={`buddy${line ? ' talking' : ''}`}>
+      {line && <p className="buddy-bubble" role="status">{t(line, { name })}</p>}
+      <button type="button" className="buddy-btn" onClick={() => say(LINES[Math.floor(Math.random() * LINES.length)])}
               aria-label={t('Parler à {name}', { name })} title={t('Parler à {name}', { name })}>
-        <img src={art ? artwork(p.id) : animated(p.id)} alt="" className={`partner-sprite${art ? ' art' : ''}`}
+        <img src={art ? artwork(p.id) : animated(p.id)} alt="" className={`buddy-sprite${art ? ' art' : ''}`}
              referrerPolicy="no-referrer" onError={() => setArt(true)} />
       </button>
-      <button type="button" className="partner-hide" onClick={() => toggle(true)} aria-label={t('Ranger {name} dans sa Poké Ball', { name })}
+      <button type="button" className="buddy-hide" onClick={() => toggle(true)} aria-label={t('Ranger {name} dans sa Poké Ball', { name })}
               title={t('Ranger {name} dans sa Poké Ball', { name })}>×</button>
     </div>
   );
