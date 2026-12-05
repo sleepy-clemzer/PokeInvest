@@ -9,6 +9,7 @@ import PullRatesView from './PullRatesView.jsx';
 import QuizView from './QuizView.jsx';
 import FocusView from './FocusView.jsx';
 import CalendarView from './CalendarView.jsx';
+import SealedView from './SealedView.jsx';
 import { LANGS, setLang, t, useLang } from './i18n.js';
 import { Loading, ThemeToggle } from './components.jsx';
 import TrainerSetup from './TrainerSetup.jsx';
@@ -18,7 +19,7 @@ import { setTrainer, skipSetup, skippedSetup, useTrainer } from './trainer.js';
 import { artwork } from '../shared/pokedex.js';
 
 const NONE = new Set();
-const TABS = ['watchlist', 'binder', 'focus', 'collections', 'calendar', 'trades', 'invest', 'pulls', 'quiz'];
+const TABS = ['watchlist', 'binder', 'focus', 'collections', 'calendar', 'trades', 'invest', 'sealed', 'pulls', 'quiz'];
 const EMPTY_DATA = { watchlist: [], prices: [], alerts: [] };
 const EMPTY = new Map();
 
@@ -170,6 +171,9 @@ export default function App() {
         <button type="button" data-tour="tab-invest" className={!query && tab === 'invest' ? 'on' : ''} onClick={() => goTab('invest')}>
           {t('Investir')}
         </button>
+        <button type="button" data-tour="tab-sealed" className={!query && tab === 'sealed' ? 'on' : ''} onClick={() => goTab('sealed')}>
+          {t('Scellé')}
+        </button>
         <button type="button" data-tour="tab-pulls" className={!query && tab === 'pulls' ? 'on' : ''} onClick={() => goTab('pulls')}>
           {t('Taux de drop')}
         </button>
@@ -198,6 +202,7 @@ export default function App() {
         {!query && tab === 'focus' && mode && <FocusView backend={backend} onOpen={setCardId} />}
         {!query && tab === 'calendar' && mode && <CalendarView backend={backend} onOpenSet={showSet} />}
         {!query && tab === 'invest' && mode && <InvestView trackedIds={tracked} onOpen={setCardId} backend={backend} />}
+        {!query && tab === 'sealed' && mode && <SealedView mode={mode} />}
         {!query && tab === 'quiz' && mode && <QuizView mode={mode} backend={backend} onOpen={setCardId} onProfile={setProfileId}
                                                        initialGame={startParams.get('tab') === 'quiz' ? startParams.get('game') : null} />}
         {!query && tab === 'trades' && mode && <TradesView backend={backend} onOpen={setCardId} onProfile={setProfileId} />}

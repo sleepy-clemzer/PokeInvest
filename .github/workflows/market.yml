@@ -57,6 +57,17 @@ jobs:
         working-directory: dashboard
         run: npm run sync -- import ../work
 
+      - name: Produits scellés (TCGplayer, eBay France)
+        if: env.MONGODB_URI != ''
+        working-directory: dashboard
+        continue-on-error: true
+        env:
+          PPT_API_KEY: ${{ secrets.PPT_API_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          SEALED_CREDITS: ${{ vars.SEALED_CREDITS || '50' }}
+        run: npx tsx scripts/sealed.ts
+
       - name: Commit du scan
         if: env.MONGODB_URI == ''
         run: |

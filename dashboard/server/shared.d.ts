@@ -35,3 +35,11 @@ declare module '*/shared/releases.js' {
   export function releasesTomorrow(today: string, list?: Release[]): Release[];
   export function releaseName(r: Release, lang: string): string;
 }
+declare module '*/shared/sealed.js' {
+  export type Stats = { low: number; median: number; count: number } | null;
+  export type Group = { fr: Stats; en: Stats; all: Stats; cheapest: { title: string; price: number; url: string }[] };
+  export const SEALED_TYPES: string[];
+  export function productType(name: string): string | null;
+  export function groupListings(items: { title: string; price: number; url: string }[]): Record<string, Group>;
+  export function setKey(name: string): string;
+}

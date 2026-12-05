@@ -10,8 +10,8 @@ const PPT = 'https://www.pokemonpricetracker.com/api/v2';
 const TCGDEX = 'https://api.tcgdex.net/v2/en';
 const WEEK = 7 * 86400_000;
 const MISS_TTL = 3 * 86400_000;
-/** Recherches par jour, partagées par tous les dresseurs (chacune coûte 4 crédits sur 100). */
-export const DAILY_LOOKUPS = Number(process.env.PPT_DAILY_LOOKUPS || 15);
+/** Recherches par jour, partagées par tous les dresseurs (chacune coûte 4 crédits sur 100 ; le reste va aux produits scellés). */
+export const DAILY_LOOKUPS = Number(process.env.PPT_DAILY_LOOKUPS || 10);
 
 export interface GradedDoc {
   _id: string; at: string; found: boolean;

@@ -21,6 +21,7 @@ const TAB_STEPS = [
   ['calendar', 'tour.calendar'],
   ['trades', 'tour.trades'],
   ['invest', 'tour.invest'],
+  ['sealed', 'tour.sealed'],
   ['pulls', 'tour.pulls'],
   ['quiz', 'tour.quiz'],
 ];
