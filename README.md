@@ -35,6 +35,7 @@ Et comme c'est fait entre potes dresseurs : un quiz quotidien avec classement.
 | 🏆 **Faut-il la faire grader ?** | Dans chaque fiche carte : prix brut contre PSA 10 (et PSA 9), frais de grading, d'envoi et de revente, chances d'obtenir un 10. Verdict, gain moyen attendu et seuil de rentabilité. Prix gradés issus des ventes eBay (via PokemonPriceTracker) si la clé est configurée, sinon saisis à la main. |
 | 📅 **Sorties** | Les prochaines extensions : compte à rebours, avant-premières, JCC Pokémon Live, ajout à ton agenda (.ics), notification la veille et ligne dans le bilan Discord. Liste tenue à la main dans `dashboard/shared/releases.json` (TCGdex n'ajoute une extension qu'à sa sortie). |
 | 📈 **Investir** | Tu donnes un budget, un horizon et un profil (prudent, équilibré, dynamique). Le site note toutes les cartes à 10 € ou plus (tendance, stabilité, âge de l'extension, facilité de revente, écart de prix Europe / États-Unis, frais) et propose une répartition, avec pour chaque carte le prix à atteindre pour rentrer dans tes frais. |
+| 📦 **Scellé** | Benchmark des boosters, bundles, ETB, displays, UPC… des 24 dernières extensions : prix TCGplayer (converti en euros), annonces eBay France neuves en VF et en VA (prix bas, médiane, annonce la moins chère), source la moins chère en vert, liens de recherche Cardmarket, Amazon, Fnac et eBay. Vue par extension ou par produit (toutes les ETB côte à côte). |
 | 🎴 **Taux de drop** | Pour 22 extensions Écarlate et Violet et Méga-Évolution : chances par rareté et par carte, valeur moyenne d'un booster, simulateur (booster, ETB, display) et coût moyen pour tirer chaque carte recherchée, comparé à son prix à l'unité. |
 | 🤝 **Échanges** | Chacun indique ses doubles et les cartes qu'il cherche (bouton dans la fiche carte) ; le site repère les échanges possibles entre potes, avec l'écart de valeur. |
 | 🏅 **Badges et profil** | 8 badges d'arène (première capture, 25 cartes suivies, extension complète, 7 jours de Défi, 800 points, plus-value, échange trouvé, Maître Pokémon) sur un profil de dresseur que les potes consultent depuis le classement ou les échanges. |
@@ -78,7 +79,7 @@ GitHub Actions (jobs Java, chaque nuit)            │
 - **Logique partagée** front / API (`dashboard/shared`) : moteur Investir, taux de drop, quiz, Pokédex, testée avec `node:test`.
 - **Jobs Java 21** (`collector/`) : collecte, alertes et scan du marché. `dashboard/scripts/sync.ts` fait
   l'aller-retour entre MongoDB et les fichiers que lisent les jobs.
-- **MongoDB** : `cards`, `history`, `watchlist`, `users`, `alerts`, `meta`, `setcards`, `quizdays`, `quiz`, `owned` (classeur), `settotals`, `trades`, `push`, `graded`.
+- **MongoDB** : `cards`, `history`, `watchlist`, `users`, `alerts`, `meta`, `setcards`, `quizdays`, `quiz`, `owned` (classeur), `settotals`, `trades`, `push`, `graded`, `sealed`.
 
 ### Installer sa propre instance
 
@@ -96,8 +97,13 @@ GitHub Actions (jobs Java, chaque nuit)            │
    et un rappel la veille de chaque sortie d'extension.
 6. **Cote gradée (facultatif)** : clé gratuite sur [PokemonPriceTracker](https://www.pokemonpricetracker.com/api),
    à mettre dans `PPT_API_KEY` sur Vercel. L'offre gratuite (100 crédits par jour) est réservée aux projets
-   personnels sans revenus (ni pub ni affiliation) ; le site limite les recherches (`PPT_DAILY_LOOKUPS`, 15 par défaut)
-   et garde chaque cote une semaine en cache.
+   personnels sans revenus (ni pub ni affiliation) ; le site limite les recherches (`PPT_DAILY_LOOKUPS`, 10 par défaut)
+   et garde chaque cote une semaine en cache. La même clé, en secret GitHub `PPT_API_KEY`, donne les prix TCGplayer
+   des produits scellés (`SEALED_CREDITS`, 50 crédits par jour par défaut : quelques extensions par jour, à tour de rôle).
+7. **eBay (facultatif, page Scellé)** : créer une appli sur le [portail développeur eBay](https://developer.ebay.com),
+   clés de production, puis `EBAY_CLIENT_ID` et `EBAY_CLIENT_SECRET` dans les secrets GitHub. Le scan du marché
+   (`market.yml`) relève chaque nuit les annonces eBay France. Amazon et la Fnac n'ont pas d'API de prix ouverte :
+   le site propose un lien de recherche.
 
 ### Développer en local
 
@@ -116,4 +122,4 @@ Chaque PR passe la CI (`ci.yml`) : tests Java, tests et build du site, test d'in
 
 ## Idées pour la suite
 
-- Produits scellés (boosters, ETB, displays) dans Investir
+- Produits scellés dans Investir (historique des prix, plus-value depuis la sortie)

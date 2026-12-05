@@ -393,3 +393,55 @@ test('cote gradée : sans clé on ne cherche rien, avec clé on met en cache', {
   await graded(db, 'base1-4', fake as any, 'cle'); // en cache
   assert.equal(calls, 2);
 });
+
+test('produits scellés : extensions TCGdex, prix TCGplayer et annonces eBay, vue en euros', { skip }, async () => {
+  const { collectSealed } = await import('../scripts/sealed.js');
+  await db.collection('meta').updateOne({ _id: 'market' } as any, { $set: { usdEur: 0.9 } }, { upsert: true });
+  const urls: string[] = [];
+  const ok = (body: any) => ({ ok: true, status: 200, json: async () => body });
+  const fake = async (url: string) => {
+    urls.push(url);
+    if (url.endsWith('/en/sets')) return ok([{ id: 'me04', name: 'Chaos Rising' }, { id: 'mep', name: 'Mega Evolution Promos' }, { id: 'me05', name: 'Pitch Black', logo: 'L' }]);
+    if (url.endsWith('/fr/sets')) return ok([{ id: 'me05', name: 'Nuit Noire' }, { id: 'me04', name: 'Chaos Ascendant' }]);
+    if (url.includes('/series/tcgp')) return ok({ sets: [] });
+    if (url.includes('tcgdex.net/v2/en/sets/')) return ok({ releaseDate: url.includes('me05') ? '2026-07-17' : '2026-05-22' });
+    if (url.includes('pokemonpricetracker.com/api/v2/sets')) {
+      return ok({ data: [{ name: url.includes('Pitch') ? 'ME05: Pitch Black' : 'ME04: Chaos Rising', tcgPlayerNumericId: url.includes('Pitch') ? 5 : 4 }], metadata: { apiCallsConsumed: 1 } });
+    }
+    if (url.includes('sealed-products')) {
+      return ok({ data: [
+        { name: 'Pitch Black Elite Trainer Box', unopenedPrice: 60, tcgPlayerUrl: 'u1' },
+        { name: 'Pitch Black Pokemon Center Elite Trainer Box', unopenedPrice: 120 },
+        { name: 'Pitch Black Code Card', unopenedPrice: 0.5 },
+      ], metadata: { apiCallsConsumed: 3 } });
+    }
+    if (url.includes('oauth2/token')) return ok({ access_token: 'tok' });
+    if (url.includes('item_summary/search')) {
+      assert.match(decodeURIComponent(url), /pokemon \((Pitch Black, Nuit Noire|Chaos Rising, Chaos Ascendant)\)/);
+      return ok({ itemSummaries: [
+        { title: 'Coffret Dresseur d’Élite Nuit Noire FR', price: { value: '59.90', currency: 'EUR' }, itemWebUrl: 'e1', shippingOptions: [{ shippingCostType: 'FIXED', shippingCost: { value: '5.00', currency: 'EUR' } }] },
+        { title: 'ETB Nuit Noire FR neuf', price: { value: '70', currency: 'EUR' }, itemWebUrl: 'e2' },
+        { title: 'Display 36 boosters Nuit Noire', price: { value: '200', currency: 'USD' }, itemWebUrl: 'e3' },
+      ] });
+    }
+    throw new Error(`URL inattendue ${url}`);
+  };
+  const r: any = await collectSealed(db, fake as any, { PPT_API_KEY: 'k', SEALED_CREDITS: '4', EBAY_CLIENT_ID: 'i', EBAY_CLIENT_SECRET: 's' });
+  assert.equal(r.sets, 2); // la promo est ignorée
+  assert.equal(r.tcgplayer.sets, 1); // budget de 4 crédits : une seule extension aujourd'hui
+  assert.equal(r.ebay.calls, 2);
+  const { sealedView } = await import('./sealed.js');
+  const v: any = await sealedView(db);
+  assert.equal(v.sets[0].id, 'me05');
+  assert.equal(v.sets[0].names.fr, 'Nuit Noire');
+  const etb = v.sets[0].rows.find((x: any) => x.type === 'etb');
+  assert.equal(etb.tcgplayer, 54); // 60 $ × 0,9
+  assert.equal(etb.ebay.fr.count, 2);
+  assert.equal(etb.ebay.cheapest[0].price, 64.9); // port compris
+  assert.ok(v.sets[0].rows.find((x: any) => x.type === 'etb-pc'));
+  assert.ok(!v.sets[0].rows.find((x: any) => x.type === null));
+  // le lendemain, l'extension pas encore relevée passe en premier
+  urls.length = 0;
+  await collectSealed(db, fake as any, { PPT_API_KEY: 'k', SEALED_CREDITS: '4' });
+  assert.ok(urls.some((u) => u.includes('Chaos')));
+});
