@@ -213,3 +213,29 @@ test('profil de dresseur : type et Pokémon préférés', { skip }, async () => 
   const me = await call('../api/auth/[action].js', 'GET', { query: { action: 'me' }, user: 'discord:42' });
   assert.deepEqual(me.body.user.trainer, { type: 'water', pokemon: 121 });
 });
+
+test('classeur : cartes possédées, progression et valeur', { skip }, async () => {
+  await db.collection('setcards').insertMany([
+    { _id: 'sv08-100', set: 'sv08', name: 'X', rarity: 'Common', trend: 0.5, updated: today },
+    { _id: 'sv08-238', set: 'sv08', name: 'Pikachu ex', rarity: 'Special illustration rare', trend: 420, updated: today },
+  ] as any[]);
+  const get = (action: string, query: any = {}, user = 'discord:77') => call('../api/binder/[action].js', 'GET', { query: { action, ...query }, user });
+  const post = (body: any, user = 'discord:77') => call('../api/binder/[action].js', 'POST', { query: { action: 'toggle' }, body, user });
+
+  assert.equal((await call('../api/binder/[action].js', 'GET', { query: { action: 'summary' } })).status, 401);
+  assert.equal((await post({ cards: ['pas une carte'] })).status, 400);
+  assert.equal((await post({ cards: ['sv08-100', 'sv08-238', 'sv08-001'] })).body.count, 3);
+  assert.equal((await post({ cards: ['sv08-100'] })).body.count, 3, 'cocher deux fois ne double pas');
+
+  const set = await get('set', { set: 'sv08' });
+  assert.deepEqual(set.body.owned.sort(), ['sv08-001', 'sv08-100', 'sv08-238']);
+  assert.equal(set.body.prices['sv08-238'], 420);
+
+  const sum = await get('summary');
+  assert.equal(sum.body.cards, 3);
+  assert.equal(sum.body.value, 420.5);
+  assert.deepEqual(sum.body.sets.map((s: any) => [s.set, s.owned, s.priced]), [['sv08', 3, 2]]);
+
+  assert.equal((await post({ cards: ['sv08-238'], owned: false })).body.count, 2);
+  assert.equal((await get('summary', {}, 'discord:78')).body.cards, 0, 'chacun son classeur');
+});

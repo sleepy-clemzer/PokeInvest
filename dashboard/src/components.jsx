@@ -31,9 +31,10 @@ export function Img({ src, alt, className }) {
               onError={() => setState({ key, i: i + 1 })} />;
 }
 
-export function CardTile({ image, name, sub, price, variation, tracked, onClick }) {
+export function CardTile({ image, name, sub, price, variation, tracked, owned, picking, onClick }) {
   return (
-    <button type="button" className="tile" onClick={onClick}>
+    <button type="button" className={`tile${picking ? ' picking' : ''}${owned ? ' owned' : ''}`} onClick={onClick}
+            aria-pressed={picking ? Boolean(owned) : undefined}>
       <Img src={image} alt="" className="tile-img" />
       <span className="tile-name">{name}</span>
       {sub && <span className="tile-sub">{sub}</span>}
@@ -44,6 +45,11 @@ export function CardTile({ image, name, sub, price, variation, tracked, onClick 
         </span>
       )}
       {tracked && <span className="badge" title={t("Dans ta watchlist")}>{t('Suivie')}</span>}
+      {(owned || picking) && (
+        <span className={`caught${owned ? ' on' : ''}`} title={owned ? t('Dans ton classeur') : t('Pas encore attrapée')}>
+          <span className="ball" aria-hidden="true" />
+        </span>
+      )}
     </button>
   );
 }

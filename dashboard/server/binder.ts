@@ -1,0 +1,72 @@
+// Classeur : cartes possédées par chaque dresseur, progression par extension et valeur.
+import type { Db } from 'mongodb';
+import { COLLECTIONS as C, type CardDoc, type OwnedDoc, type SetCardDoc, isCardId, setOfCard } from './model.js';
+import { HttpError } from './http.js';
+
+const MAX_TOGGLE = 500;
+
+/** Prix connus (tendance Cardmarket) : toutes les cartes des extensions « taux de drop », et toutes celles à 10 € ou plus. */
+async function prices(db: Db, filter: { set?: string; ids?: string[] }) {
+  const q: any = filter.set ? { set: filter.set } : { _id: { $in: filter.ids ?? [] } };
+  const [small, big] = await Promise.all([
+    db.collection<SetCardDoc>(C.setcards).find(q, { projection: { trend: 1 } }).toArray(),
+    db.collection<CardDoc>(C.cards).find(q, { projection: { 'cm.trend': 1 } }).toArray(),
+  ]);
+  const out = new Map<string, number>();
+  for (const c of small) if (c.trend) out.set(c._id, c.trend);
+  for (const c of big) if (c.cm?.trend) out.set(c._id, c.cm.trend);
+  return out;
+}
+
+/** Vue d'ensemble : pour chaque extension commencée, nombre de cartes et valeur des cartes au prix connu. */
+export async function summary(db: Db, user: string) {
+  const owned = await db.collection<OwnedDoc>(C.owned).find({ user }, { projection: { card: 1, set: 1 } }).toArray();
+  const price = await prices(db, { ids: owned.map((o) => o.card) });
+  const bySet = new Map<string, { set: string; owned: number; value: number; priced: number }>();
+  for (const o of owned) {
+    const s = bySet.get(o.set) ?? { set: o.set, owned: 0, value: 0, priced: 0 };
+    s.owned += 1;
+    const p = price.get(o.card);
+    if (p) { s.value += p; s.priced += 1; }
+    bySet.set(o.set, s);
+  }
+  const sets = [...bySet.values()].map((s) => ({ ...s, value: Math.round(s.value * 100) / 100 }));
+  return {
+    cards: owned.length,
+    value: Math.round(sets.reduce((a, s) => a + s.value, 0) * 100) / 100,
+    priced: sets.reduce((a, s) => a + s.priced, 0),
+    sets,
+  };
+}
+
+/** Une extension : cartes possédées et prix connus de toutes ses cartes (pour la valeur et ce qu'il manque). */
+export async function ofSet(db: Db, user: string, set: string) {
+  if (!/^[\w.]{1,30}$/.test(set)) throw new HttpError(400, 'extension invalide');
+  const [owned, price] = await Promise.all([
+    db.collection<OwnedDoc>(C.owned).find({ user, set }, { projection: { card: 1 } }).toArray(),
+    prices(db, { set }),
+  ]);
+  return { set, owned: owned.map((o) => o.card), prices: Object.fromEntries(price) };
+}
+
+/** Coche ou décoche des cartes : { cards: [id…], owned: true|false }. */
+export async function toggle(db: Db, user: string, body: any) {
+  const cards: string[] = Array.isArray(body?.cards) ? body.cards : body?.card ? [body.card] : [];
+  if (!cards.length || cards.length > MAX_TOGGLE || !cards.every((c) => typeof c === 'string' && isCardId(c))) {
+    throw new HttpError(400, 'cartes invalides');
+  }
+  const col = db.collection<OwnedDoc>(C.owned);
+  const now = new Date().toISOString();
+  if (body?.owned === false) {
+    await col.deleteMany({ _id: { $in: cards.map((c) => `${user}|${c}`) } });
+  } else {
+    await col.bulkWrite(cards.map((card) => ({
+      updateOne: {
+        filter: { _id: `${user}|${card}` },
+        update: { $setOnInsert: { user, card, set: setOfCard(card), addedAt: now } },
+        upsert: true,
+      },
+    })), { ordered: false });
+  }
+  return { ok: true, count: await col.countDocuments({ user }) };
+}
