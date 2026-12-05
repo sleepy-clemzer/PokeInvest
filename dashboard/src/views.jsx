@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { getSet, listSets, matchSets, searchCards } from './tcgdex.js';
 import { cardImages, setLogos } from '../shared/images.js';
 import { CardTile, ErrorMsg, Img, Loading, SetTile, eur } from './components.jsx';
-import { fmtDate, t, useLang } from './i18n.js';
+import { fmtDate, fmtInt, t, useLang } from './i18n.js';
+import { binderApi } from './api.js';
 import { findSet } from '../shared/pullrates.js';
 
 /* ---------- Ma watchlist ---------- */
@@ -102,7 +103,7 @@ export function CollectionsView({ onOpenSet }) {
   );
 }
 
-export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls }) {
+export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backend }) {
   const lang = useLang();
   const [state, setState] = useState({ set: null, error: null });
   const [filter, setFilter] = useState('');
@@ -112,6 +113,8 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls }) {
       .catch((error) => setState({ set: null, error }));
   }, [setId, lang]);
 
+  const binder = useBinderSet(setId, backend?.loggedIn);
+  const [picking, setPicking] = useState(false);
   const { set, error } = state;
   const cards = useMemo(() => {
     const list = set?.cards || [];
@@ -140,19 +143,174 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls }) {
               )}
             </div>
           </header>
+          {binder.data && <BinderProgress set={set} binder={binder} picking={picking} onPick={setPicking} onOpen={onOpen} />}
           <div className="toolbar">
             <input type="search" className="input" placeholder={t("Nom ou numéro dans la collection")} value={filter}
                    onChange={(e) => setFilter(e.target.value)} aria-label={t("Filtrer les cartes")} />
+            {picking && <span className="muted small">{t('Clique sur les cartes que tu possèdes pour les cocher.')}</span>}
           </div>
           <div className="tiles">
             {cards.map((c) => (
               <CardTile key={c.id} image={cardImages(c.id, c.image ?? null)} name={c.name} sub={t('n° {n}', { n: c.localId })}
-                        tracked={trackedIds.has(c.id)} onClick={() => onOpen(c.id)} />
+                        tracked={trackedIds.has(c.id)} owned={binder.data?.owned.has(c.id)} picking={picking}
+                        onClick={() => (picking ? binder.toggle(c.id) : onOpen(c.id))} />
             ))}
           </div>
         </>
       )}
     </>
+  );
+}
+
+/* ---------- Classeur ---------- */
+
+/** Cartes possédées d'une extension (connecté seulement), avec cochage optimiste. */
+function useBinderSet(setId, enabled) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    if (!enabled) { setData(null); return; }
+    let alive = true;
+    binderApi.set(setId)
+      .then((r) => alive && setData({ owned: new Set(r.owned), prices: r.prices }))
+      .catch((e) => alive && setError(e));
+    return () => { alive = false; };
+  }, [setId, enabled]);
+  const toggle = async (cardId) => {
+    const has = data.owned.has(cardId);
+    const flip = (on) => setData((d) => { const owned = new Set(d.owned); if (on) owned.add(cardId); else owned.delete(cardId); return { ...d, owned }; });
+    flip(!has);
+    setError(null);
+    try { await binderApi.toggle([cardId], !has); } catch (e) { flip(has); setError(e); }
+  };
+  const setAll = async (ids, on) => {
+    const before = data.owned;
+    setData((d) => { const owned = new Set(d.owned); ids.forEach((id) => (on ? owned.add(id) : owned.delete(id))); return { ...d, owned }; });
+    try { await binderApi.toggle(ids, on); } catch (e) { setData((d) => ({ ...d, owned: before })); setError(e); }
+  };
+  return { data, error, toggle, setAll };
+}
+
+function BinderProgress({ set, binder, picking, onPick, onOpen }) {
+  const [showMissing, setShowMissing] = useState(false);
+  const all = set.cards || [];
+  const { owned, prices } = binder.data;
+  const have = all.filter((c) => owned.has(c.id));
+  const missing = all.filter((c) => !owned.has(c.id));
+  const pct = all.length ? Math.round((have.length / all.length) * 100) : 0;
+  const value = have.reduce((s, c) => s + (prices[c.id] || 0), 0);
+  const missingPriced = missing.filter((c) => prices[c.id]).sort((a, b) => prices[a.id] - prices[b.id]);
+  const missingValue = missingPriced.reduce((s, c) => s + prices[c.id], 0);
+  const unpriced = missing.length - missingPriced.length;
+
+  return (
+    <section className="binder card-box">
+      <div className="binder-head">
+        <div>
+          <h3>{t('Mon classeur')}</h3>
+          <p className="binder-count"><strong>{fmtInt(have.length)}</strong> / {fmtInt(all.length)} {t('cartes')} · {pct} %</p>
+        </div>
+        <div className="actions">
+          <button type="button" className={`btn${picking ? ' btn-primary' : ''}`} onClick={() => onPick(!picking)}>
+            {picking ? t('Terminé') : t('Cocher mes cartes')}
+          </button>
+          {picking && missing.length > 0 && <button type="button" className="btn" onClick={() => binder.setAll(missing.map((c) => c.id), true)}>{t('Tout cocher')}</button>}
+          {picking && have.length > 0 && <button type="button" className="btn" onClick={() => binder.setAll(have.map((c) => c.id), false)}>{t('Tout décocher')}</button>}
+        </div>
+      </div>
+      <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={t('Complétion de l’extension')}>
+        <span style={{ width: `${pct}%` }} />
+      </div>
+      {pct === 100 && <p className="dialog">{t('Extension complète ! Bravo, Dresseur !')}</p>}
+      <div className="stats">
+        <div className="stat"><span className="stat-label">{t('Valeur de tes cartes')}</span><span className="stat-value">{eur(value)}</span></div>
+        <div className="stat"><span className="stat-label">{t('Pour la compléter')}</span><span className="stat-value">{missing.length ? `≈ ${eur(missingValue)}` : '—'}</span></div>
+        <div className="stat"><span className="stat-label">{t('Il te manque')}</span><span className="stat-value">{t('{n} carte(s)', { n: fmtInt(missing.length) })}</span></div>
+      </div>
+      {binder.error && <p className="error small">{t('Échec : {e}', { e: binder.error.message })}</p>}
+      {missing.length > 0 && (
+        <>
+          <button type="button" className="link" onClick={() => setShowMissing(!showMissing)}>
+            {showMissing ? t('Masquer les cartes manquantes') : t('Voir ce qu’il me manque, de la moins chère à la plus chère')}
+          </button>
+          {showMissing && (
+            <>
+              <ol className="missing">
+                {missingPriced.map((c) => (
+                  <li key={c.id}>
+                    <button type="button" className="link" onClick={() => onOpen(c.id)}>{c.name}</button>
+                    <span className="muted small"> n° {c.localId}</span>
+                    <span className="missing-price">{eur(prices[c.id])}</span>
+                  </li>
+                ))}
+              </ol>
+              {unpriced > 0 && <p className="muted small">{t('+ {n} carte(s) sans prix connu (en général moins de 10 €).', { n: fmtInt(unpriced) })}</p>}
+            </>
+          )}
+        </>
+      )}
+      {(value > 0 || missingValue > 0) && <p className="muted small">{t('Prix Cardmarket du jour quand on les connaît : toutes les cartes à 10 € et plus, et toutes celles des extensions de la page « Taux de drop ».')}</p>}
+    </section>
+  );
+}
+
+/** Onglet « Mon classeur » : toutes les extensions commencées. */
+export function BinderView({ backend, onOpenSet }) {
+  const { sets } = useSets();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    if (!backend.loggedIn) return;
+    binderApi.summary().then(setData).catch(setError);
+  }, [backend.loggedIn]);
+
+  if (backend.mode !== 'api' || !backend.loggedIn) {
+    return (
+      <div className="gate card-box">
+        <h2>{t('Ton classeur de dresseur')}</h2>
+        <p className="muted">{t('Coche les cartes que tu possèdes dans chaque extension : complétion, valeur de ta collection et cartes qui te manquent. Il faut être connecté pour garder ton classeur.')}</p>
+        {backend.mode === 'api' && <a className="btn btn-discord" href="/api/auth/login">{t('Se connecter avec Discord')}</a>}
+      </div>
+    );
+  }
+  if (error) return <ErrorMsg error={error} />;
+  if (!data || !sets) return <Loading>{t('On feuillette le classeur…')}</Loading>;
+
+  const byId = new Map(sets.map((s) => [s.id, s]));
+  const started = data.sets
+    .map((s) => ({ ...s, info: byId.get(s.set), total: byId.get(s.set)?.cardCount?.total || 0 }))
+    .filter((s) => s.info)
+    .sort((a, b) => b.owned / (b.total || 1) - a.owned / (a.total || 1));
+  const complete = started.filter((s) => s.total && s.owned >= s.total).length;
+
+  return (
+    <div className="binder-view">
+      <div className="stats">
+        <div className="stat"><span className="stat-label">{t('Cartes dans ton classeur')}</span><span className="stat-value">{fmtInt(data.cards)}</span></div>
+        <div className="stat"><span className="stat-label">{t('Valeur de ta collection')}</span><span className="stat-value">{eur(data.value)}</span></div>
+        <div className="stat"><span className="stat-label">{t('Extensions commencées')}</span><span className="stat-value">{fmtInt(started.length)}</span></div>
+        <div className="stat"><span className="stat-label">{t('Extensions complètes')}</span><span className="stat-value">{fmtInt(complete)}</span></div>
+      </div>
+      {data.cards > data.priced && <p className="muted small">{t('Valeur calculée sur {n} carte(s) au prix connu ; les autres valent en général moins de 10 €.', { n: fmtInt(data.priced) })}</p>}
+      {started.length === 0 ? (
+        <p className="dialog">{t('Ton classeur est vide ! Ouvre une extension dans « Collections » et clique sur « Cocher mes cartes ».')}</p>
+      ) : (
+        <div className="tiles sets">
+          {started.map((s) => {
+            const pct = s.total ? Math.min(100, Math.round((s.owned / s.total) * 100)) : 0;
+            return (
+              <button key={s.set} type="button" className="set-tile binder-tile" onClick={() => onOpenSet(s.set)}>
+                <Img src={setLogos(s.info)} alt="" className="set-logo" />
+                <span className="tile-name">{s.info.name}</span>
+                <span className="progress small"><span style={{ width: `${pct}%` }} /></span>
+                <span className="tile-sub">{t('{a} / {b} cartes · {p} %', { a: fmtInt(s.owned), b: fmtInt(s.total), p: pct })}</span>
+                {s.value > 0 && <span className="tile-sub">{eur(s.value)}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 

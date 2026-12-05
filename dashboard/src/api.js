@@ -45,3 +45,9 @@ export const quizApi = {
   play: (body) => api('/quiz/play', { method: 'POST', body }),
   leaderboard: (period) => api(`/quiz/leaderboard?period=${period}`),
 };
+
+export const binderApi = {
+  summary: () => api('/binder/summary'),
+  set: (set) => api(`/binder/set?set=${encodeURIComponent(set)}`),
+  toggle: (cards, owned) => api('/binder/toggle', { method: 'POST', body: { cards, owned } }),
+};

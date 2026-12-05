@@ -3,7 +3,7 @@ import { loadData } from './loader.js';
 import { ApiError, LOGIN_URL, authApi, detectMode } from './api.js';
 import { buildRows, indexPrices, portfolio, recentAlerts } from '../shared/data.js';
 import CardModal from './CardModal.jsx';
-import { CollectionsView, SearchView, SetView, WatchlistView } from './views.jsx';
+import { BinderView, CollectionsView, SearchView, SetView, WatchlistView } from './views.jsx';
 import InvestView from './InvestView.jsx';
 import PullRatesView from './PullRatesView.jsx';
 import QuizView from './QuizView.jsx';
@@ -128,6 +128,9 @@ export default function App() {
           <button type="button" className={!query && tab === 'watchlist' ? 'on' : ''} onClick={() => goTab('watchlist')}>
             {t('Ma watchlist')}
           </button>
+          <button type="button" className={!query && tab === 'binder' ? 'on' : ''} onClick={() => goTab('binder')}>
+            {t('Mon classeur')}
+          </button>
           <button type="button" className={!query && tab === 'collections' ? 'on' : ''} onClick={() => goTab('collections')}>
             {t('Collections')}
           </button>
@@ -154,9 +157,10 @@ export default function App() {
               : !computed ? <Loading>{t("Le Pokédex récupère les prix…")}</Loading>
                 : <WatchlistView {...computed} onOpen={setCardId} />
         )}
+        {!query && tab === 'binder' && mode && <BinderView backend={backend} onOpenSet={showSet} />}
         {!query && tab === 'collections' && (
           openSet
-            ? <SetView setId={openSet} trackedIds={tracked} onBack={() => setOpenSet(null)} onOpen={setCardId} onShowPulls={showPulls} />
+            ? <SetView setId={openSet} trackedIds={tracked} onBack={() => setOpenSet(null)} onOpen={setCardId} onShowPulls={showPulls} backend={backend} />
             : <CollectionsView onOpenSet={showSet} />
         )}
 

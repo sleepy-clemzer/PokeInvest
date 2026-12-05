@@ -10,7 +10,12 @@ export const COLLECTIONS = {
   setcards: 'setcards', // toutes les cartes des extensions de la page « Taux de drop » (prix même sous 10 €)
   quizdays: 'quizdays', // questions du défi du jour, figées au premier appel : { _id: "AAAA-MM-JJ", questions }
   quiz: 'quiz', // parties du défi : { _id: "<user>|<date>", user, date, answers, total, done }
+  owned: 'owned', // classeur : cartes possédées { _id: "<user>|<carte>", user, card, set, addedAt }
 } as const;
+
+export interface OwnedDoc { _id: string; user: string; card: string; set: string; addedAt: string }
+/** Extension d'une carte TCGdex : tout ce qui précède le dernier tiret (sv03.5-199 → sv03.5). */
+export const setOfCard = (id: string) => id.slice(0, id.lastIndexOf('-'));
 
 export interface CardDoc {
   _id: string;

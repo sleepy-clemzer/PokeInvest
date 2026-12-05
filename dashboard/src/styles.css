@@ -620,3 +620,25 @@ footer { line-height: 1.7; }
 .market-name strong, .market-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .market-name strong { font-size: .9rem; }
 @media (max-width: 900px) { .market-cols { grid-template-columns: 1fr; } }
+
+/* Classeur */
+.binder { display: grid; gap: 10px; margin-bottom: 14px; }
+.binder-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.binder-head h3 { margin: 0; }
+.binder-count { margin: 2px 0 0; font-size: 1.05rem; }
+.binder-count strong { font-family: var(--font-display); font-size: 1.4rem; }
+.progress { display: block; height: 14px; border-radius: 999px; background: var(--page); border: 2px solid var(--line); overflow: hidden; }
+.progress > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #a6dfb0, #6cbf7f); transition: width .3s; }
+.progress.small { height: 8px; border-width: 1px; width: 100%; }
+.missing { margin: 0; padding-left: 22px; display: grid; gap: 4px; max-height: 320px; overflow-y: auto; font-size: .9rem; }
+.missing li { padding: 3px 0; border-bottom: 1px solid var(--line); }
+.missing-price { float: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.tile { position: relative; }
+.tile.picking:not(.owned) .tile-img { filter: grayscale(.85); opacity: .55; }
+.tile.picking.owned { border-color: #6cbf7f; box-shadow: 0 0 0 2px #a6dfb0; }
+.caught { position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); box-shadow: 0 1px 4px rgba(0, 0, 0, .2); }
+.caught .ball { width: 18px; height: 18px; border-width: 2px; filter: grayscale(1); opacity: .45; }
+.caught.on .ball { filter: none; opacity: 1; }
+.binder-tile { gap: 6px; }
+.binder-view { display: grid; gap: 14px; }

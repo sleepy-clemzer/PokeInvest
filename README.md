@@ -27,6 +27,7 @@ Et comme c'est fait entre potes dresseurs : un quiz quotidien avec classement.
 |---|---|
 | 📋 **Ma watchlist** | Ta liste de cartes suivies, privée, avec le prix Cardmarket du jour, la variation sur 7 jours et ton portefeuille (prix d'achat, plus-value). Les prix sont relevés chaque nuit. |
 | 🔔 **Bilan Discord quotidien** | Un seul message par jour dans le salon de ton serveur : l'humeur du marché, puis les alertes de chaque dresseur sous son nom (sans @), selon ses propres seuils : une carte qui monte (+X % sur 7 jours, confirmé 3 jours), qui baisse, ou qui passe sous le prix visé. |
+| 📒 **Mon classeur** | Coche les cartes que tu possèdes dans chaque extension : barre de complétion (« 151 : 87/207 »), valeur de ta collection, et ce qu'il te manque trié de la moins chère à la plus chère. |
 | 📚 **Collections** | Toutes les extensions, de la plus récente à la plus ancienne, avec leurs cartes. Une recherche par nom de carte ou d'extension (`Dracaufeu`, `me6`, `30th`…). |
 | 🃏 **Fiche carte** | Image, rareté, prix Cardmarket (tendance, moyennes 7 et 30 jours, prix bas) et TCGplayer, courbe d'historique, lien vers Cardmarket, bouton « Suivre ». |
 | 📈 **Investir** | Tu donnes un budget, un horizon et un profil (prudent, équilibré, dynamique). Le site note toutes les cartes à 10 € ou plus (tendance, stabilité, âge de l'extension, facilité de revente, écart de prix Europe / États-Unis, frais) et propose une répartition, avec pour chaque carte le prix à atteindre pour rentrer dans tes frais. |
@@ -67,7 +68,7 @@ GitHub Actions (jobs Java, chaque nuit)            │
 - **Logique partagée** front / API (`dashboard/shared`) : moteur Investir, taux de drop, quiz, Pokédex, testée avec `node:test`.
 - **Jobs Java 21** (`collector/`) : collecte, alertes et scan du marché. `dashboard/scripts/sync.ts` fait
   l'aller-retour entre MongoDB et les fichiers que lisent les jobs.
-- **MongoDB** : `cards`, `history`, `watchlist`, `users`, `alerts`, `meta`, `setcards`, `quizdays`, `quiz`.
+- **MongoDB** : `cards`, `history`, `watchlist`, `users`, `alerts`, `meta`, `setcards`, `quizdays`, `quiz`, `owned` (classeur).
 
 ### Installer sa propre instance
 
