@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Envoie les alertes sur un salon Discord via un webhook (gratuit). */
+/** Publie sur un salon Discord via un webhook (gratuit). */
 public final class DiscordNotifier {
 
     /** Limite Discord : 2000 caractères par message. */
@@ -26,9 +26,11 @@ public final class DiscordNotifier {
         this.webhookUrl = webhookUrl;
     }
 
-    public void send(String title, List<String> lines) throws IOException, InterruptedException {
-        for (String chunk : chunks(title, lines)) {
-            String body = mapper.writeValueAsString(Map.of("content", chunk));
+    /** Publie un message (découpé si besoin), sans jamais notifier personne (@mentions désactivées). */
+    public void send(String message) throws IOException, InterruptedException {
+        List<String> lines = List.of(message.split("\n", -1));
+        for (String chunk : chunks(lines.get(0), lines.subList(1, lines.size()))) {
+            String body = mapper.writeValueAsString(Map.of("content", chunk, "allowed_mentions", Map.of("parse", List.of())));
             HttpRequest req = HttpRequest.newBuilder(URI.create(webhookUrl))
                     .timeout(Duration.ofSeconds(15))
                     .header("Content-Type", "application/json")
@@ -44,7 +46,7 @@ public final class DiscordNotifier {
 
     static List<String> chunks(String title, List<String> lines) {
         List<String> out = new ArrayList<>();
-        StringBuilder sb = new StringBuilder("**" + title + "**");
+        StringBuilder sb = new StringBuilder(title);
         for (String line : lines) {
             if (sb.length() + line.length() + 1 > MAX_LENGTH) {
                 out.add(sb.toString());
