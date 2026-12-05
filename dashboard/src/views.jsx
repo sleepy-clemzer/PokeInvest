@@ -8,6 +8,7 @@ import { copyValue } from '../shared/variants.js';
 import { findSet } from '../shared/pullrates.js';
 import CollectionValue from './CollectionValue.jsx';
 import { celebrate } from './fx.js';
+import { regionOf, useRegion } from './region.js';
 
 /* ---------- Ma watchlist ---------- */
 
@@ -107,6 +108,7 @@ export function CollectionsView({ onOpenSet }) {
 }
 
 export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backend }) {
+  useRegion(regionOf(setId));
   const lang = useLang();
   const [state, setState] = useState({ set: null, error: null });
   const [filter, setFilter] = useState('');
@@ -143,7 +145,10 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
                 {set.releaseDate && t(' · sortie le {d}', { d: fmtDate(set.releaseDate) })}
               </p>
               {findSet(set.id) && onShowPulls && (
-                <button type="button" className="btn small-btn" onClick={() => onShowPulls(set.id)}>{t('Voir les taux de drop')}</button>
+                <span className="actions">
+                  <button type="button" className="btn btn-primary small-btn" onClick={() => onShowPulls(set.id, true)}>{t('🎁 Ouvrir un booster virtuel')}</button>
+                  <button type="button" className="btn small-btn" onClick={() => onShowPulls(set.id)}>{t('Voir les taux de drop')}</button>
+                </span>
               )}
             </div>
           </header>
