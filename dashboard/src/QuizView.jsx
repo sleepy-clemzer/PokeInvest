@@ -15,13 +15,13 @@ const randomOf = (arr, not) => {
   return x;
 };
 
-export default function QuizView({ mode, backend, onOpen }) {
-  const [game, setGame] = useState(null); // null | 'daily' | 'silhouette' | 'price'
+export default function QuizView({ mode, backend, onOpen, onProfile, initialGame }) {
+  const [game, setGame] = useState(['daily', 'silhouette', 'price'].includes(initialGame) ? initialGame : null);
   const back = () => setGame(null);
 
   if (game === 'silhouette') return <Training title={t('Quel est ce Pokémon ?')} onBack={back}><SilhouetteTraining /></Training>;
   if (game === 'price') return <Training title={t('Le Juste Prix')} onBack={back}><PriceTraining mode={mode} onOpen={onOpen} /></Training>;
-  if (game === 'daily') return <Training title={t('Défi du jour')} onBack={back}><DailyQuiz backend={backend} onOpen={onOpen} /></Training>;
+  if (game === 'daily') return <Training title={t('Défi du jour')} onBack={back}><DailyQuiz backend={backend} onOpen={onOpen} onProfile={backend.loggedIn ? onProfile : null} /></Training>;
 
   return (
     <div className="quiz-hub">
@@ -42,7 +42,7 @@ export default function QuizView({ mode, backend, onOpen }) {
           <span className="muted small">{t('Estime le prix Cardmarket des cartes du marché. Parfait pour apprendre à jauger.')}</span>
         </button>
       </div>
-      {backend.mode === 'api' && <Leaderboard backend={backend} />}
+      {backend.mode === 'api' && <Leaderboard backend={backend} onProfile={backend.loggedIn ? onProfile : null} />}
     </div>
   );
 }

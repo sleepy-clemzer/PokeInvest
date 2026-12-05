@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cardImage, getCard, watchlistEntry } from './tcgdex.js';
 import { chartData, indexPrices, variation } from '../shared/data.js';
-import { api, watchApi } from './api.js';
+import { api, binderApi, trainerApi, watchApi } from './api.js';
 import { cardImages, setLogos } from '../shared/images.js';
 import { Delta, ErrorMsg, Img, Loading, eur, usd, typeClass } from './components.jsx';
 import PriceChart from './PriceChart.jsx';
@@ -60,6 +60,47 @@ function WatchEditor({ entry, backend, onDone }) {
       </div>
       {msg && <p className="hint">{msg}</p>}
     </form>
+  );
+}
+
+/** « Ma carte » : possédée (classeur), en double ou recherchée (échanges entre potes). */
+function MyCopy({ card }) {
+  const [state, setState] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    trainerApi.card(card.id).then((s) => alive && setState(s)).catch((e) => alive && setError(e));
+    return () => { alive = false; };
+  }, [card.id]);
+  if (!state) return error ? <p className="hint error">{t('Échec : {e}', { e: error.message })}</p> : null;
+  const image = cardImages(card.id, card.image ?? null)[0] ?? null;
+  const run = async (fn) => {
+    setBusy(true); setError(null);
+    try { setState(await fn()); } catch (e) { setError(e); } finally { setBusy(false); }
+  };
+  const toggleOwned = () => run(async () => {
+    await binderApi.toggle([card.id], !state.owned);
+    return trainerApi.card(card.id);
+  });
+  const toggle = (kind) => run(() => trainerApi.trade({ card: card.id, kind, on: !state[kind], name: card.name, image }));
+  return (
+    <div className="my-copy">
+      <p className="my-copy-title">{t('Ma carte')}</p>
+      <div className="chips-toggle">
+        <button type="button" className={`toggle-chip${state.owned ? ' on' : ''}`} aria-pressed={state.owned} disabled={busy} onClick={toggleOwned}>
+          {state.owned ? '✓ ' : ''}{t("J'ai cette carte")}
+        </button>
+        <button type="button" className={`toggle-chip${state.double ? ' on' : ''}`} aria-pressed={state.double} disabled={busy} onClick={() => toggle('double')}>
+          {state.double ? '✓ ' : ''}{t("J'en ai un double")}
+        </button>
+        <button type="button" className={`toggle-chip${state.wanted ? ' on' : ''}`} aria-pressed={state.wanted} disabled={busy} onClick={() => toggle('wanted')}>
+          {state.wanted ? '✓ ' : ''}{t('Je la cherche')}
+        </button>
+      </div>
+      <p className="muted small">{t('Ton classeur et tes échanges : tes doubles et tes recherches sont visibles par les autres dresseurs pour trouver des échanges.')}</p>
+      {error && <p className="hint error">{t('Échec : {e}', { e: error.message })}</p>}
+    </div>
   );
 }
 
@@ -181,6 +222,7 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
                     ? <a className="btn btn-discord" href="/api/auth/login">{t('Se connecter pour suivre cette carte')}</a>
                   : <button type="button" className="btn btn-primary" onClick={follow}>{t('Suivre cette carte')}</button>}
               </div>
+              {backend.loggedIn && <MyCopy card={card} />}
               {tracked && backend.canWrite && <WatchEditor entry={entry} backend={backend} onDone={onClose} />}
               {copied === 'saved' && <p className="hint">{t("Carte capturée ! Elle rejoint ta watchlist et ses prix seront relevés chaque nuit.")}</p>}
               {typeof copied === 'string' && copied.startsWith('error:') && <p className="hint error">{t('Échec : {e}', { e: copied.slice(6) })}</p>}

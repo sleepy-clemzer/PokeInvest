@@ -10,10 +10,12 @@ import QuizView from './QuizView.jsx';
 import { LANGS, setLang, t, useLang } from './i18n.js';
 import { Loading, ThemeToggle } from './components.jsx';
 import TrainerSetup from './TrainerSetup.jsx';
+import { TradesView, TrainerProfile } from './Social.jsx';
 import { setTrainer, skipSetup, skippedSetup, useTrainer } from './trainer.js';
 import { artwork } from '../shared/pokedex.js';
 
 const NONE = new Set();
+const TABS = ['watchlist', 'binder', 'collections', 'trades', 'invest', 'pulls', 'quiz'];
 const EMPTY_DATA = { watchlist: [], prices: [], alerts: [] };
 const EMPTY = new Map();
 
@@ -21,7 +23,10 @@ export default function App() {
   const lang = useLang();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const [tab, setTab] = useState('watchlist');
+  // liens directs (raccourcis de l'appli, notifications) : ?tab=quiz&game=daily
+  const startParams = useMemo(() => new URLSearchParams(window.location.search), []);
+  const [tab, setTab] = useState(() => (TABS.includes(startParams.get('tab')) ? startParams.get('tab') : 'watchlist'));
+  const [profileId, setProfileId] = useState(null);
   const [openSet, setOpenSet] = useState(null);
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
@@ -86,6 +91,12 @@ export default function App() {
 
   const tracked = computed?.trackedIds ?? NONE;
   const closeModal = useCallback(() => setCardId(null), []);
+  // sur téléphone, l'onglet actif reste visible dans la barre qu'on fait glisser
+  useEffect(() => {
+    const nav = document.querySelector('.tabs');
+    const on = nav?.querySelector('button.on');
+    if (nav && on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+  }, [tab]);
   const goTab = (t) => { setTab(t); setOpenSet(null); setPullSet(null); setInput(''); setQuery(''); };
   const showPulls = (id) => { setTab('pulls'); setPullSet(id); setInput(''); setQuery(''); window.scrollTo(0, 0); };
   const showSet = (id) => { setTab('collections'); setOpenSet(id); setInput(''); setQuery(''); window.scrollTo(0, 0); };
@@ -105,7 +116,7 @@ export default function App() {
           </form>
           {mode === 'api' && (user ? (
             <div className="account">
-              <button type="button" className="account-profile" onClick={() => setSetup('edit')} title={t('Mon profil de dresseur')}>
+              <button type="button" className="account-profile" onClick={() => setProfileId(user.id)} title={t('Mon profil de dresseur')}>
                 {trainer?.pokemon
                   ? <img src={artwork(trainer.pokemon)} alt="" className="avatar partner" referrerPolicy="no-referrer" />
                   : user.avatar && <img src={user.avatar} alt="" className="avatar" />}
@@ -124,28 +135,31 @@ export default function App() {
             ))}
           </div>
         </div>
-        <nav className="tabs" aria-label={t("Sections")}>
-          <button type="button" className={!query && tab === 'watchlist' ? 'on' : ''} onClick={() => goTab('watchlist')}>
-            {t('Ma watchlist')}
-          </button>
-          <button type="button" className={!query && tab === 'binder' ? 'on' : ''} onClick={() => goTab('binder')}>
-            {t('Mon classeur')}
-          </button>
-          <button type="button" className={!query && tab === 'collections' ? 'on' : ''} onClick={() => goTab('collections')}>
-            {t('Collections')}
-          </button>
-          <button type="button" className={!query && tab === 'invest' ? 'on' : ''} onClick={() => goTab('invest')}>
-            {t('Investir')}
-          </button>
-          <button type="button" className={!query && tab === 'pulls' ? 'on' : ''} onClick={() => goTab('pulls')}>
-            {t('Taux de drop')}
-          </button>
-          <button type="button" className={!query && tab === 'quiz' ? 'on' : ''} onClick={() => goTab('quiz')}>
-            {t('Quiz')}
-          </button>
-          {query && <span className="tab-search">{t('Résultats pour « {q} »', { q: query })} <button type="button" className="link" onClick={() => setInput('')}>{t('effacer')}</button></span>}
-        </nav>
       </header>
+      <nav className="tabs" aria-label={t("Sections")}>
+        <button type="button" className={!query && tab === 'watchlist' ? 'on' : ''} onClick={() => goTab('watchlist')}>
+          {t('Ma watchlist')}
+        </button>
+        <button type="button" className={!query && tab === 'binder' ? 'on' : ''} onClick={() => goTab('binder')}>
+          {t('Mon classeur')}
+        </button>
+        <button type="button" className={!query && tab === 'collections' ? 'on' : ''} onClick={() => goTab('collections')}>
+          {t('Collections')}
+        </button>
+        <button type="button" className={!query && tab === 'trades' ? 'on' : ''} onClick={() => goTab('trades')}>
+          {t('Échanges')}
+        </button>
+        <button type="button" className={!query && tab === 'invest' ? 'on' : ''} onClick={() => goTab('invest')}>
+          {t('Investir')}
+        </button>
+        <button type="button" className={!query && tab === 'pulls' ? 'on' : ''} onClick={() => goTab('pulls')}>
+          {t('Taux de drop')}
+        </button>
+        <button type="button" className={!query && tab === 'quiz' ? 'on' : ''} onClick={() => goTab('quiz')}>
+          {t('Quiz')}
+        </button>
+        {query && <span className="tab-search">{t('Résultats pour « {q} »', { q: query })} <button type="button" className="link" onClick={() => setInput('')}>{t('effacer')}</button></span>}
+      </nav>
 
       <main className="page">
         {query && (
@@ -165,7 +179,9 @@ export default function App() {
         )}
 
         {!query && tab === 'invest' && mode && <InvestView trackedIds={tracked} onOpen={setCardId} backend={backend} />}
-        {!query && tab === 'quiz' && mode && <QuizView mode={mode} backend={backend} onOpen={setCardId} />}
+        {!query && tab === 'quiz' && mode && <QuizView mode={mode} backend={backend} onOpen={setCardId} onProfile={setProfileId}
+                                                       initialGame={startParams.get('tab') === 'quiz' ? startParams.get('game') : null} />}
+        {!query && tab === 'trades' && mode && <TradesView backend={backend} onOpen={setCardId} onProfile={setProfileId} />}
         {!query && tab === 'pulls' && mode && (
           <PullRatesView mode={mode} openSet={pullSet} onOpenSet={showPulls} onBack={() => setPullSet(null)} onOpen={setCardId} />
         )}
@@ -176,6 +192,10 @@ export default function App() {
         </footer>
       </main>
 
+      {profileId && user && (
+        <TrainerProfile id={profileId} onClose={() => setProfileId(null)} onEdit={() => { setProfileId(null); setSetup('edit'); }}
+                        onLogout={() => { setProfileId(null); authApi.logout().finally(() => setVersion((v) => v + 1)); }} />
+      )}
       {setup && user && (
         <TrainerSetup user={user} initial={setup === 'edit' ? trainer : null}
                       onDone={() => setSetup(null)} onLater={() => { skipSetup(user.id); setSetup(null); }} />

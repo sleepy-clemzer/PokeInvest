@@ -47,7 +47,17 @@ export const quizApi = {
 };
 
 export const binderApi = {
-  summary: () => api('/binder/summary'),
-  set: (set) => api(`/binder/set?set=${encodeURIComponent(set)}`),
-  toggle: (cards, owned) => api('/binder/toggle', { method: 'POST', body: { cards, owned } }),
+  summary: () => api('/trainer/binder'),
+  set: (set) => api(`/trainer/binder-set?set=${encodeURIComponent(set)}`),
+  toggle: (cards, owned, total) => api('/trainer/binder-toggle', { method: 'POST', body: { cards, owned, total } }),
+};
+
+export const trainerApi = {
+  card: (id) => api(`/trainer/card?id=${encodeURIComponent(id)}`),
+  trade: (body) => api('/trainer/trade', { method: 'POST', body }),
+  trades: () => api('/trainer/trades'),
+  profile: (id) => api(`/trainer/profile${id ? `?id=${encodeURIComponent(id)}` : ''}`),
+  settings: (body) => api('/trainer/settings', { method: 'POST', body }),
+  pushKey: () => api('/trainer/push-key'),
+  push: (subscription, on) => api('/trainer/push', { method: 'POST', body: { subscription, on } }),
 };

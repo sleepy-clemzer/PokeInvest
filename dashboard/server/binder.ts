@@ -6,7 +6,7 @@ import { HttpError } from './http.js';
 const MAX_TOGGLE = 500;
 
 /** Prix connus (tendance Cardmarket) : toutes les cartes des extensions « taux de drop », et toutes celles à 10 € ou plus. */
-async function prices(db: Db, filter: { set?: string; ids?: string[] }) {
+export async function prices(db: Db, filter: { set?: string; ids?: string[] }) {
   const q: any = filter.set ? { set: filter.set } : { _id: { $in: filter.ids ?? [] } };
   const [small, big] = await Promise.all([
     db.collection<SetCardDoc>(C.setcards).find(q, { projection: { trend: 1 } }).toArray(),
@@ -67,6 +67,12 @@ export async function toggle(db: Db, user: string, body: any) {
         upsert: true,
       },
     })), { ordered: false });
+  }
+  // nombre de cartes de l'extension, envoyé par le site : sert au badge « extension complète »
+  const total = Number(body?.total);
+  const set = setOfCard(cards[0]);
+  if (Number.isInteger(total) && total > 0 && total < 2000 && cards.every((c) => setOfCard(c) === set)) {
+    await db.collection<{ _id: string; total: number }>(C.settotals).updateOne({ _id: set }, { $max: { total } }, { upsert: true });
   }
   return { ok: true, count: await col.countDocuments({ user }) };
 }

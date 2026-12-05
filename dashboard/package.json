@@ -20,11 +20,13 @@
     "papaparse": "^5.7.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "recharts": "^3.11.3"
+    "recharts": "^3.11.3",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/papaparse": "^5.5.2",
+    "@types/web-push": "^3.6.4",
     "@vercel/node": "^36.0.0",
     "@vitejs/plugin-react": "^6.3.1",
     "tsx": "^4.23.15",

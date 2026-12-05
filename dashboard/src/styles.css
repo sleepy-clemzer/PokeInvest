@@ -642,3 +642,93 @@ footer { line-height: 1.7; }
 .caught.on .ball { filter: none; opacity: 1; }
 .binder-tile { gap: 6px; }
 .binder-view { display: grid; gap: 14px; }
+
+/* Ma carte (fiche) */
+.my-copy, .push-toggle { margin-top: 14px; padding: 12px; border-radius: 12px; background: var(--page); display: grid; gap: 8px; }
+.my-copy-title { margin: 0; font-family: var(--font-display); font-weight: 600; }
+.chips-toggle { display: flex; flex-wrap: wrap; gap: 8px; }
+.toggle-chip { padding: 8px 14px; min-height: 40px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+  font: inherit; font-family: var(--font-display); font-weight: 600; cursor: pointer; }
+.toggle-chip.on { background: var(--cta); border-color: var(--cta-edge); color: var(--cta-ink); }
+.my-copy .muted.small, .push-toggle .muted.small { margin: 0; }
+
+/* Échanges */
+.trades { display: grid; gap: 14px; }
+.trades > p { margin: 0; }
+.matches { display: grid; gap: 12px; }
+.match { border: 2px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
+.match.mutual { border-color: #a6dfb0; background: color-mix(in srgb, #a6dfb0 10%, var(--surface)); }
+.match-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.match-user { display: flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--ink); cursor: pointer; font: inherit; padding: 0; }
+.match-user strong { font-family: var(--font-display); font-size: 1.05rem; }
+.match-tag { font-family: var(--font-display); font-weight: 600; font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: var(--hover); }
+.match-tag.on { background: #cdebd3; color: #1d5a2a; }
+.match-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.match-label { margin: 0 0 6px; font-size: .85rem; font-weight: 600; }
+.match-balance { margin: 0; font-size: .88rem; color: var(--ink-2); }
+.trade-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mini-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mini-card { display: flex; align-items: center; gap: 6px; }
+.mini-card-open { flex: 1; min-width: 0; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px 8px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.mini-card-open:hover { border-color: var(--cta); }
+.mini-thumb { width: 34px; height: 47px; object-fit: cover; border-radius: 4px; }
+.mini-thumb.ph { display: block; background: var(--line); }
+.mini-name { display: grid; min-width: 0; }
+.mini-name strong, .mini-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Profil de dresseur et badges */
+.modal.profile { width: min(760px, 100%); display: grid; gap: 14px; }
+.profile-head { display: flex; align-items: center; gap: 16px; padding: 14px; margin-right: 44px; border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c, var(--dex)) 45%, var(--surface)), var(--surface)); }
+.profile-head h2 { margin: 0; font-size: 1.6rem; }
+.profile-head p { margin: 0; }
+.profile-partner { width: 96px; height: 96px; object-fit: contain; flex: none; }
+.profile-partner.round { border-radius: 50%; }
+.profile-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px !important; }
+.profile h3 { margin: 0; }
+.badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.badge-item { display: grid; justify-items: center; text-align: center; gap: 4px; padding: 10px 8px; border-radius: 14px; border: 2px dashed var(--line); }
+.badge-item.earned { border-style: solid; border-color: color-mix(in srgb, var(--frame) 70%, var(--line)); background: color-mix(in srgb, var(--frame) 12%, var(--surface)); }
+.badge-medal { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem;
+  background: var(--line); filter: grayscale(1); opacity: .45; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .08); }
+.badge-item.earned .badge-medal { background: radial-gradient(circle at 35% 30%, #fff 0 18%, var(--b) 19%); filter: none; opacity: 1;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px color-mix(in srgb, var(--b) 70%, #000 10%), 0 3px 8px rgba(0, 0, 0, .15); }
+.badge-name { font-family: var(--font-display); font-weight: 600; font-size: .9rem; }
+.badge-how { font-size: .75rem; }
+.profile-me { display: grid; gap: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
+.check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.check input { width: 20px; height: 20px; }
+@media (max-width: 700px) {
+  .match-cols, .trade-lists { grid-template-columns: 1fr; }
+  .profile-head { margin-right: 0; margin-top: 40px; }
+  .profile-partner { width: 72px; height: 72px; }
+}
+
+/* En-tête : il défile avec la page ; les onglets restent en haut de l'écran */
+.topbar { position: static; }
+.tabs { position: sticky; top: 0; z-index: 20; }
+@media (max-width: 700px) {
+  .topbar-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 8px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 12px; }
+  .brand { order: 1; }
+  .topbar .account { order: 2; justify-self: end; }
+  .topbar .account .link { display: none; }
+  .topbar > .topbar-inner > .btn-discord { order: 2; justify-self: end; padding: 6px 12px; min-height: 38px; }
+  .search { order: 3; grid-column: 1 / -1; }
+  .search input { height: 42px; }
+  .topbar .themes { order: 4; justify-self: start; }
+  .topbar .langs { order: 5; justify-self: end; margin: 0; }
+  .account-profile { padding: 2px; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    padding: 8px 12px; scroll-padding: 12px; box-shadow: 0 2px 6px rgba(0, 0, 0, .06); }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs > button { flex: none; white-space: nowrap; }
+  .modal-backdrop { padding: 8px; align-items: start; }
+  .modal { padding: 16px; }
+}
+@media (max-width: 700px) {
+  .modal-img-wrap { max-width: 230px; margin: 0 auto; }
+  .modal-info h2 { font-size: 1.35rem; margin-right: 0; }
+  .chips-toggle .toggle-chip { flex: 1 1 auto; }
+}

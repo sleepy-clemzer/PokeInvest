@@ -1,0 +1,30 @@
+name: Rappel du Défi du jour
+
+on:
+  schedule:
+    # 07:07 UTC = 8 h 07 à Paris en hiver (9 h 07 en été)
+    - cron: "7 7 * * *"
+  workflow_dispatch:
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ vars.PUSH_ENABLED != 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - name: Notifications
+        working-directory: dashboard
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsx scripts/push-daily.ts
