@@ -1,6 +1,6 @@
 // Synchronisation entre MongoDB et les fichiers de travail des jobs Java (GitHub Actions).
 //
-//   npx tsx scripts/sync.ts export  <dossier>   Mongo → watchlist.json, subscriptions.json, prices.csv, alerts.csv, market.json
+//   npx tsx scripts/sync.ts export  <dossier>   Mongo → watchlist.json, subscriptions.json, binder-sets.json, prices.csv, alerts.csv, market.json
 //   npx tsx scripts/sync.ts import  <dossier>   prices.csv, alerts.csv, market.json, market/*.csv → Mongo
 //   npx tsx scripts/sync.ts migrate <dossier>   import + watchlist.json (cartes absentes seulement)
 //
@@ -34,6 +34,9 @@ export async function exportFiles(db: Db, dir: string) {
   writeFileSync(join(dir, 'subscriptions.json'), JSON.stringify(docs.map((w) => ({
     user: w.user, name: names.get(w.user!) ?? w.user, id: repo.cardOf(w), nom: w.nom, alerte: w.alerte ?? null, prixMax: w.prixMax ?? null,
   })), null, 2) + '\n');
+  // extensions présentes dans au moins un classeur : le scan du marché y relève le prix de toutes les cartes
+  const binderSets = (await db.collection(COLLECTIONS.owned).distinct('set')).filter(Boolean).sort();
+  writeFileSync(join(dir, 'binder-sets.json'), JSON.stringify(binderSets) + '\n');
   const digest = await db.collection<{ _id: string; date: string }>(COLLECTIONS.meta).findOne({ _id: 'digest' });
   if (digest) writeFileSync(join(dir, 'digest-sent.txt'), `${digest.date}\n`);
 
