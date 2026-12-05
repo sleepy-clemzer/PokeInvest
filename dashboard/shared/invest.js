@@ -188,11 +188,17 @@ export function scenarios(picks, moves = [-20, 0, 20, 50]) {
   });
 }
 
-/** Hausses et baisses sur 30 jours (prix tendance vs moyenne 30 j) dans tout l'univers. */
-export function movers30(cards, n = 10) {
+/**
+ * Hausses et baisses sur 30 jours (prix tendance vs moyenne 30 j) dans tout l'univers.
+ * On écarte le bruit des cartes peu vendues : prix plus que doublé ou divisé par plus de deux (`maxAbs`), et mouvements
+ * que la moyenne de la semaine ne confirme pas (elle doit aller dans le même sens).
+ */
+export function movers30(cards, n = 10, maxAbs = 100) {
   const list = cards
     .filter((c) => c.cm?.trend >= 20 && c.cm?.avg30)
-    .map((c) => ({ card: c, change: (c.cm.trend / c.cm.avg30 - 1) * 100 }));
+    .map((c) => ({ card: c, change: (c.cm.trend / c.cm.avg30 - 1) * 100 }))
+    .filter(({ card, change }) => change <= maxAbs && change >= (-100 * maxAbs) / (100 + maxAbs)
+      && (!card.cm.avg7 || Math.sign(card.cm.avg7 - card.cm.avg30) === Math.sign(change)));
   list.sort((a, b) => b.change - a.change);
   return { up: list.slice(0, n), down: list.slice(-n).reverse() };
 }
@@ -225,4 +231,49 @@ export function sellerLinks(card, lang = 'fr') {
     { label: 'eBay', href: `https://${ebay}/sch/i.html?_nkw=${qNum}` },
     { label: 'TCGplayer', href: `https://www.tcgplayer.com/search/pokemon/product?q=${q}` },
   ];
+}
+
+/* ---------- Lecture « en clair » pour l'interface ---------- */
+
+/** Niveau d'un critère (0..1) : high, mid ou low. */
+export const level = (v) => (v >= 0.66 ? 'high' : v >= 0.33 ? 'mid' : 'low');
+
+/** Appréciation globale du score sur 100 (clé de traduction score.*). */
+export const scoreLabel = (score) => (score >= 75 ? 'top' : score >= 60 ? 'good' : score >= 45 ? 'ok' : 'weak');
+
+/**
+ * Chaque critère expliqué en une phrase : { key, level, text: { key, params } }.
+ * Le texte dépend du niveau, et des chiffres de la carte quand il y en a.
+ */
+export function explain(result) {
+  const { parts, metrics } = result;
+  const pct = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(0)}`;
+  return Object.keys(CRITERIA).map((k) => {
+    const lvl = level(parts[k]);
+    let params;
+    if (k === 'trend') params = { m30: pct(metrics.m30) };
+    if (k === 'gap') {
+      if (metrics.gapPct == null) return { key: k, level: 'mid', value: parts[k], text: { key: 'crit.gap.none' } };
+      params = { gap: Math.abs(metrics.gapPct).toFixed(0) };
+    }
+    return { key: k, level: lvl, value: parts[k], text: { key: `crit.${k}.${lvl}`, params } };
+  });
+}
+
+/** Hausse du marché nécessaire pour que la revente du panier (après frais) couvre la dépense, en %. */
+export function breakEvenMove(picks) {
+  const spent = picks.reduce((s, p) => s + p.cost, 0);
+  const resale = picks.reduce((s, p) => s + p.metrics.price * (1 - SELL_FEES), 0);
+  return resale > 0 ? (spent / resale - 1) * 100 : null;
+}
+
+/** Combien de cartes montent, baissent ou restent stables (prix actuel vs moyenne 30 j, seuil ±5 %). */
+export function marketBreadth(cards, threshold = 5) {
+  const out = { up: 0, down: 0, flat: 0 };
+  for (const c of cards) {
+    if (!c.cm?.trend || !c.cm?.avg30) continue;
+    const ch = (c.cm.trend / c.cm.avg30 - 1) * 100;
+    out[ch >= threshold ? 'up' : ch <= -threshold ? 'down' : 'flat'] += 1;
+  }
+  return out;
 }

@@ -62,6 +62,12 @@ test('scénarios, mouvements 30 j et indice', () => {
   const m = movers30([card('a-1', 100), card('b-1', 50, { cm: { trend: 50, avg30: 60 } })], 1);
   assert.equal(m.up[0].card.id, 'a-1');
   assert.equal(m.down[0].card.id, 'b-1');
+  // bruit écarté : +250 %, ou hausse du jour que la moyenne de la semaine contredit
+  const noisy = movers30([card('a-1', 100), card('c-1', 350, { cm: { trend: 350, avg7: 300, avg30: 100 } }),
+    card('d-1', 150, { cm: { trend: 150, avg7: 90, avg30: 100 } })], 5);
+  assert.deepEqual(noisy.up.map((x) => x.card.id), ['a-1']);
+  const crash = movers30([card('e-1', 30, { cm: { trend: 30, avg7: 40, avg30: 100 } }), card('f-1', 60, { cm: { trend: 60, avg7: 70, avg30: 100 } })], 5);
+  assert.deepEqual(crash.down.map((x) => x.card.id), ['f-1'], 'une chute de -70 % est écartée');
 
   const idx = marketIndex([
     { date: '2026-12-01', card_id: 'a', trend: '100' }, { date: '2026-12-01', card_id: 'b', trend: '50' },
@@ -69,4 +75,24 @@ test('scénarios, mouvements 30 j et indice', () => {
   ]);
   assert.equal(idx[0].index, 100);
   assert.ok(Math.abs(idx[1].index - 105) < 1e-9);
+});
+
+test('lecture en clair : niveaux, appréciation, explications', async () => {
+  const { level, scoreLabel, explain } = await import('./invest.js');
+  assert.equal(level(0.8), 'high'); assert.equal(level(0.5), 'mid'); assert.equal(level(0.1), 'low');
+  assert.equal(scoreLabel(80), 'top'); assert.equal(scoreLabel(62), 'good'); assert.equal(scoreLabel(50), 'ok'); assert.equal(scoreLabel(20), 'weak');
+  const ex = explain({ parts: { trend: 0.77, stability: 0.84, cycle: 0.8, liquidity: 0.23, gap: 1 }, metrics: { m30: 12.4, gapPct: 35.2 } });
+  assert.deepEqual(ex.map((e) => e.text.key), ['crit.trend.high', 'crit.stability.high', 'crit.cycle.high', 'crit.liquidity.low', 'crit.gap.high']);
+  assert.deepEqual(ex[0].text.params, { m30: '+12' });
+  assert.deepEqual(ex[4].text.params, { gap: '35' });
+  assert.equal(explain({ parts: { trend: 0.5, stability: 0.5, cycle: 0.5, liquidity: 0.5, gap: 0.5 }, metrics: { m30: 0, gapPct: null } })[4].text.key, 'crit.gap.none');
+});
+
+test('hausse nécessaire pour rentrer dans ses frais et ampleur du marché', async () => {
+  const { breakEvenMove, marketBreadth, SELL_FEES } = await import('./invest.js');
+  const picks = [{ cost: 110, metrics: { price: 100 } }];
+  assert.ok(Math.abs(breakEvenMove(picks) - (110 / (100 * (1 - SELL_FEES)) - 1) * 100) < 1e-9);
+  assert.equal(breakEvenMove([]), null);
+  const cards = [{ cm: { trend: 110, avg30: 100 } }, { cm: { trend: 90, avg30: 100 } }, { cm: { trend: 101, avg30: 100 } }, { cm: { trend: 50 } }];
+  assert.deepEqual(marketBreadth(cards), { up: 1, down: 1, flat: 1 });
 });
