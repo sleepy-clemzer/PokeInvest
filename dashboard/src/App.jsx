@@ -10,6 +10,7 @@ import QuizView from './QuizView.jsx';
 import FocusView from './FocusView.jsx';
 import CalendarView from './CalendarView.jsx';
 import SealedView from './SealedView.jsx';
+import Lore from './Lore.jsx';
 import { LANGS, setLang, t, useLang } from './i18n.js';
 import { Loading, ThemeToggle } from './components.jsx';
 import TrainerSetup from './TrainerSetup.jsx';
@@ -187,13 +188,14 @@ export default function App() {
         {query && (
           <SearchView query={query} trackedIds={tracked} onOpen={setCardId} onOpenSet={showSet} />
         )}
+        {!query && tab === 'watchlist' && <Lore />}
         {!query && tab === 'watchlist' && (
           error ? <p className="error state">{t('Impossible de charger la watchlist : {e}', { e: error })}</p>
             : needCode ? <LoginGate />
               : !computed ? <Loading>{t("Le Pokédex récupère les prix…")}</Loading>
                 : <WatchlistView {...computed} onOpen={setCardId} />
         )}
-        {!query && tab === 'binder' && mode && <BinderView backend={backend} onOpenSet={showSet} />}
+        {!query && tab === 'binder' && mode && <BinderView backend={backend} onOpenSet={showSet} onOpen={setCardId} />}
         {!query && tab === 'collections' && (
           openSet
             ? <SetView setId={openSet} trackedIds={tracked} onBack={() => setOpenSet(null)} onOpen={setCardId} onShowPulls={showPulls} backend={backend} />
