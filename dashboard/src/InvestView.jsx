@@ -3,7 +3,8 @@ import { loadMarket } from './loader.js';
 import { watchApi } from './api.js';
 import { cardImages } from '../shared/images.js';
 import {
-  CRITERIA, HORIZONS, PROFILES, SELL_FEES, buildPlan, marketIndex, movers30, reasons, scenarios, sellerLinks, shipping,
+  HORIZONS, PROFILES, SELL_FEES, breakEvenMove, buildPlan, explain, marketBreadth, marketIndex, movers30, scenarios, scoreLabel,
+  sellerLinks, shipping,
 } from '../shared/invest.js';
 import { Delta, Img, Loading, eur } from './components.jsx';
 import MarketIndexChart from './MarketIndexChart.jsx';
@@ -45,40 +46,49 @@ function Segmented({ value, options, onChange, label, prefix }) {
   );
 }
 
-function ScoreBars({ parts }) {
+/** Les 5 critères, chacun expliqué en une phrase avec une note en 5 points. */
+function Criteria({ result }) {
   return (
-    <div className="score-bars">
-      {Object.keys(CRITERIA).map((k) => (
-        <div key={k} className="score-row">
-          <span>{t(`crit.${k}`)}</span>
-          <span className="bar"><span style={{ width: `${Math.round(parts[k] * 100)}%` }} /></span>
-          <span className="num">{Math.round(parts[k] * 100)}</span>
-        </div>
-      ))}
-    </div>
+    <ul className="criteria">
+      {explain(result).map((c) => {
+        const dots = Math.max(1, Math.round(c.value * 5));
+        return (
+          <li key={c.key} className={`crit crit-${c.level}`}>
+            <span className="crit-name">{t(`crit.${c.key}`)}</span>
+            <span className="crit-dots" role="img" aria-label={t('{n} sur 5', { n: dots })}>
+              {[1, 2, 3, 4, 5].map((d) => <i key={d} className={d <= dots ? 'on' : ''} />)}
+            </span>
+            <span className="crit-text">{t(c.text.key, c.text.params)}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
-/** Trajectoire des moyennes TCGdex (30 j → 7 j → 1 j → tendance) : disponible dès le premier jour. */
-function Trajectory({ cm }) {
-  const pts = [[t('Moy. 30 j'), cm.avg30], [t('Moy. 7 j'), cm.avg7], [t('Moy. 1 j'), cm.avg1], [t('Tendance'), cm.trend]].filter(([, v]) => v);
-  const max = Math.max(...pts.map(([, v]) => v));
+/** Prix sur un mois, en trois étapes : moyenne du mois, de la semaine, prix du jour. */
+function PriceMonth({ cm }) {
+  const steps = [[t('Il y a un mois'), cm.avg30], [t('Cette semaine'), cm.avg7], [t("Aujourd'hui"), cm.trend]].filter(([, v]) => v);
+  if (steps.length < 2) return null;
+  const change = (steps[steps.length - 1][1] / steps[0][1] - 1) * 100;
   return (
-    <div className="traj" aria-label={t("Évolution des moyennes de prix Cardmarket")}>
-      {pts.map(([l, v]) => (
-        <div key={l} className="traj-col" title={`${l} : ${eur(v)}`}>
-          <span className="traj-val">{Math.round(v)} €</span>
-          <span className="traj-bar" style={{ height: `${Math.max(8, (v / max) * 64)}px` }} />
-          <span className="traj-label">{l}</span>
-        </div>
-      ))}
+    <div className="month">
+      <p className="month-title">{t('Le prix sur un mois')} <Delta value={change} /></p>
+      <ol className="month-steps">
+        {steps.map(([l, v], k) => (
+          <li key={l} className={k === steps.length - 1 ? 'now' : ''}>
+            <span className="month-val">{eur(v)}</span>
+            <span className="month-label">{l}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="muted small">{t('Moyennes des ventes Cardmarket ; « aujourd\u2019hui » = prix tendance du jour.')}</p>
     </div>
   );
 }
 
 function Pick({ p, i, onReplace, onOpen, backend }) {
   const c = p.card;
-  const why = reasons(p);
   const [copied, setCopied] = useState(false);
   const bought = async () => {
     if (backend.canWrite) {
@@ -107,19 +117,21 @@ function Pick({ p, i, onReplace, onOpen, backend }) {
             <h3>{c.name}</h3>
             <p className="muted small">{c.setName} · n° {c.localId}{c.rarity ? ` · ${c.rarity}` : ''}</p>
           </div>
-          <span className="score-badge" title={t("Score d'opportunité sur 100")}>{p.score}<small>/100</small></span>
+          <span className={`score-badge score-${scoreLabel(p.score)}`} title={t("Score d'opportunité sur 100, selon ton profil")}>
+            <strong>{p.score}<small>/100</small></strong>
+            <span>{t(`score.${scoreLabel(p.score)}`)}</span>
+          </span>
         </header>
         <div className="pick-grid">
           <div>
             <div className="pick-price">{eur(p.metrics.price)} <span className="muted small">{t('+ {v} de port estimé', { v: eur(shipping(p.metrics.price)) })}</span></div>
-            <Delta value={p.metrics.m30} label={t('vs moyenne 30 j')} />
-            <p className="breakeven">{t('Point mort : la carte doit prendre')} <strong>+{p.metrics.breakEven.toFixed(0)}{getLang() === 'en' ? '%' : ' %'}</strong> {t("pour couvrir les frais d'achat et de revente.")}</p>
-            {why.length > 0 && <ul className="why">{why.map((w) => <li key={w.key}>{t(w.key, w.params)}</li>)}</ul>}
+            <PriceMonth cm={c.cm} />
+            <p className="breakeven">{t('Pour revendre sans perte, elle doit prendre')} <strong>+{p.metrics.breakEven.toFixed(0)}{getLang() === 'en' ? '%' : ' %'}</strong> {t('(port et commission compris).')}</p>
             {p.flags.map((f) => <p key={f.kind} className="flag">⚠ {t(`flag.${f.kind}`, f.params)}</p>)}
           </div>
           <div>
-            <ScoreBars parts={p.parts} />
-            <Trajectory cm={c.cm} />
+            <p className="crit-title">{t('Pourquoi cette note ?')}</p>
+            <Criteria result={p} />
           </div>
         </div>
         <div className="actions">
@@ -138,6 +150,29 @@ function Pick({ p, i, onReplace, onOpen, backend }) {
         )}
       </div>
     </article>
+  );
+}
+
+function MarketList({ title, hint, items, onOpen }) {
+  return (
+    <div className="market-list">
+      <h3>{title}</h3>
+      <p className="muted small">{hint}</p>
+      <ol>
+        {items.map(({ card, right }) => (
+          <li key={card.id}>
+            <button type="button" className="market-item" onClick={() => onOpen(card.id)}>
+              <Img src={cardImages(card.id, card.image ?? null)} alt="" className="market-thumb" />
+              <span className="market-name">
+                <strong>{card.name}</strong>
+                <span className="muted small">{card.setName} · {eur(card.cm.trend)}</span>
+              </span>
+              <span className="market-right">{right}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -178,8 +213,8 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
   if (error) return <p className="muted state">{t('Données du marché indisponibles : {e}. Le scan tourne chaque nuit ; reviens après le premier passage.', { e: t(String(error.message || error)) })}</p>;
   if (!market) return <Loading>{t("Le Pokédex analyse le marché…")}</Loading>;
 
-  const top = plan?.ranked.slice(0, 10) || [];
-  const simMax = Math.max(...sims.map((s) => Math.max(s.value, s.spent)), 1);
+  const top = plan?.ranked.slice(0, 5) || [];
+  const breadth = marketBreadth(market.cards);
 
   return (
     <div className="invest">
@@ -264,21 +299,28 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
 
       {sims.length > 0 && (
         <section className="card-box">
-          <h2>{t('Et si le marché bouge ?')}</h2>
-          <p className="muted small">{t('Valeur de revente du panier après {fees} % de frais, comparée à ce que tu dépenses ({spent} port compris).', { fees: Math.round(SELL_FEES * 100), spent: eur(sims[0].spent) })}</p>
-          <div className="sims">
+          <h2>{t('Et si tu revendais ?')}</h2>
+          <p className="muted">{t('Ce que tu récupérerais en revendant toutes ces cartes, après les frais de revente (environ {fees} %), selon ce que fait le marché. Tu dépenses {spent}, port compris.', { fees: Math.round(SELL_FEES * 100), spent: eur(sims[0].spent) })}</p>
+          <div className="scenarios">
             {sims.map((s) => (
-              <div key={s.move} className="sim-row">
-                <span className="sim-label">{t('Marché {m} %', { m: `${s.move > 0 ? '+' : ''}${s.move}` })}</span>
-                <span className="sim-bar">
-                  <span className={s.gain >= 0 ? 'gain' : 'loss'} style={{ width: `${(s.value / simMax) * 100}%` }} />
-                  <span className="sim-spent" style={{ left: `${(s.spent / simMax) * 100}%` }} title={t("Montant dépensé")} />
+              <div key={s.move} className={`scenario ${s.gain >= 0 ? 'gain' : 'loss'}`}>
+                <span className="scenario-move">
+                  {s.move === 0 ? t('Le marché ne bouge pas') : s.move > 0 ? t('Le marché monte de {m} %', { m: s.move }) : t('Le marché baisse de {m} %', { m: -s.move })}
                 </span>
-                <span className="num">{eur(s.value)} <span className={`delta ${s.gain >= 0 ? 'up' : 'down'}`}>{s.gain >= 0 ? '▲ +' : '▼ '}{eur(s.gain)}</span></span>
+                <span className="scenario-label">{t('Tu récupères')}</span>
+                <strong className="scenario-value">{eur(s.value)}</strong>
+                <span className={`delta ${s.gain >= 0 ? 'up' : 'down'}`}>
+                  {s.gain >= 0 ? t('▲ {v} de gain', { v: eur(s.gain) }) : t('▼ {v} de perte', { v: eur(-s.gain) })}
+                </span>
               </div>
             ))}
           </div>
-          <p className="muted small">{t("Le trait vertical marque ce que tu as dépensé : à droite du trait, tu gagnes de l'argent.")}</p>
+          {breakEvenMove(plan.picks) != null && (
+            <p className="callout">
+              {t('Pour rentrer dans tes frais, il faut que tes cartes prennent environ')} <strong>+{breakEvenMove(plan.picks).toFixed(0)}{getLang() === 'en' ? '%' : ' %'}</strong>.
+              {' '}{t('Même si les prix ne bougent pas, revendre coûte de l’argent : c’est pour ça qu’on investit sur plusieurs mois.')}
+            </p>
+          )}
         </section>
       )}
 
@@ -291,41 +333,28 @@ export default function InvestView({ trackedIds, onOpen, backend }) {
 
       <section className="card-box">
         <h2>{t("Le marché aujourd'hui")}</h2>
-        <p className="muted small">{t('{n} cartes à 10 € ou plus suivies sur toutes les extensions · scan du {d}', { n: fmtInt(market.cards.length), d: fmtDate(market.date) })}</p>
-        <div className="market-grid">
-          <div>
-            <h3>{t('Meilleures opportunités ({p})', { p: t(`profile.${prefs.profile}`).toLowerCase() })}</h3>
-            <ol className="rank">
-              {top.map((r) => (
-                <li key={r.card.id}>
-                  <button type="button" className="link" onClick={() => onOpen(r.card.id)}>{r.card.name}</button>
-                  <span className="muted small"> {r.card.setName}</span>
-                  <span className="rank-right">{eur(r.metrics.price)} <span className="score-chip">{r.score}</span></span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div>
-            <h3>{t('Plus fortes hausses (vs moyenne 30 j)')}</h3>
-            <ol className="rank">
-              {movers.up.map((m) => (
-                <li key={m.card.id}><button type="button" className="link" onClick={() => onOpen(m.card.id)}>{m.card.name}</button>
-                  <span className="rank-right">{eur(m.card.cm.trend)} <Delta value={m.change} /></span></li>
-              ))}
-            </ol>
-            <h3>{t('Plus fortes baisses')}</h3>
-            <ol className="rank">
-              {movers.down.map((m) => (
-                <li key={m.card.id}><button type="button" className="link" onClick={() => onOpen(m.card.id)}>{m.card.name}</button>
-                  <span className="rank-right">{eur(m.card.cm.trend)} <Delta value={m.change} /></span></li>
-              ))}
-            </ol>
-          </div>
+        <p className="muted">{t('Ce que font les {n} cartes à 10 € et plus, toutes extensions confondues (relevé du {d}). Une carte « monte » quand son prix du jour dépasse de plus de 5 % sa moyenne du mois.', { n: fmtInt(market.cards.length), d: fmtDate(market.date) })}</p>
+        <div className="stats breadth">
+          <div className="stat"><span className="stat-label">{t('Cartes en hausse')}</span><span className="stat-value up">▲ {fmtInt(breadth.up)}</span></div>
+          <div className="stat"><span className="stat-label">{t('Cartes stables')}</span><span className="stat-value">● {fmtInt(breadth.flat)}</span></div>
+          <div className="stat"><span className="stat-label">{t('Cartes en baisse')}</span><span className="stat-value down">▼ {fmtInt(breadth.down)}</span></div>
+          <div className="stat"><span className="stat-label">{t('Humeur du marché')}</span><span className="stat-value">{t(breadth.up > breadth.down * 1.2 ? 'mood.up' : breadth.down > breadth.up * 1.2 ? 'mood.down' : 'mood.flat')}</span></div>
+        </div>
+        <div className="market-cols">
+          <MarketList title={t('Les mieux notées pour toi')} hint={t('Les cartes que le moteur note le mieux pour ton profil ({p}).', { p: t(`profile.${prefs.profile}`).toLowerCase() })}
+                      items={top.map((r) => ({ card: r.card, right: <span className={`score-chip score-${scoreLabel(r.score)}`}>{r.score}</span> }))} onOpen={onOpen} />
+          <MarketList title={t('Ça monte')} hint={t('Prix du jour le plus au-dessus de la moyenne du mois.')}
+                      items={movers.up.map((m) => ({ card: m.card, right: <Delta value={m.change} /> }))} onOpen={onOpen} />
+          <MarketList title={t('Ça baisse')} hint={t('Peut-être une occasion… ou une carte qui perd la cote.')}
+                      items={movers.down.map((m) => ({ card: m.card, right: <Delta value={m.change} /> }))} onOpen={onOpen} />
         </div>
         <h3>{t('Indice du marché')}</h3>
-        {index.length >= 2
-          ? <MarketIndexChart data={index} />
-          : <p className="muted small">{t("L'indice (prix moyen des cartes suivies, base 100 au premier jour) apparaît après deux jours de scan.")}</p>}
+        {index.length >= 2 ? (
+          <>
+            <p className="muted small">{t('La moyenne des prix de toutes ces cartes, ramenée à 100 le premier jour du suivi : 110 veut dire qu’elles valent en moyenne 10 % de plus qu’au départ.')}</p>
+            <MarketIndexChart data={index} />
+          </>
+        ) : <p className="muted small">{t("L'indice (prix moyen des cartes suivies, base 100 au premier jour) apparaît après deux jours de scan.")}</p>}
       </section>
     </div>
   );

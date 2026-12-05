@@ -567,3 +567,56 @@ footer { line-height: 1.7; }
 .trainer-partner { width: 160px; height: 160px; object-fit: contain; }
 :root[data-theme="dark"][data-type] .dialog { --dialog-line: var(--accent); }
 :root[data-type] .dialog::after { color: var(--accent); }
+
+/* Investir : lecture en clair */
+.score-badge { display: grid; justify-items: end; gap: 2px; text-align: right; }
+.score-badge strong { font-size: 1.5rem; line-height: 1; }
+.score-badge > span { font-family: var(--font-display); font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.score-top > span { background: #cdebd3; color: #1d5a2a; }
+.score-good > span { background: #dcefc9; color: #3b5a14; }
+.score-ok > span { background: #f6e7b8; color: #6b5310; }
+.score-weak > span { background: #f3d2d2; color: #7a2323; }
+.score-chip.score-top { background: #cdebd3; color: #1d5a2a; } .score-chip.score-good { background: #dcefc9; color: #3b5a14; }
+.score-chip.score-ok { background: #f6e7b8; color: #6b5310; } .score-chip.score-weak { background: #f3d2d2; color: #7a2323; }
+.crit-title, .month-title { margin: 0 0 6px; font-family: var(--font-display); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.criteria { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.crit { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 10px; border-radius: 10px; background: var(--page); }
+.crit-name { font-weight: 600; font-size: .88rem; }
+.crit-text { grid-column: 1 / -1; font-size: .84rem; color: var(--ink-2); }
+.crit-dots { display: flex; gap: 3px; align-items: center; }
+.crit-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.crit-high .crit-dots i.on { background: #6cbf7f; }
+.crit-mid .crit-dots i.on { background: #e3c25e; }
+.crit-low .crit-dots i.on { background: #e48f8f; }
+.month { margin: 12px 0 4px; }
+.month-steps { list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; gap: 6px; }
+.month-steps li { flex: 1; display: grid; gap: 2px; padding: 8px; border-radius: 10px; background: var(--page); text-align: center; position: relative; }
+.month-steps li + li::before { content: "→"; position: absolute; left: -11px; top: 50%; transform: translateY(-50%); color: var(--ink-2); font-size: .8rem; }
+.month-steps li.now { background: var(--hover); outline: 2px solid var(--cta); }
+.month-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+.month-label { font-size: .75rem; color: var(--ink-2); }
+.month .muted.small { margin: 6px 0 0; }
+
+.scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+.scenario { display: grid; gap: 4px; padding: 14px; border-radius: 14px; border: 2px solid var(--line); }
+.scenario.gain { background: color-mix(in srgb, #6cbf7f 14%, var(--surface)); border-color: color-mix(in srgb, #6cbf7f 45%, var(--surface)); }
+.scenario.loss { background: color-mix(in srgb, #e48f8f 14%, var(--surface)); border-color: color-mix(in srgb, #e48f8f 45%, var(--surface)); }
+.scenario-move { font-family: var(--font-display); font-weight: 600; }
+.scenario-label { font-size: .8rem; color: var(--ink-2); }
+.scenario-value { font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.callout { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--hover); border-left: 4px solid var(--cta); }
+
+.breadth { margin: 12px 0 16px; }
+.stat-value.up { color: var(--up); } .stat-value.down { color: var(--down); }
+.market-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.market-list h3 { margin: 0; }
+.market-list > p { margin: 2px 0 8px; }
+.market-list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.market-item { width: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 8px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.market-item:hover { border-color: var(--cta); background: var(--hover); }
+.market-thumb { width: 34px; height: 47px; object-fit: cover; border-radius: 4px; }
+.market-name { display: grid; min-width: 0; }
+.market-name strong, .market-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.market-name strong { font-size: .9rem; }
+@media (max-width: 900px) { .market-cols { grid-template-columns: 1fr; } }
