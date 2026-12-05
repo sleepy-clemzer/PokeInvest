@@ -77,7 +77,8 @@ export async function getCard(id) {
   if (!local) return en;
   return {
     ...local, image: local.image || en?.image, pricing: local.pricing || en?.pricing, set: local.set || en?.set,
-    variants_detailed: local.variants_detailed || en?.variants_detailed,
+    // versions : toujours en anglais (TCGdex traduit « Standard », « sans ombre », « 1re Édition »…)
+    variants_detailed: en?.variants_detailed || local.variants_detailed,
   };
 }
 
