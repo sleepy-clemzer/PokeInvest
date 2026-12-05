@@ -307,7 +307,8 @@ table.rates th { padding: 8px 6px; color: var(--ink-2); font-weight: 500; }
 .quiz-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 .quiz-tile strong { font-size: 1.05rem; }
 .quiz-tile.daily { border-color: var(--accent); background: linear-gradient(135deg, var(--hover), var(--surface)); }
-.quiz-emoji { font-size: 2rem; line-height: 56px; }
+.quiz-icon img { width: 56px; height: 56px; object-fit: contain; transition: transform .15s; }
+.quiz-tile:hover .quiz-icon img { transform: translateY(-3px) rotate(-4deg); }
 .quiz-sil img { width: 56px; height: 56px; object-fit: contain; filter: brightness(0); }
 :root[data-theme="dark"] .quiz-sil img { filter: brightness(0) invert(.85); }
 .quiz-title { margin: 0 0 8px; font-size: 1.3rem; }

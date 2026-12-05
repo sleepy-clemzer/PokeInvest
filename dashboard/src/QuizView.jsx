@@ -27,7 +27,7 @@ export default function QuizView({ mode, backend, onOpen }) {
     <div className="quiz-hub">
       <div className="quiz-tiles">
         <button type="button" className="quiz-tile daily" onClick={() => setGame('daily')}>
-          <span className="quiz-emoji" aria-hidden="true">🏆</span>
+          <span className="quiz-icon" aria-hidden="true"><img src={artwork(25)} alt="" referrerPolicy="no-referrer" /></span>
           <strong>{t('Défi du jour')}</strong>
           <span className="muted small">{t('10 questions, les mêmes pour tout le monde. Une partie par jour, classement entre Dresseurs.')}</span>
         </button>
@@ -37,7 +37,7 @@ export default function QuizView({ mode, backend, onOpen }) {
           <span className="muted small">{t('Devine le Pokémon à partir de sa silhouette. Entraînement illimité, sans compte.')}</span>
         </button>
         <button type="button" className="quiz-tile" onClick={() => setGame('price')}>
-          <span className="quiz-emoji" aria-hidden="true">💶</span>
+          <span className="quiz-icon" aria-hidden="true"><img src={artwork(52)} alt="" referrerPolicy="no-referrer" /></span>
           <strong>{t('Le Juste Prix')}</strong>
           <span className="muted small">{t('Estime le prix Cardmarket des cartes du marché. Parfait pour apprendre à jauger.')}</span>
         </button>
