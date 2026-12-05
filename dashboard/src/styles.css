@@ -825,8 +825,12 @@ footer { line-height: 1.7; }
 }
 
 /* ---------- Faut-il la faire grader ? ---------- */
-.grading { margin-top: 14px; }
-.grading summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; min-height: 32px; }
+.grading { margin-top: 14px; border: 2px solid var(--accent); }
+.grading-head { display: flex; align-items: center; gap: 12px; }
+.grading-icon { font-size: 1.8rem; line-height: 1; }
+.grading-intro { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.grading-head .btn { flex: 0 0 auto; }
+.grading-body { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .grade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
 .grade-field { display: grid; gap: 4px; margin-bottom: 8px; }
 .grade-field input[type="range"] { width: 100%; accent-color: var(--accent); }

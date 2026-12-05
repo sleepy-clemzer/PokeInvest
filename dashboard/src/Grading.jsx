@@ -41,8 +41,20 @@ export default function Grading({ card, raw, backend }) {
   });
 
   return (
-    <details className="grading card-box" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary><strong>{t('Faut-il la faire grader ?')}</strong> <span className="muted small">{t('Brute ou PSA 10 : l’écart, frais compris')}</span></summary>
+    <section className={`grading card-box${open ? ' open' : ''}`}>
+      <div className="grading-head">
+        <span className="grading-icon" aria-hidden="true">🏆</span>
+        <div className="grading-intro">
+          <strong>{t('Faire grader cette carte ?')}</strong>
+          <span className="muted small">{t('grading.teaser')}</span>
+        </div>
+        <button type="button" className={`btn${open ? '' : ' btn-primary'}`} aria-expanded={open} aria-controls={`grading-${card.id}`}
+                onClick={() => setOpen((o) => !o)}>
+          {open ? t('Masquer') : t('Calculer')}
+        </button>
+      </div>
+      {open && (
+      <div id={`grading-${card.id}`} className="grading-body">
       {remote?.found && remote.eur?.psa10 && (
         <p className="small muted">
           {t('grading.source', { n: remote.sales?.psa10 ?? 0, d: fmtDate(remote.at) })}
@@ -80,6 +92,8 @@ export default function Grading({ card, raw, backend }) {
         <p className="small muted">{t('Renseigne le prix brut et le prix PSA 10 pour avoir un verdict.')}</p>
       )}
       <p className="small muted">{t('grading.disclaimer')}</p>
-    </details>
+      </div>
+      )}
+    </section>
   );
 }

@@ -139,8 +139,8 @@ export const FR_IDS = {
   "sealed.type.etb-pc": "ETB Pokémon Center",
   "sealed.type.display": "Display 36 boosters",
   "sealed.type.upc": "Ultra-Premium Collection",
-  "sealed.intro": "Le prix des boosters, ETB, displays et coffrets de chaque extension récente, comparé entre TCGplayer (marché américain, converti en euros) et eBay France (annonces neuves en achat immédiat, version française et anglaise à part). Pour Cardmarket, Amazon et la Fnac, un lien ouvre la recherche du produit.",
-  "sealed.empty": "Les prix arrivent avec la prochaine collecte de nuit. Il faut au moins une des deux clés : PokemonPriceTracker (TCGplayer) ou eBay.",
+  "sealed.intro": "Le prix des boosters, ETB, displays et coffrets de chaque extension récente, comparé entre TCGplayer (marché américain, converti en euros) et eBay France (annonces neuves en achat immédiat, version française et anglaise à part). Pour Cardmarket, Amazon, la Fnac, Micromania, Leclerc, Carrefour et Philibert, un lien ouvre la recherche du produit.",
+  "sealed.empty": "Les prix TCGplayer et eBay arrivent avec la collecte de nuit, dès qu'une clé (PokemonPriceTracker ou eBay) est configurée. En attendant, chaque ligne ouvre la recherche du produit chez Cardmarket, eBay, Amazon, Fnac, Micromania, Leclerc, Carrefour et Philibert.",
   "sealed.setempty": "Pas encore de prix pour cette extension.",
   "sealed.needapi": "La comparaison des produits scellés a besoin de l'API du site (base de données).",
   "sealed.dates": "Prix TCGplayer du {tp} · annonces eBay du {eb}.",
@@ -149,6 +149,7 @@ export const FR_IDS = {
   "sealed.ebay.help": "Prix bas des annonces eBay France neuves en achat immédiat, port compris, et nombre d'annonces.",
   "tour.sealed.title": "Scellé",
   "tour.sealed.text": "Boosters, ETB, displays, UPC : le prix de chaque produit des extensions récentes sur TCGplayer et eBay, avec des liens vers Cardmarket, Amazon et la Fnac.",
+  "grading.teaser": "Compare la carte brute avec une PSA 10, frais compris, et obtiens un verdict.",
 };
 
 export const EN = {
@@ -746,8 +747,8 @@ export const EN = {
   "sealed.type.etb-pc": "Pokémon Center ETB",
   "sealed.type.display": "Booster box (36 packs)",
   "sealed.type.upc": "Ultra-Premium Collection",
-  "sealed.intro": "Prices of booster packs, ETBs, booster boxes and collections for each recent set, compared between TCGplayer (US market, converted to euros) and eBay France (new Buy It Now listings, French and English copies apart). For Cardmarket, Amazon and Fnac, a link opens the product search.",
-  "sealed.empty": "Prices arrive with the next nightly run. At least one of the two keys is needed: PokemonPriceTracker (TCGplayer) or eBay.",
+  "sealed.intro": "Prices of booster packs, ETBs, booster boxes and collections for each recent set, compared between TCGplayer (US market, converted to euros) and eBay France (new Buy It Now listings, French and English copies apart). For Cardmarket, Amazon, Fnac, Micromania, Leclerc, Carrefour and Philibert, a link opens the product search.",
+  "sealed.empty": "TCGplayer and eBay prices arrive with the nightly run once a key (PokemonPriceTracker or eBay) is set. Meanwhile, each row opens the product search at Cardmarket, eBay, Amazon, Fnac, Micromania, Leclerc, Carrefour and Philibert.",
   "sealed.setempty": "No prices for this set yet.",
   "sealed.needapi": "The sealed product comparison needs the site's API (database).",
   "sealed.dates": "TCGplayer prices from {tp} · eBay listings from {eb}.",
@@ -773,6 +774,10 @@ export const EN = {
   "Médiane : {m}": "Median: {m}",
   "sortie le {d}": "released {d}",
   "pas encore": "not yet",
+  "grading.teaser": "Compare the raw card with a PSA 10, fees included, and get a verdict.",
+  "Faire grader cette carte ?": "Grade this card?",
+  "Calculer": "Calculate",
+  "Masquer": "Hide",
 };
 
 export const ES = {
@@ -1362,8 +1367,8 @@ export const ES = {
   "sealed.type.etb-pc": "ETB Pokémon Center",
   "sealed.type.display": "Caja de 36 sobres",
   "sealed.type.upc": "Ultra-Premium Collection",
-  "sealed.intro": "El precio de sobres, ETB, cajas y colecciones de cada expansión reciente, comparado entre TCGplayer (mercado estadounidense, en euros) y eBay Francia (anuncios nuevos de compra inmediata, versión francesa e inglesa por separado). Para Cardmarket, Amazon y Fnac, un enlace abre la búsqueda del producto.",
-  "sealed.empty": "Los precios llegan con la próxima recogida nocturna. Hace falta al menos una de las dos claves: PokemonPriceTracker (TCGplayer) o eBay.",
+  "sealed.intro": "El precio de sobres, ETB, cajas y colecciones de cada expansión reciente, comparado entre TCGplayer (mercado estadounidense, en euros) y eBay Francia (anuncios nuevos de compra inmediata, versión francesa e inglesa por separado). Para Cardmarket, Amazon, Fnac, Micromania, Leclerc, Carrefour y Philibert, un enlace abre la búsqueda del producto.",
+  "sealed.empty": "Los precios de TCGplayer y eBay llegan con la recogida nocturna en cuanto haya una clave (PokemonPriceTracker o eBay). Mientras tanto, cada fila abre la búsqueda del producto en Cardmarket, eBay, Amazon, Fnac, Micromania, Leclerc, Carrefour y Philibert.",
   "sealed.setempty": "Aún no hay precios para esta expansión.",
   "sealed.needapi": "La comparación de productos sellados necesita la API del sitio (base de datos).",
   "sealed.dates": "Precios TCGplayer del {tp} · anuncios eBay del {eb}.",
@@ -1389,4 +1394,8 @@ export const ES = {
   "Médiane : {m}": "Mediana: {m}",
   "sortie le {d}": "publicada el {d}",
   "pas encore": "aún no",
+  "grading.teaser": "Compara la carta sin gradear con una PSA 10, gastos incluidos, y obtén un veredicto.",
+  "Faire grader cette carte ?": "¿Gradear esta carta?",
+  "Calculer": "Calcular",
+  "Masquer": "Ocultar",
 };
