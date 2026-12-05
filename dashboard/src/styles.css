@@ -946,28 +946,28 @@ footer { line-height: 1.7; }
 @keyframes capture-bg { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------- Pokémon partenaire ---------- */
-.partner { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
-.partner > * { pointer-events: auto; }
-.partner-btn { position: relative; width: 84px; height: 84px; border: 0; padding: 0; background: none; cursor: pointer; }
-.partner-btn::before { content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 10px; border-radius: 50%; background: rgb(0 0 0 / .18); filter: blur(2px);
-  animation: partner-shadow 2.4s ease-in-out infinite; }
-.partner-sprite { position: relative; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; animation: partner-hop 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
-.partner-sprite.art { image-rendering: auto; }
-.partner-btn:hover .partner-sprite, .partner.talking .partner-sprite { animation: partner-joy .5s ease-in-out 2; }
-.partner-bubble { position: relative; max-width: 240px; margin-right: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface);
+.buddy { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.buddy > * { pointer-events: auto; }
+.buddy-btn { position: relative; width: 84px; height: 84px; border: 0; padding: 0; background: none; cursor: pointer; }
+.buddy-btn::before { content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 10px; border-radius: 50%; background: rgb(0 0 0 / .18); filter: blur(2px);
+  animation: buddy-shadow 2.4s ease-in-out infinite; }
+.buddy-sprite { position: relative; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; animation: buddy-hop 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.buddy-sprite.art { image-rendering: auto; }
+.buddy-btn:hover .buddy-sprite, .buddy.talking .buddy-sprite { animation: buddy-joy .5s ease-in-out 2; }
+.buddy-bubble { position: relative; max-width: 240px; margin-right: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface);
   border: 3px solid var(--ink); font-family: var(--font-pixel, monospace); font-size: .72rem; line-height: 1.6; box-shadow: 0 4px 0 rgb(0 0 0 / .15); }
-.partner-bubble::after { content: ""; position: absolute; right: 26px; bottom: -10px; width: 14px; height: 14px; background: var(--surface);
+.buddy-bubble::after { content: ""; position: absolute; right: 26px; bottom: -10px; width: 14px; height: 14px; background: var(--surface);
   border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg); }
-.partner-hide { position: absolute; top: -6px; left: -6px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
+.buddy-hide { position: absolute; top: -6px; left: -6px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
   color: var(--ink-2); font-size: .9rem; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .2s; }
-.partner:hover .partner-hide, .partner-hide:focus-visible { opacity: 1; }
-@keyframes partner-hop { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-10px); } 90% { transform: translateY(0) scaleY(.94); } }
-@keyframes partner-shadow { 0%, 70%, 100% { transform: scaleX(1); } 80% { transform: scaleX(.75); opacity: .6; } }
-@keyframes partner-joy { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-14px) rotate(-8deg); } 75% { transform: translateY(-14px) rotate(8deg); } }
+.buddy:hover .buddy-hide, .buddy-hide:focus-visible { opacity: 1; }
+@keyframes buddy-hop { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-10px); } 90% { transform: translateY(0) scaleY(.94); } }
+@keyframes buddy-shadow { 0%, 70%, 100% { transform: scaleX(1); } 80% { transform: scaleX(.75); opacity: .6; } }
+@keyframes buddy-joy { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-14px) rotate(-8deg); } 75% { transform: translateY(-14px) rotate(8deg); } }
 @media (max-width: 720px) {
-  .partner { right: 8px; bottom: 8px; }
-  .partner-btn { width: 60px; height: 60px; }
-  .partner-hide { opacity: 1; }
+  .buddy { right: 8px; bottom: 8px; }
+  .buddy-btn { width: 60px; height: 60px; }
+  .buddy-hide { opacity: 1; }
 }
 
 /* ---------- Extension complétée ---------- */
@@ -983,12 +983,12 @@ footer { line-height: 1.7; }
 
 @media (prefers-reduced-motion: reduce) {
   .holo, .holo.holo-on { transform: none !important; }
-  .capture-ball, .capture-stars i, .partner-sprite, .partner-btn::before, .confetti { animation: none !important; }
+  .capture-ball, .capture-stars i, .buddy-sprite, .buddy-btn::before, .confetti { animation: none !important; }
   .capture-stars i { opacity: 0; }
 }
-.partner-min { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); }
-.partner-min::before { display: none; }
-.partner .partner-hide { position: absolute; right: 64px; bottom: 64px; top: auto; left: auto; }
-@media (max-width: 720px) { .partner .partner-hide { right: 46px; bottom: 46px; } }
+.buddy-min { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); }
+.buddy-min::before { display: none; }
+.buddy .buddy-hide { position: absolute; right: 64px; bottom: 64px; top: auto; left: auto; }
+@media (max-width: 720px) { .buddy .buddy-hide { right: 46px; bottom: 46px; } }
 .celebrate-box .ball { display: block; }
 .modal-img-wrap.holo { align-self: start; height: fit-content; }
