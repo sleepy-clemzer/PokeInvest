@@ -163,7 +163,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
               <CardTile key={c.id} image={cardImages(c.id, c.image ?? null)} name={c.name} sub={t('n° {n}', { n: c.localId })}
                         tracked={trackedIds.has(c.id)} owned={binder.data?.owned.has(c.id)} picking={picking}
                         missing={Boolean(binder.data) && !binder.data.owned.has(c.id)}
-                        edition={binder.data?.owned.has(c.id) ? binder.data.copies?.[c.id]?.variant : null}
+                        edition={binder.data?.owned.has(c.id) ? binder.data.copies?.[c.id] : null}
                         onClick={() => (picking ? binder.toggle(c.id) : onOpen(c.id))} />
             ))}
           </div>

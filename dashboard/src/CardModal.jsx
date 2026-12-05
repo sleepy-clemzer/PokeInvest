@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cardImage, getCard, watchlistEntry } from './tcgdex.js';
 import { chartData, indexPrices, variation } from '../shared/data.js';
 import { api, binderApi, trainerApi, watchApi } from './api.js';
-import { cardVariants } from '../shared/variants.js';
+import { COPY_LANGS, copyOptions, hasFirstEdition } from '../shared/variants.js';
 import { cardImages, setLogos } from '../shared/images.js';
 import { Delta, ErrorMsg, Img, Loading, eur, usd, typeClass } from './components.jsx';
 import PriceChart from './PriceChart.jsx';
@@ -68,8 +68,10 @@ const variantName = (v) => v.labels.map((l) => t(l)).join(' · ');
 
 /** Version possédée (1re édition, Shadowless…) et cote personnelle, pour les cartes qui existent en plusieurs versions. */
 function MyVersion({ card, state, onSaved }) {
-  const variants = cardVariants(card, state.usdEur);
   const copy = state.copy || {};
+  const multiLang = hasFirstEdition(card);
+  const [lang, setLang] = useState(copy.lang || (getLang() === 'fr' ? 'fr' : 'en'));
+  const variants = copyOptions(card, state.usdEur, multiLang ? lang : 'en');
   const [variant, setVariant] = useState(copy.variant ?? '');
   const [price, setPrice] = useState(copy.price ?? '');
   const [saving, setSaving] = useState(false);
@@ -79,9 +81,9 @@ function MyVersion({ card, state, onSaved }) {
 
   // le prix de la version bouge : on le rafraîchit à chaque ouverture de la fiche
   useEffect(() => {
-    const v = variants.find((x) => x.key === copy.variant);
+    const v = copyOptions(card, state.usdEur, multiLang ? (copy.lang || 'en') : 'en').find((x) => x.key === copy.variant);
     if (v && v.eur != null && v.eur !== copy.priceAuto) {
-      trainerApi.copy({ card: card.id, variant: v.key, priceAuto: v.eur, price: copy.price }).then(onSaved).catch(() => {});
+      trainerApi.copy({ card: card.id, lang: copy.lang ?? null, variant: v.key, priceAuto: v.eur, price: copy.price }).then(onSaved).catch(() => {});
     }
   }, [card.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -89,13 +91,24 @@ function MyVersion({ card, state, onSaved }) {
   const save = async () => {
     setSaving(true); setError(null); setSaved(false);
     try {
-      const r = await trainerApi.copy({ card: card.id, variant: variant || null, priceAuto: chosen?.eur ?? null, price: price === '' ? null : Number(String(price).replace(',', '.')) });
+      const r = await trainerApi.copy({
+        card: card.id, lang: multiLang ? lang : null, variant: chosen ? variant : null,
+        priceAuto: chosen?.eur ?? null, price: price === '' ? null : Number(String(price).replace(',', '.')),
+      });
       onSaved(r); setSaved(true);
     } catch (e) { setError(e); } finally { setSaving(false); }
   };
   return (
     <div className="my-version">
       <p className="my-copy-title">{t('Ma version')}</p>
+      {multiLang && (
+        <div className="segmented" role="group" aria-label={t('Langue de ma carte')}>
+          {COPY_LANGS.map((l) => (
+            <button key={l} type="button" className={lang === l ? 'on' : ''} aria-pressed={lang === l}
+                    onClick={() => { setLang(l); setVariant(''); setSaved(false); }}>{t(`copylang.${l}`)}</button>
+          ))}
+        </div>
+      )}
       <div className="variant-list" role="radiogroup" aria-label={t('Ma version')}>
         {variants.map((v) => (
           <label key={v.key} className={`variant-opt${variant === v.key ? ' on' : ''}`}>
@@ -105,6 +118,8 @@ function MyVersion({ card, state, onSaved }) {
             {v.mixed && <span className="variant-note">{v.first
               ? t('Cardmarket mélange 1re édition et Shadowless dans la même fiche : prix approximatif, souvent trop bas pour une 1re édition.')
               : t('Cardmarket mélange Shadowless et 1re édition dans la même fiche : prix approximatif, parfois gonflé par les ventes de 1re édition.')}</span>}
+            {v.allLangs && <span className="variant-note">{t('Prix Cardmarket toutes langues confondues : approximatif pour une carte française.')}</span>}
+            {v.eur == null && v.first && lang === 'fr' && multiLang && <span className="variant-note">{t('Pas de prix fiable pour la 1re édition française : saisis ta cote ci-dessous.')}</span>}
           </label>
         ))}
       </div>

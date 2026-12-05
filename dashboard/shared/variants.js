@@ -71,3 +71,30 @@ export function cardVariants(card, usdEur) {
 
 /** Valeur retenue pour un exemplaire : ta cote, sinon le prix de la version, sinon le prix du marché. */
 export const copyValue = (copy, marketPrice) => copy?.price ?? copy?.priceAuto ?? marketPrice ?? null;
+
+/* ---------- Langue de l'exemplaire ---------- */
+
+/** Langues proposées pour les cartes qui ont eu une 1re édition (époque Wizards). */
+export const COPY_LANGS = ['en', 'fr'];
+
+/** La carte a-t-elle eu une 1re édition ? (alors la langue change les versions possibles) */
+export const hasFirstEdition = (card) => Boolean(card?.variants?.firstEdition)
+  || (card?.variants_detailed || []).some((v) => (v.stamp || []).some(isFirstStamp));
+
+/**
+ * Versions proposées pour un exemplaire dans une langue.
+ * - anglais : versions TCGdex (Unlimited, Shadowless, 1st Edition…) avec leurs prix ;
+ * - français : 1re édition et Illimitée seulement (pas de Shadowless en français). Cardmarket ne sépare pas
+ *   les langues : l'illimitée reprend le prix Cardmarket toutes langues (approximatif), la 1re édition n'a pas de
+ *   prix automatique fiable → cote à saisir.
+ */
+export function copyOptions(card, usdEur, lang = 'en') {
+  if (lang !== 'fr' || !hasFirstEdition(card)) return cardVariants(card, usdEur);
+  const en = cardVariants(card, usdEur);
+  const unlimited = en.find((v) => !v.first && /unlimited|holo|normal/.test(v.key) && !/shadowless/.test(v.key));
+  const trend = card?.pricing?.cardmarket?.trend > 0 ? card.pricing.cardmarket.trend : null;
+  return [
+    { key: 'unlimited', labels: ['variant.unlimited-fr'], first: false, eur: unlimited?.eur ?? trend, source: 'cardmarket', mixed: false, allLangs: true },
+    { key: '1st-edition', labels: ['variant.first'], first: true, eur: null, source: null, mixed: false },
+  ];
+}

@@ -82,6 +82,9 @@ export const FR_IDS = {
   "variant.holo": "Holo",
   "variant.normal": "Normale",
   "variant.reverse": "Reverse",
+  "copylang.en": "Anglaise",
+  "copylang.fr": "Française",
+  "variant.unlimited-fr": "Illimitée",
 };
 
 export const EN = {
@@ -578,6 +581,12 @@ export const EN = {
   "Enregistrer ma version": "Save my version",
   "1re éd.": "1st Ed.",
   "Cardmarket mélange Shadowless et 1re édition dans la même fiche : prix approximatif, parfois gonflé par les ventes de 1re édition.": "Cardmarket lists Shadowless and 1st Edition together: approximate price, sometimes inflated by 1st Edition sales.",
+  "copylang.en": "English",
+  "copylang.fr": "French",
+  "variant.unlimited-fr": "Unlimited",
+  "Langue de ma carte": "Language of my card",
+  "Prix Cardmarket toutes langues confondues : approximatif pour une carte française.": "Cardmarket price across all languages: approximate for a French card.",
+  "Pas de prix fiable pour la 1re édition française : saisis ta cote ci-dessous.": "No reliable price for the French 1st Edition: enter your valuation below.",
 };
 
 export const ES = {
@@ -1066,4 +1075,10 @@ export const ES = {
   "Enregistrer ma version": "Guardar mi versión",
   "1re éd.": "1.ª ed.",
   "Cardmarket mélange Shadowless et 1re édition dans la même fiche : prix approximatif, parfois gonflé par les ventes de 1re édition.": "Cardmarket mezcla Shadowless y 1.ª edición en la misma ficha: precio aproximado, a veces inflado por las ventas de 1.ª edición.",
+  "copylang.en": "Inglesa",
+  "copylang.fr": "Francesa",
+  "variant.unlimited-fr": "Ilimitada",
+  "Langue de ma carte": "Idioma de mi carta",
+  "Prix Cardmarket toutes langues confondues : approximatif pour une carte française.": "Precio de Cardmarket de todos los idiomas: aproximado para una carta francesa.",
+  "Pas de prix fiable pour la 1re édition française : saisis ta cote ci-dessous.": "No hay precio fiable para la 1.ª edición francesa: introduce tu valoración abajo.",
 };
