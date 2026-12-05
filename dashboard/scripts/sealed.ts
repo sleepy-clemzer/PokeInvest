@@ -120,9 +120,9 @@ export async function refreshEbay(db: Db, f: Fetch, token: string, sets: SealedD
   for (const s of sets) {
     const names = [...new Set([s.names.en, s.names.fr])].map((n) => n.replace(/[(),]/g, ' ').trim());
     const q = `pokemon ${names.length > 1 ? `(${names.join(', ')})` : names[0]}`;
-    const url = `${EBAY}/buy/browse/v1/item_summary/search?${new URLSearchParams({
-      q, limit: '200', filter: 'buyingOptions:{FIXED_PRICE},conditions:{NEW}',
-    })}`;
+    // encodeURIComponent (espaces en %20) plutôt que URLSearchParams (espaces en +)
+    const url = `${EBAY}/buy/browse/v1/item_summary/search?q=${encodeURIComponent(q)}&limit=200`
+      + `&filter=${encodeURIComponent('buyingOptions:{FIXED_PRICE},conditions:{NEW}')}`;
     try {
       const r = await getJson(f, url, { headers: { Authorization: `Bearer ${token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_FR', 'Accept-Language': 'fr-FR' } });
       calls++;
