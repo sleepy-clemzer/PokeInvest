@@ -19,6 +19,25 @@ export const HORIZONS = {
   long: { label: '2 ans et plus', shift: { trend: -0.1, cycle: 0.1 } },
 };
 
+/** Sens de la tendance recherchée : acheter quand la carte est sous sa moyenne, ou suivre une hausse. */
+export const STRATEGIES = {
+  dip: { label: 'Acheter en baisse', hint: 'cartes moins chères que leur moyenne du mois, sans chute brutale en cours' },
+  momentum: { label: 'Suivre la tendance', hint: 'cartes qui montent : pari que la hausse continue, plus risqué' },
+};
+
+/**
+ * État de la carte (barème Cardmarket). Les prix du marché mélangent les états : on prend le prix tendance comme
+ * référence Near Mint et on applique une décote type pour les états inférieurs (estimation, à vérifier sur l'annonce).
+ */
+export const CONDITIONS = {
+  NM: { label: 'Near Mint', factor: 1 },
+  EX: { label: 'Excellent', factor: 0.85 },
+  GD: { label: 'Good', factor: 0.7 },
+  LP: { label: 'Light Played', factor: 0.55 },
+  PL: { label: 'Played', factor: 0.4 },
+};
+export const conditionFactor = (c) => CONDITIONS[c]?.factor ?? 1;
+
 export const CRITERIA = {
   trend: 'Tendance',
   stability: 'Stabilité',
@@ -59,18 +78,32 @@ const stdev = (xs) => {
  */
 export function scoreCard(card, profile, horizon, ctx) {
   const cm = card.cm || {};
-  const price = cm.trend;
+  const ref = cm.trend; // prix tendance Cardmarket, pris comme référence Near Mint
   const flags = [];
-  if (!price || price < MIN_PRICE) return { excluded: 'prix' };
+  if (!ref || ref < MIN_PRICE) return { excluded: 'prix' };
+  const price = Math.round(ref * conditionFactor(ctx.condition) * 100) / 100;
+  const strategy = ctx.strategy === 'momentum' ? 'momentum' : 'dip';
 
   // Tendance : prix actuel vs moyenne 30 j, et moyenne 7 j vs moyenne 30 j
-  const m30 = cm.avg30 ? price / cm.avg30 - 1 : 0;
+  const m30 = cm.avg30 ? ref / cm.avg30 - 1 : 0;
   const m7 = cm.avg7 && cm.avg30 ? cm.avg7 / cm.avg30 - 1 : 0;
-  let trend = lerp01(0.6 * m30 + 0.4 * m7, -0.1, 0.2);
-  const spike = cm.avg7 ? price / cm.avg7 - 1 : 0;
-  if (spike > 0.4 || m30 > 0.8) {
-    flags.push({ kind: 'bulle', params: { pct: Math.round(Math.max(spike, m30) * 100) } });
-    trend *= 0.4;
+  const spike = cm.avg7 ? ref / cm.avg7 - 1 : 0;
+  let trend;
+  if (strategy === 'momentum') {
+    trend = lerp01(0.6 * m30 + 0.4 * m7, -0.1, 0.2);
+    if (spike > 0.4 || m30 > 0.8) {
+      flags.push({ kind: 'bulle', params: { pct: Math.round(Math.max(spike, m30) * 100) } });
+      trend *= 0.4;
+    }
+  } else {
+    // Acheter en baisse : plus la carte est sous sa moyenne du mois (jusqu'à -20 %), mieux c'est…
+    trend = lerp01(-m30, -0.02, 0.2);
+    // … sauf si elle est en train de s'effondrer (plus de -35 % sur le mois ou -20 % sur la semaine) : on évite de rattraper un couteau qui tombe
+    if (m30 < -0.35 || spike < -0.2) {
+      flags.push({ kind: 'chute', params: { pct: Math.round(Math.min(m30, spike) * 100) } });
+      trend *= 0.3;
+    }
+    if (m30 > 0.4) flags.push({ kind: 'bulle', params: { pct: Math.round(m30 * 100) } });
   }
 
   // Stabilité : volatilité de notre historique si assez long, sinon dispersion des moyennes TCGdex
@@ -94,7 +127,7 @@ export function scoreCard(card, profile, horizon, ctx) {
   }
 
   // Liquidité : un prix bas proche de la tendance signale beaucoup d'offres
-  const spread = cm.low ? 1 - cm.low / price : 0.5;
+  const spread = cm.low ? 1 - cm.low / ref : 0.5;
   let liquidity = 1 - lerp01(spread, 0.1, 0.7);
   if (price > 1000) liquidity *= 0.8;
   if (liquidity < 0.3) flags.push({ kind: 'liquidite' });
@@ -103,7 +136,7 @@ export function scoreCard(card, profile, horizon, ctx) {
   let gap = 0.5;
   let gapPct = null;
   if (card.usd && ctx.usdEur) {
-    const ratio = (card.usd * ctx.usdEur) / price;
+    const ratio = (card.usd * ctx.usdEur) / ref;
     if (ratio > 3 || ratio < 1 / 3) return { excluded: 'anomalie' };
     gapPct = (ratio - 1) * 100;
     gap = lerp01(ratio - 1, -0.2, 0.3);
@@ -112,71 +145,118 @@ export function scoreCard(card, profile, horizon, ctx) {
   const parts = { trend, stability, cycle, liquidity, gap };
   const w = weights(profile, horizon);
   // Les frais (port + revente) pèsent lourd sur les petites cartes : pénalité si le point mort dépasse +25 %
-  const be = breakEven(price);
+  const be = breakEven(Math.max(price, 1));
   const feePenalty = 0.35 * lerp01(be, 25, 60);
   if (be > 40) flags.push({ kind: 'frais', params: { be: be.toFixed(0) } });
   const raw = Object.keys(parts).reduce((s, k) => s + parts[k] * w[k], 0);
   const score = Math.round(100 * raw * (1 - feePenalty));
-  return { score, parts, flags, metrics: { price, m30: m30 * 100, m7: m7 * 100, gapPct, breakEven: be } };
+  return { score, parts, flags, strategy, metrics: { price, ref, m30: m30 * 100, m7: m7 * 100, gapPct, breakEven: be } };
 }
 
 /** Raisons « pourquoi cette carte » (clés de traduction why.* + paramètres), à partir des meilleurs critères. */
 export function reasons(result) {
   const { parts, metrics } = result;
   const params = {
-    trend: { m30: `${metrics.m30 >= 0 ? '+' : ''}${metrics.m30.toFixed(0)}` },
+    trend: result.strategy === 'dip' ? { d: Math.abs(metrics.m30).toFixed(0) } : { m30: `${metrics.m30 >= 0 ? '+' : ''}${metrics.m30.toFixed(0)}` },
     gap: metrics.gapPct != null ? { gap: metrics.gapPct.toFixed(0) } : null,
   };
   return Object.entries(parts)
     .filter(([k, v]) => v >= 0.6 && (k !== 'gap' || params.gap))
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
-    .map(([k]) => ({ key: `why.${k}`, params: params[k] || undefined }));
+    .map(([k]) => ({ key: k === 'trend' && result.strategy === 'dip' ? 'why.dip' : `why.${k}`, params: params[k] || undefined }));
 }
 
 /**
+ * Parts du budget : automatique (null), un nombre de cartes à parts égales, ou des montants précis (200 + 100…).
+ * Renvoie la liste des montants visés, de la plus grosse part à la plus petite, ou null en automatique.
+ */
+export function budgetSlots({ split = 'auto', budget, count, amounts }) {
+  if (split === 'count') {
+    const n = Math.max(1, Math.min(MAX_PICKS, Math.round(count) || 1));
+    return Array.from({ length: n }, () => Math.round((budget / n) * 100) / 100);
+  }
+  if (split === 'amounts') {
+    const list = (amounts || []).map(Number).filter((v) => v >= MIN_PRICE + shipping(MIN_PRICE)).slice(0, MAX_PICKS);
+    return list.length ? list.sort((a, b) => b - a) : null;
+  }
+  return null;
+}
+
+/** « 200, 100 » ou « 200 + 100 » → [200, 100]. */
+export const parseAmounts = (text) => String(text ?? '').split(/[^\d.,]+/).map((v) => Number(v.replace(',', '.'))).filter((v) => v > 0);
+
+/**
  * Classe tout le marché et répartit le budget.
- * options : { budget, profile, horizon, query, excludeIds:Set, usdEur, today, histories:Map }
+ * options : { budget, profile, horizon, strategy, condition, slots?, query, excludeIds:Set, usdEur, today, histories:Map }
  */
 export function buildPlan(cards, options) {
-  const { budget, profile, horizon, query = '', excludeIds = new Set(), usdEur, today, histories = new Map() } = options;
+  const { profile, horizon, strategy = 'dip', condition = 'NM', slots = null, query = '', excludeIds = new Set(), usdEur, today, histories = new Map() } = options;
+  const budget = slots ? slots.reduce((a, b) => a + b, 0) : options.budget;
   const q = query.toLowerCase().trim();
   const ranked = [];
   for (const card of cards) {
     if (excludeIds.has(card.id)) continue;
     if (q && !`${card.name} ${card.setName} ${card.set}`.toLowerCase().includes(q)) continue;
-    const r = scoreCard(card, profile, horizon, { usdEur, today, history: histories.get(card.id) });
+    const r = scoreCard(card, profile, horizon, { usdEur, today, history: histories.get(card.id), strategy, condition });
     if (!r.excluded) ranked.push({ card, ...r });
   }
   ranked.sort((a, b) => b.score - a.score || b.metrics.price - a.metrics.price);
 
-  // Plafond par carte : 30 % du budget quand il permet d'en acheter au moins 3, sinon tout le budget
-  const maxShare = budget >= 3 * (MIN_PRICE + shipping(MIN_PRICE)) / 0.3 ? 0.3 : budget >= 60 ? 0.5 : 1;
+  const picks = [];
+  const perSet = new Map();
+  const free = (r) => !picks.some((p) => p.card.id === r.card.id) && (perSet.get(r.card.set) || 0) < MAX_PER_SET;
+  const take = (r, extra = {}) => {
+    const cost = r.metrics.price + shipping(r.metrics.price);
+    picks.push({ ...r, cost, ...extra });
+    perSet.set(r.card.set, (perSet.get(r.card.set) || 0) + 1);
+    return cost;
+  };
+  let remaining = budget;
+  let maxShare = 1;
+
+  if (slots) {
+    // Une carte par part : la mieux notée dont le prix (port compris) tient dans la part, sans trop s'en éloigner
+    for (const slot of slots) {
+      const fits = (r, low) => {
+        const cost = r.metrics.price + shipping(r.metrics.price);
+        return cost <= Math.min(slot * 1.05, remaining) && r.metrics.price >= slot * low && free(r);
+      };
+      const r = ranked.find((x) => fits(x, 0.6)) ?? ranked.find((x) => fits(x, 0.3));
+      if (r) remaining -= take(r, { slot });
+      else picks.push({ missing: true, slot });
+    }
+    remaining = Math.round(remaining * 100) / 100;
+    const real = picks.filter((p) => !p.missing);
+    const misses = picks.filter((p) => p.missing).map((p) => p.slot);
+    real.sort((a, b) => b.slot - a.slot);
+    return {
+      picks: real, missing: misses, ranked, remaining, maxShare: 1, budget,
+      invested: real.reduce((s, p) => s + p.metrics.price, 0), fees: real.reduce((s, p) => s + shipping(p.metrics.price), 0),
+    };
+  }
+
+  // Automatique. Plafond par carte : 30 % du budget quand il permet d'en acheter au moins 3, sinon tout le budget
+  maxShare = budget >= 3 * (MIN_PRICE + shipping(MIN_PRICE)) / 0.3 ? 0.3 : budget >= 60 ? 0.5 : 1;
   // Nombre de cartes visé selon le budget (environ 100 € par carte, 3 à 8 cartes),
   // puis deux passes : d'abord des cartes d'au moins 35 % de la part visée, ensuite on complète.
   const targetCount = Math.max(1, Math.min(MAX_PICKS, Math.round(budget / 100), Math.floor(budget / (MIN_PRICE + 3))));
   const minFirstPass = Math.max(MIN_PRICE, (0.35 * budget) / Math.max(3, targetCount));
-  const picks = [];
-  const perSet = new Map();
-  let remaining = budget;
   for (const pass of [minFirstPass, MIN_PRICE]) {
     for (const r of ranked) {
       if (picks.length >= Math.max(targetCount, pass === MIN_PRICE ? MAX_PICKS : 0)) break;
       if (pass !== MIN_PRICE && picks.length >= targetCount) break;
       const price = r.metrics.price;
       const cost = price + shipping(price);
-      if (price < pass || price > budget * maxShare || cost > remaining) continue;
-      if (picks.some((p) => p.card.id === r.card.id) || (perSet.get(r.card.set) || 0) >= MAX_PER_SET) continue;
-      picks.push({ ...r, cost });
-      perSet.set(r.card.set, (perSet.get(r.card.set) || 0) + 1);
-      remaining -= cost;
+      if (price < pass || price > budget * maxShare || cost > remaining || !free(r)) continue;
+      remaining -= take(r);
     }
     if (remaining < MIN_PRICE + shipping(MIN_PRICE)) break;
   }
   picks.sort((a, b) => b.score - a.score);
   const invested = picks.reduce((s, p) => s + p.metrics.price, 0);
   const fees = picks.reduce((s, p) => s + shipping(p.metrics.price), 0);
-  return { picks, ranked, invested, fees, remaining, maxShare };
+  return { picks, missing: [], ranked, invested, fees, remaining, maxShare, budget };
 }
 
 /** Valeur de revente du panier, après frais, si le marché bouge de x %. */
@@ -251,7 +331,10 @@ export function explain(result) {
   return Object.keys(CRITERIA).map((k) => {
     const lvl = level(parts[k]);
     let params;
-    if (k === 'trend') params = { m30: pct(metrics.m30) };
+    if (k === 'trend') {
+      if (result.strategy === 'dip') return { key: k, level: lvl, value: parts[k], text: { key: `crit.dip.${lvl}`, params: { m30: pct(metrics.m30) } } };
+      params = { m30: pct(metrics.m30) };
+    }
     if (k === 'gap') {
       if (metrics.gapPct == null) return { key: k, level: 'mid', value: parts[k], text: { key: 'crit.gap.none' } };
       params = { gap: Math.abs(metrics.gapPct).toFixed(0) };

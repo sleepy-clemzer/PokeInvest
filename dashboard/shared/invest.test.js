@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { breakEven, buildPlan, marketIndex, movers30, scenarios, scoreCard, weights } from './invest.js';
+import { breakEven, budgetSlots, buildPlan, marketIndex, movers30, parseAmounts, scenarios, scoreCard, weights } from './invest.js';
 
 const ctx = { usdEur: 0.9, today: '2026-12-05' };
 const card = (id, trend, extra = {}) => ({
@@ -95,4 +95,37 @@ test('hausse nécessaire pour rentrer dans ses frais et ampleur du marché', asy
   assert.equal(breakEvenMove([]), null);
   const cards = [{ cm: { trend: 110, avg30: 100 } }, { cm: { trend: 90, avg30: 100 } }, { cm: { trend: 101, avg30: 100 } }, { cm: { trend: 50 } }];
   assert.deepEqual(marketBreadth(cards), { up: 1, down: 1, flat: 1 });
+});
+
+test('stratégie « acheter en baisse » : la carte sous sa moyenne passe devant celle qui monte', () => {
+  const up = card('u-1', 100, { cm: { trend: 100, avg1: 100, avg7: 95, avg30: 85, low: 92 } });
+  const dip = card('d-1', 100, { cm: { trend: 100, avg1: 100, avg7: 102, avg30: 120, low: 92 } });
+  const sDip = (c) => scoreCard(c, 'equilibre', 'moyen', { ...ctx, strategy: 'dip' });
+  const sMom = (c) => scoreCard(c, 'equilibre', 'moyen', { ...ctx, strategy: 'momentum' });
+  assert.ok(sDip(dip).score > sDip(up).score);
+  assert.ok(sMom(up).score > sMom(dip).score);
+  // carte en train de s'effondrer : alerte et pénalité
+  const crash = scoreCard(card('c-1', 100, { cm: { trend: 100, avg1: 100, avg7: 140, avg30: 200, low: 92 } }), 'equilibre', 'moyen', { ...ctx, strategy: 'dip' });
+  assert.ok(crash.flags.some((f) => f.kind === 'chute'));
+});
+
+test('état de la carte : décote sur le prix', () => {
+  const nm = scoreCard(card('e-1', 100), 'equilibre', 'moyen', { ...ctx, condition: 'NM' });
+  const ex = scoreCard(card('e-1', 100), 'equilibre', 'moyen', { ...ctx, condition: 'EX' });
+  assert.equal(nm.metrics.price, 100);
+  assert.equal(ex.metrics.price, 85);
+  assert.equal(ex.metrics.ref, 100);
+});
+
+test('parts du budget : nombre de cartes ou montants précis', () => {
+  assert.deepEqual(budgetSlots({ split: 'count', budget: 300, count: 3 }), [100, 100, 100]);
+  assert.deepEqual(budgetSlots({ split: 'amounts', budget: 0, amounts: parseAmounts('100 + 200') }), [200, 100]);
+  assert.equal(budgetSlots({ split: 'auto', budget: 300 }), null);
+  const cards = [card('a-1', 190), card('b-1', 150, { set: 'b' }), card('c-1', 95, { set: 'c' }), card('d-1', 40, { set: 'd' })];
+  const plan = buildPlan(cards, { profile: 'equilibre', horizon: 'moyen', slots: [200, 100], usdEur: 0.9, today: '2026-12-05' });
+  assert.equal(plan.budget, 300);
+  assert.deepEqual(plan.picks.map((p) => p.card.id), ['a-1', 'c-1']); // 190 + 8 de port ≤ 200 ; 95 + 3 ≤ 100
+  assert.deepEqual(plan.missing, []);
+  const none = buildPlan(cards, { profile: 'equilibre', horizon: 'moyen', slots: [5000], usdEur: 0.9, today: '2026-12-05' });
+  assert.deepEqual(none.missing, [5000]);
 });
