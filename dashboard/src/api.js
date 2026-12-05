@@ -37,6 +37,7 @@ export const watchApi = {
 export const authApi = {
   me: () => api('/auth/me').then((r) => r.user).catch(() => null),
   logout: () => api('/auth/logout', { method: 'POST' }),
+  saveProfile: (trainer) => api('/auth/profile', { method: 'POST', body: trainer }),
 };
 
 export const quizApi = {

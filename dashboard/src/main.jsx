@@ -6,6 +6,7 @@ import '@fontsource/fredoka/latin-600.css';
 import '@fontsource/fredoka/latin-700.css';
 import '@fontsource/press-start-2p/latin-400.css';
 import './styles.css';
+import './types.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

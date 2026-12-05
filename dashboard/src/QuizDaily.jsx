@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { scoreEmoji } from '../shared/quiz.js';
+import { artwork } from '../shared/pokedex.js';
 import { cardImages } from '../shared/images.js';
 import { LOGIN_URL, quizApi } from './api.js';
 import { Loading } from './components.jsx';
@@ -143,7 +144,8 @@ export function Leaderboard({ backend, initial = 'week' }) {
                 {data.rows.map((r) => (
                   <li key={r.rank} className={r.me ? 'me' : ''}>
                     <span className="lb-rank">{r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank}</span>
-                    {r.avatar ? <img src={r.avatar} alt="" className="avatar" /> : <span className="avatar ph" aria-hidden="true" />}
+                    {r.pokemon ? <img src={artwork(r.pokemon)} alt="" className="avatar partner" referrerPolicy="no-referrer" />
+                      : r.avatar ? <img src={r.avatar} alt="" className="avatar" /> : <span className="avatar ph" aria-hidden="true" />}
                     <span className="lb-name">{r.name}</span>
                     <span className="lb-streak" title={r.streak > 1 ? t('Série en cours') : undefined}>{r.streak > 1 ? `🔥 ${r.streak}` : ''}</span>
                     <span className="lb-games muted small">{t('{n} partie(s)', { n: r.games })}</span>

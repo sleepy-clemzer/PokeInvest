@@ -19,3 +19,6 @@ declare module '*/shared/pokedex.js' {
   export function allNames(p: Pokemon): string[];
   export function typeTriple(typeId: number): { fr?: string; en?: string; es?: string };
 }
+declare module '*/shared/trainer.js' {
+  export function parseTrainer(body: unknown): { trainer?: { type: string; pokemon: number }; error?: string };
+}

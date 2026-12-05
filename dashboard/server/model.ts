@@ -51,6 +51,7 @@ export interface UserDoc {
   avatar?: string | null;
   createdAt: string;
   lastLogin: string;
+  trainer?: { type: string; pokemon: number }; // type préféré (couleur du site) et Pokémon préféré
 }
 
 export interface WatchDoc {

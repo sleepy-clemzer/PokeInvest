@@ -1,15 +1,17 @@
 import { getDb } from '../../server/db.js';
-import { HttpError, handler, param, send } from '../../server/http.js';
+import { HttpError, handler, jsonBody, param, send } from '../../server/http.js';
 import {
-  SESSION_COOKIE, STATE_COOKIE, appUrl, avatarUrl, cookies, currentUser, discordIdentity, loginUrl, newState, setCookie, signSession,
+  SESSION_COOKIE, STATE_COOKIE, appUrl, avatarUrl, cookies, currentUser, discordIdentity, loginUrl, newState, requireUser, setCookie,
+  signSession,
 } from '../../server/auth.js';
-import { me, onLogin } from '../../server/services.js';
+import { me, onLogin, saveTrainer } from '../../server/services.js';
 
 /**
  * /api/auth/login    → redirige vers Discord
  * /api/auth/callback → retour de Discord : crée la session puis revient sur le site
  * /api/auth/me       → utilisateur connecté (ou null)
  * /api/auth/logout   → supprime la session (POST)
+ * /api/auth/profile  → enregistre le profil de dresseur { type, pokemon } (POST)
  */
 export default handler({
   GET: async (req, res) => {
@@ -38,6 +40,7 @@ export default handler({
     throw new HttpError(404, 'action inconnue');
   },
   POST: async (req, res) => {
+    if (param(req, 'action') === 'profile') return send(res, 200, await saveTrainer(await getDb(), requireUser(req), await jsonBody(req)));
     if (param(req, 'action') !== 'logout') throw new HttpError(404, 'action inconnue');
     setCookie(res, SESSION_COOKIE, '', 0);
     send(res, 200, { ok: true });

@@ -33,6 +33,10 @@ Et comme c'est fait entre potes dresseurs : un quiz quotidien avec classement.
 | 🎴 **Taux de drop** | Pour 22 extensions Écarlate et Violet et Méga-Évolution : chances par rareté et par carte, valeur moyenne d'un booster, simulateur (booster, ETB, display) et coût moyen pour tirer chaque carte recherchée, comparé à son prix à l'unité. |
 | ❓ **Quiz** | *Quel est ce Pokémon ?* (silhouettes des 1 025 Pokémon), *Le Juste Prix* (devine le prix d'une carte) et le **défi du jour** : 10 questions identiques pour tous, une partie par jour, série de jours et classement des Dresseurs. |
 
+À la première connexion, un **questionnaire de dresseur** (test de personnalité façon Donjon Mystère, ou choix direct)
+fixe ton **type préféré**, qui donne sa couleur au site (en-tête, boutons, onglets), et ton **Pokémon préféré**,
+qui t'accompagne dans l'en-tête, les chargements et le classement du quiz. Modifiable à tout moment en cliquant sur ton pseudo.
+
 Le site est en **français, anglais et espagnol**, avec un mode **jour (Mentali)** et **nuit (Noctali)**.
 Chacun se connecte avec **Discord** pour avoir sa propre watchlist et apparaître au classement du quiz.
 Les collections, Investir, les taux de drop et l'entraînement au quiz restent accessibles sans compte.
