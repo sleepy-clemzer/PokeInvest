@@ -551,6 +551,9 @@ export const EN = {
   "Une notification le matin si tu n’as pas encore joué le Défi du jour.": "A morning notification if you haven't played the Daily challenge yet.",
   "Désactiver le rappel": "Turn off the reminder",
   "🔔 Me rappeler le Défi du jour": "🔔 Remind me of the Daily challenge",
+  "Afficher": "Show",
+  "Possédées": "Owned",
+  "Manquantes": "Missing",
 };
 
 export const ES = {
@@ -1021,4 +1024,7 @@ export const ES = {
   "Une notification le matin si tu n’as pas encore joué le Défi du jour.": "Una notificación por la mañana si aún no has jugado el Reto del día.",
   "Désactiver le rappel": "Desactivar el recordatorio",
   "🔔 Me rappeler le Défi du jour": "🔔 Recordarme el Reto del día",
+  "Afficher": "Mostrar",
+  "Possédées": "Tengo",
+  "Manquantes": "Me faltan",
 };

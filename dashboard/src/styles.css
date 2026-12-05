@@ -634,7 +634,11 @@ footer { line-height: 1.7; }
 .missing li { padding: 3px 0; border-bottom: 1px solid var(--line); }
 .missing-price { float: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .tile { position: relative; }
-.tile.picking:not(.owned) .tile-img { filter: grayscale(.85); opacity: .55; }
+.tile.missing .tile-img { filter: grayscale(1); opacity: .45; transition: filter .2s, opacity .2s; }
+.tile.missing .tile-name, .tile.missing .tile-sub { opacity: .6; }
+.tile.missing:hover .tile-img { filter: grayscale(.4); opacity: .8; }
+.tile.missing::after { display: none; }
+.tile.picking.missing .tile-img { opacity: .35; }
 .tile.picking.owned { border-color: #6cbf7f; box-shadow: 0 0 0 2px #a6dfb0; }
 .caught { position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
   background: var(--surface); box-shadow: 0 1px 4px rgba(0, 0, 0, .2); }
