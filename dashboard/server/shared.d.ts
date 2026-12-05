@@ -22,3 +22,7 @@ declare module '*/shared/pokedex.js' {
 declare module '*/shared/trainer.js' {
   export function parseTrainer(body: unknown): { trainer?: { type: string; pokemon: number }; error?: string };
 }
+declare module '*/shared/badges.js' {
+  export function earnedBadges(s: Record<string, number>): { id: string; earned: boolean }[];
+  export function longestStreak(dates: string[]): number;
+}

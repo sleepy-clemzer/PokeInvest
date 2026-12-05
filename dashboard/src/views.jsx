@@ -113,7 +113,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
       .catch((error) => setState({ set: null, error }));
   }, [setId, lang]);
 
-  const binder = useBinderSet(setId, backend?.loggedIn);
+  const binder = useBinderSet(setId, backend?.loggedIn, state.set?.cards?.length);
   const [picking, setPicking] = useState(false);
   const { set, error } = state;
   const cards = useMemo(() => {
@@ -165,7 +165,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
 /* ---------- Classeur ---------- */
 
 /** Cartes possédées d'une extension (connecté seulement), avec cochage optimiste. */
-function useBinderSet(setId, enabled) {
+function useBinderSet(setId, enabled, total) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -181,12 +181,12 @@ function useBinderSet(setId, enabled) {
     const flip = (on) => setData((d) => { const owned = new Set(d.owned); if (on) owned.add(cardId); else owned.delete(cardId); return { ...d, owned }; });
     flip(!has);
     setError(null);
-    try { await binderApi.toggle([cardId], !has); } catch (e) { flip(has); setError(e); }
+    try { await binderApi.toggle([cardId], !has, total); } catch (e) { flip(has); setError(e); }
   };
   const setAll = async (ids, on) => {
     const before = data.owned;
     setData((d) => { const owned = new Set(d.owned); ids.forEach((id) => (on ? owned.add(id) : owned.delete(id))); return { ...d, owned }; });
-    try { await binderApi.toggle(ids, on); } catch (e) { setData((d) => ({ ...d, owned: before })); setError(e); }
+    try { await binderApi.toggle(ids, on, total); } catch (e) { setData((d) => ({ ...d, owned: before })); setError(e); }
   };
   return { data, error, toggle, setAll };
 }

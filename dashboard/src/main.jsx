@@ -7,6 +7,9 @@ import '@fontsource/fredoka/latin-700.css';
 import '@fontsource/press-start-2p/latin-400.css';
 import './styles.css';
 import './types.css';
+import { registerServiceWorker } from './push.jsx';
+
+registerServiceWorker();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

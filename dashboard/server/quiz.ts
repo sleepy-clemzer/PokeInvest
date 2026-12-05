@@ -183,7 +183,7 @@ export async function leaderboard(db: Db, period: Period, today: string, me: str
   return {
     period, date: today,
     rows: rows.map((r, k) => ({
-      rank: k + 1, name: byUser.get(r._id)?.name ?? '?', avatar: byUser.get(r._id)?.avatar ?? null,
+      rank: k + 1, id: r._id, name: byUser.get(r._id)?.name ?? '?', avatar: byUser.get(r._id)?.avatar ?? null,
       pokemon: byUser.get(r._id)?.trainer?.pokemon ?? null, type: byUser.get(r._id)?.trainer?.type ?? null,
       score: r.score, games: r.games, best: r.best, streak: streak(dates.get(r._id) ?? [], today), me: r._id === me,
     })),

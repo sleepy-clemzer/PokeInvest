@@ -32,6 +32,8 @@ Et comme c'est fait entre potes dresseurs : un quiz quotidien avec classement.
 | 🃏 **Fiche carte** | Image, rareté, prix Cardmarket (tendance, moyennes 7 et 30 jours, prix bas) et TCGplayer, courbe d'historique, lien vers Cardmarket, bouton « Suivre ». |
 | 📈 **Investir** | Tu donnes un budget, un horizon et un profil (prudent, équilibré, dynamique). Le site note toutes les cartes à 10 € ou plus (tendance, stabilité, âge de l'extension, facilité de revente, écart de prix Europe / États-Unis, frais) et propose une répartition, avec pour chaque carte le prix à atteindre pour rentrer dans tes frais. |
 | 🎴 **Taux de drop** | Pour 22 extensions Écarlate et Violet et Méga-Évolution : chances par rareté et par carte, valeur moyenne d'un booster, simulateur (booster, ETB, display) et coût moyen pour tirer chaque carte recherchée, comparé à son prix à l'unité. |
+| 🤝 **Échanges** | Chacun indique ses doubles et les cartes qu'il cherche (bouton dans la fiche carte) ; le site repère les échanges possibles entre potes, avec l'écart de valeur. |
+| 🏅 **Badges et profil** | 8 badges d'arène (première capture, 25 cartes suivies, extension complète, 7 jours de Défi, 800 points, plus-value, échange trouvé, Maître Pokémon) sur un profil de dresseur que les potes consultent depuis le classement ou les échanges. |
 | ❓ **Quiz** | *Quel est ce Pokémon ?* (silhouettes des 1 025 Pokémon), *Le Juste Prix* (devine le prix d'une carte) et le **défi du jour** : 10 questions identiques pour tous, une partie par jour, série de jours et classement des Dresseurs. |
 
 À la première connexion, un **questionnaire de dresseur** (test de personnalité façon Donjon Mystère, ou choix direct)
@@ -39,6 +41,8 @@ fixe ton **type préféré**, qui donne sa couleur au site (en-tête, boutons, o
 qui t'accompagne dans l'en-tête, les chargements et le classement du quiz. Modifiable à tout moment en cliquant sur ton pseudo.
 
 Le site est en **français, anglais et espagnol**, avec un mode **jour (Mentali)** et **nuit (Noctali)**.
+Il s'**installe comme une appli** sur le téléphone (écran d'accueil, icône Pokédex) et peut envoyer chaque matin
+un **rappel du Défi du jour** à ceux qui ne l'ont pas encore joué.
 Chacun se connecte avec **Discord** pour avoir sa propre watchlist et apparaître au classement du quiz.
 Les collections, Investir, les taux de drop et l'entraînement au quiz restent accessibles sans compte.
 
@@ -68,7 +72,7 @@ GitHub Actions (jobs Java, chaque nuit)            │
 - **Logique partagée** front / API (`dashboard/shared`) : moteur Investir, taux de drop, quiz, Pokédex, testée avec `node:test`.
 - **Jobs Java 21** (`collector/`) : collecte, alertes et scan du marché. `dashboard/scripts/sync.ts` fait
   l'aller-retour entre MongoDB et les fichiers que lisent les jobs.
-- **MongoDB** : `cards`, `history`, `watchlist`, `users`, `alerts`, `meta`, `setcards`, `quizdays`, `quiz`, `owned` (classeur).
+- **MongoDB** : `cards`, `history`, `watchlist`, `users`, `alerts`, `meta`, `setcards`, `quizdays`, `quiz`, `owned` (classeur), `settotals`, `trades`, `push`.
 
 ### Installer sa propre instance
 
@@ -80,6 +84,9 @@ GitHub Actions (jobs Java, chaque nuit)            │
 3. **GitHub** → *Settings → Secrets and variables → Actions* : `MONGODB_URI` (même valeur), et
    `DISCORD_WEBHOOK_URL` pour les alertes.
 4. Vérifier `https://<ton-site>/api/health` : `db`, `discord` et `session` doivent être à `true`.
+5. **Notifications (facultatif)** : générer une paire de clés une fois avec `npx web-push generate-vapid-keys`,
+   puis `VAPID_PUBLIC_KEY` sur Vercel, et `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
+   (`mailto:ton@adresse`) dans les secrets GitHub. Le workflow `push.yml` envoie le rappel chaque matin.
 
 ### Développer en local
 
@@ -98,6 +105,4 @@ Chaque PR passe la CI (`ci.yml`) : tests Java, tests et build du site, test d'in
 
 ## Idées pour la suite
 
-- Badges d'arène liés au quiz et à la watchlist
-- Pokédex de collection : cocher les cartes possédées, barre de complétion
 - Produits scellés (boosters, ETB, displays) dans Investir

@@ -11,7 +11,13 @@ export const COLLECTIONS = {
   quizdays: 'quizdays', // questions du défi du jour, figées au premier appel : { _id: "AAAA-MM-JJ", questions }
   quiz: 'quiz', // parties du défi : { _id: "<user>|<date>", user, date, answers, total, done }
   owned: 'owned', // classeur : cartes possédées { _id: "<user>|<carte>", user, card, set, addedAt }
+  settotals: 'settotals', // nombre de cartes de chaque extension (vu par le site) : { _id: set, total }
+  trades: 'trades', // doubles et cartes recherchées : { _id: "<user>|<carte>|<kind>", user, card, kind, name, image }
+  push: 'push', // abonnements aux notifications : { _id: endpoint, user, sub }
 } as const;
+
+export interface TradeDoc { _id: string; user: string; card: string; kind: 'double' | 'wanted'; name: string; image?: string | null; addedAt: string }
+export interface PushDoc { _id: string; user: string; sub: { endpoint: string; keys: { p256dh: string; auth: string } }; createdAt: string }
 
 export interface OwnedDoc { _id: string; user: string; card: string; set: string; addedAt: string }
 /** Extension d'une carte TCGdex : tout ce qui précède le dernier tiret (sv03.5-199 → sv03.5). */
@@ -57,6 +63,7 @@ export interface UserDoc {
   createdAt: string;
   lastLogin: string;
   trainer?: { type: string; pokemon: number }; // type préféré (couleur du site) et Pokémon préféré
+  showValue?: boolean; // valeur de la collection visible sur le profil public
 }
 
 export interface WatchDoc {

@@ -1,0 +1,21 @@
+{
+  "name": "PokeInvest",
+  "short_name": "PokeInvest",
+  "description": "Le Pokédex du collectionneur-investisseur Pokémon TCG : prix, classeur, échanges et Défi du jour.",
+  "lang": "fr",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f4fc",
+  "theme_color": "#e7adb7",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Défi du jour", "url": "/?tab=quiz&game=daily", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mon classeur", "url": "/?tab=binder", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

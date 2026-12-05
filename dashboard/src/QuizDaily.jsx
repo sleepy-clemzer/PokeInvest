@@ -10,7 +10,7 @@ import { fmtInt, t } from './i18n.js';
 const isDone = (q) => (q.kind === 'price' ? !!q.result : q.state.status !== 'playing');
 const scoreOf = (q) => (q.kind === 'price' ? q.result?.score : q.state.score) ?? 0;
 
-export default function DailyQuiz({ backend, onOpen }) {
+export default function DailyQuiz({ backend, onOpen, onProfile }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [view, setView] = useState(0);
@@ -73,7 +73,7 @@ export default function DailyQuiz({ backend, onOpen }) {
       {flash && <p className="hint error">{flash}</p>}
 
       {view >= n || !q ? (
-        <DailyResult data={data} />
+        <DailyResult data={data} onProfile={onProfile} />
       ) : q.kind === 'silhouette' ? (
         <SilhouetteRound image={q.image} state={q.state} busy={busy}
                          onGuess={(guess) => play({ index: q.index, action: 'guess', guess })}
@@ -89,7 +89,7 @@ export default function DailyQuiz({ backend, onOpen }) {
   );
 }
 
-function DailyResult({ data }) {
+function DailyResult({ data, onProfile }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try { await navigator.clipboard.writeText(data.share); setCopied(true); } catch { setCopied(false); }
@@ -107,14 +107,14 @@ function DailyResult({ data }) {
         </>
       )}
       <p className="muted small">{t('Nouveau défi demain à minuit (heure de Paris).')}</p>
-      <Leaderboard backend={{ mode: 'api' }} initial="day" />
+      <Leaderboard backend={{ mode: 'api' }} initial="day" onProfile={onProfile} />
     </div>
   );
 }
 
 const PERIODS = { day: "Aujourd'hui", week: 'Cette semaine', all: 'Depuis le début' };
 
-export function Leaderboard({ backend, initial = 'week' }) {
+export function Leaderboard({ backend, initial = 'week', onProfile }) {
   const [period, setPeriod] = useState(initial);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -146,7 +146,8 @@ export function Leaderboard({ backend, initial = 'week' }) {
                     <span className="lb-rank">{r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank}</span>
                     {r.pokemon ? <img src={artwork(r.pokemon)} alt="" className="avatar partner" referrerPolicy="no-referrer" />
                       : r.avatar ? <img src={r.avatar} alt="" className="avatar" /> : <span className="avatar ph" aria-hidden="true" />}
-                    <span className="lb-name">{r.name}</span>
+                    {onProfile ? <button type="button" className="lb-name link" onClick={() => onProfile(r.id)}>{r.name}</button>
+                      : <span className="lb-name">{r.name}</span>}
                     <span className="lb-streak" title={r.streak > 1 ? t('Série en cours') : undefined}>{r.streak > 1 ? `🔥 ${r.streak}` : ''}</span>
                     <span className="lb-games muted small">{t('{n} partie(s)', { n: r.games })}</span>
                     <span className="lb-score">{fmtInt(r.score)}</span>

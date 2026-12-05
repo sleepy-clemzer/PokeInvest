@@ -219,10 +219,10 @@ test('classeur : cartes possédées, progression et valeur', { skip }, async () 
     { _id: 'sv08-100', set: 'sv08', name: 'X', rarity: 'Common', trend: 0.5, updated: today },
     { _id: 'sv08-238', set: 'sv08', name: 'Pikachu ex', rarity: 'Special illustration rare', trend: 420, updated: today },
   ] as any[]);
-  const get = (action: string, query: any = {}, user = 'discord:77') => call('../api/binder/[action].js', 'GET', { query: { action, ...query }, user });
-  const post = (body: any, user = 'discord:77') => call('../api/binder/[action].js', 'POST', { query: { action: 'toggle' }, body, user });
+  const get = (action: string, query: any = {}, user = 'discord:77') => call('../api/trainer/[action].js', 'GET', { query: { action: action === 'summary' ? 'binder' : 'binder-set', ...query }, user });
+  const post = (body: any, user = 'discord:77') => call('../api/trainer/[action].js', 'POST', { query: { action: 'binder-toggle' }, body, user });
 
-  assert.equal((await call('../api/binder/[action].js', 'GET', { query: { action: 'summary' } })).status, 401);
+  assert.equal((await call('../api/trainer/[action].js', 'GET', { query: { action: 'binder' } })).status, 401);
   assert.equal((await post({ cards: ['pas une carte'] })).status, 400);
   assert.equal((await post({ cards: ['sv08-100', 'sv08-238', 'sv08-001'] })).body.count, 3);
   assert.equal((await post({ cards: ['sv08-100'] })).body.count, 3, 'cocher deux fois ne double pas');
@@ -238,4 +238,81 @@ test('classeur : cartes possédées, progression et valeur', { skip }, async () 
 
   assert.equal((await post({ cards: ['sv08-238'], owned: false })).body.count, 2);
   assert.equal((await get('summary', {}, 'discord:78')).body.cards, 0, 'chacun son classeur');
+});
+
+test('échanges, statut de carte, badges et profil public, notifications', { skip }, async () => {
+  await db.collection('users').insertMany([
+    { _id: 'discord:501', name: 'Sacha', avatar: null, trainer: { type: 'electric', pokemon: 25 } },
+    { _id: 'discord:502', name: 'Pierre', avatar: null },
+  ] as any[]);
+  const api = (method: string, action: string, user: string | undefined, extra: any = {}) =>
+    call('../api/trainer/[action].js', method, { query: { action, ...(extra.query || {}) }, body: extra.body, user });
+  const trade = (user: string, card: string, kind: string, on = true) => api('POST', 'trade', user, { body: { card, kind, on, name: card } });
+
+  assert.equal((await api('GET', 'trades', undefined)).status, 401);
+  assert.equal((await trade('discord:501', 'x', 'double')).status, 400);
+  assert.equal((await trade('discord:501', 'sv03.5-199', 'troc')).status, 400);
+
+  // Sacha a un Dracaufeu en double et cherche un Évoli ; Pierre l'inverse
+  const st = await trade('discord:501', 'sv03.5-199', 'double');
+  assert.deepEqual(st.body, { owned: true, double: true, wanted: false }, 'un double est coché dans le classeur');
+  await trade('discord:501', 'sv08.5-161', 'wanted');
+  await trade('discord:502', 'sv08.5-161', 'double');
+  await trade('discord:502', 'sv03.5-199', 'wanted');
+
+  const t = await api('GET', 'trades', 'discord:501');
+  assert.equal(t.body.mine.doubles.length, 1);
+  assert.equal(t.body.matches.length, 1);
+  assert.equal(t.body.matches[0].user.name, 'Pierre');
+  assert.equal(t.body.matches[0].mutual, true);
+  assert.deepEqual(t.body.matches[0].give.map((c: any) => c.card), ['sv03.5-199']);
+  assert.deepEqual(t.body.matches[0].get.map((c: any) => c.card), ['sv08.5-161']);
+
+  const card = await api('GET', 'card', 'discord:502', { query: { id: 'sv08.5-161' } });
+  assert.deepEqual(card.body, { owned: true, double: true, wanted: false });
+
+  // profil public : badges, valeur masquée aux autres tant que le réglage est désactivé
+  const p = await api('GET', 'profile', 'discord:502', { query: { id: 'discord:501' } });
+  assert.equal(p.body.name, 'Sacha');
+  assert.equal(p.body.me, false);
+  assert.equal(p.body.binder.value, null);
+  const got = p.body.badges.filter((b: any) => b.earned).map((b: any) => b.id);
+  assert.ok(got.includes('first-card') && got.includes('trader'), got.join(','));
+  assert.equal((await api('POST', 'settings', 'discord:501', { body: { showValue: true } })).body.showValue, true);
+  assert.notEqual((await api('GET', 'profile', 'discord:502', { query: { id: 'discord:501' } })).body.binder.value, null);
+  assert.equal((await api('GET', 'profile', 'discord:502', { query: { id: 'discord:999' } })).status, 404);
+
+  // retirer une recherche fait disparaître l'échange
+  await trade('discord:501', 'sv08.5-161', 'wanted', false);
+  assert.equal((await api('GET', 'trades', 'discord:501')).body.matches[0].mutual, false);
+
+  // notifications
+  assert.equal((await api('GET', 'push-key', undefined)).status, 200);
+  assert.equal((await api('POST', 'push', 'discord:501', { body: { subscription: { endpoint: 'http://x' } } })).status, 400);
+  const sub = { endpoint: 'https://push.example/abc', keys: { p256dh: 'k', auth: 'a' } };
+  assert.equal((await api('POST', 'push', 'discord:501', { body: { subscription: sub } })).body.on, true);
+  assert.equal(await db.collection('push').countDocuments({ user: 'discord:501' }), 1);
+  await api('POST', 'push', 'discord:501', { body: { subscription: sub, on: false } });
+  assert.equal(await db.collection('push').countDocuments({ user: 'discord:501' }), 0);
+});
+
+test('rappel du Défi du jour : seulement ceux qui n’ont pas joué, abonnements expirés oubliés', { skip }, async () => {
+  const { sendDailyReminders } = await import('../scripts/push-daily.js');
+  const date = '2026-12-20';
+  await db.collection('push').insertMany([
+    { _id: 'https://p/a', user: 'discord:701', sub: { endpoint: 'https://p/a', keys: { p256dh: 'k', auth: 'a' } } },
+    { _id: 'https://p/b', user: 'discord:702', sub: { endpoint: 'https://p/b', keys: { p256dh: 'k', auth: 'a' } } },
+    { _id: 'https://p/gone', user: 'discord:703', sub: { endpoint: 'https://p/gone', keys: { p256dh: 'k', auth: 'a' } } },
+  ] as any[]);
+  await db.collection('quiz').insertOne({ _id: `discord:702|${date}`, user: 'discord:702', date, done: true, total: 500, answers: [] } as any);
+  const seen: string[] = [];
+  const r = await sendDailyReminders(db, async (sub: any, payload: string) => {
+    if (sub.endpoint.endsWith('gone')) throw Object.assign(new Error('gone'), { statusCode: 410 });
+    seen.push(sub.endpoint);
+    assert.match(JSON.parse(payload).url, /tab=quiz&game=daily/);
+  }, date);
+  assert.deepEqual(seen, ['https://p/a']);
+  assert.equal(r.skipped, 1);
+  assert.equal(r.removed, 1);
+  assert.equal(await db.collection('push').countDocuments({ _id: 'https://p/gone' } as any), 0);
 });

@@ -40,5 +40,8 @@ export async function ensureIndexes(db: Db) {
     db.collection(COLLECTIONS.quiz).createIndex({ date: 1, done: 1 }),
     db.collection(COLLECTIONS.quiz).createIndex({ user: 1 }),
     db.collection(COLLECTIONS.owned).createIndex({ user: 1, set: 1 }),
+    db.collection(COLLECTIONS.trades).createIndex({ card: 1, kind: 1 }),
+    db.collection(COLLECTIONS.trades).createIndex({ user: 1 }),
+    db.collection(COLLECTIONS.push).createIndex({ user: 1 }),
   ]);
 }
