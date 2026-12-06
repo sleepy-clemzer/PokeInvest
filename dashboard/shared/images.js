@@ -69,9 +69,11 @@ const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) |
 export function setLogos(set) {
   // extension japonaise : logo de l'extension internationale équivalente quand il y en a une
   if (isJa(set.id)) {
-    if (!set.pair) return [];
+    // pas de logo (set propre au Japon, ou pas encore sorti ailleurs) : la première carte du set en couverture
+    const cover = cardImages(`${set.id}-001`, undefined, 'low');
+    if (!set.pair) return cover;
     const serie = set.pair.match(/^[a-z]+/)?.[0];
-    return setLogos({ id: set.pair, logo: serie === 'sv' || serie === 'me' ? `https://assets.tcgdex.net/en/${serie}/${set.pair}/logo` : null });
+    return [...setLogos({ id: set.pair, logo: serie === 'sv' || serie === 'me' ? `https://assets.tcgdex.net/en/${serie}/${set.pair}/logo` : null }), ...cover];
   }
   const out = [];
   const local = LOCAL_LOGOS[set.id];

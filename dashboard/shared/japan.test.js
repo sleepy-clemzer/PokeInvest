@@ -27,7 +27,8 @@ test('images : seulement TCGdex japonais, logo de l’extension équivalente', (
   assert.deepEqual(cardImages('ja.M4-001', null, 'high'), ['https://assets.tcgdex.net/ja/M/M4/001/high.webp', `${lim}/M4/M4_1_R_JP_LG.png`]);
   assert.deepEqual(cardImages('ja.SV2a-201', 'https://x/ja/SV/SV2a/201', 'high')[0], 'https://x/ja/SV/SV2a/201/high.webp');
   assert.ok(setLogos(jpSet('SV2a'))[0].includes('/en/sv/sv03.5/logo'));
-  assert.deepEqual(setLogos(jpSet('PMCG1')), []);
+  assert.ok(setLogos(jpSet('PMCG1'))[0].endsWith('/PMCG1/001/low.webp'));
+  assert.ok(setLogos(jpSet('M7')).at(-1).endsWith('/M7/M7_1_R_JP_SM.png'));
 });
 
 test('extension japonaise pas encore dans TCGdex : M7 depuis jp-extra.json', async () => {
