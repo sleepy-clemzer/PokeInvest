@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { t, useLang } from './i18n.js';
 
 const BASE = import.meta.env.BASE_URL;
-const SRC = `${BASE}trailer.mp4`;
+const SRC = `${BASE}trailer.mp4?v=3`; // ?v= : nouvelle version de la vidéo, contourne le cache
 const POSTER = `${BASE}trailer-poster.jpg`;
 const KEY = 'pokeinvest.trailer.hidden';
 
