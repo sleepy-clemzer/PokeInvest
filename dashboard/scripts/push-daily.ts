@@ -2,6 +2,7 @@
 // Et la veille d'une sortie d'extension : un rappel à tous les abonnés.
 // Lancé chaque matin par GitHub Actions (.github/workflows/push.yml).
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto:…), MONGODB_URI, APP_URL
+import { vapidSubject } from '../shared/vapid.js';
 import webpush from 'web-push';
 import type { Db } from 'mongodb';
 import { closeDb, getDb } from '../server/db.js';
@@ -63,7 +64,7 @@ if (process.argv[1]?.endsWith('push-daily.ts')) {
     console.log('Clés VAPID absentes : pas de notification.');
     process.exit(0);
   }
-  webpush.setVapidDetails(VAPID_SUBJECT || 'mailto:pokeinvest@example.com', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+  webpush.setVapidDetails(vapidSubject(VAPID_SUBJECT), VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
   const db = await getDb();
   const r = await sendDailyReminders(db, (sub, payload) => webpush.sendNotification(sub, payload, { TTL: 6 * 3600 }));
   const send = (sub: PushDoc['sub'], payload: string) => webpush.sendNotification(sub, payload, { TTL: 12 * 3600 });
