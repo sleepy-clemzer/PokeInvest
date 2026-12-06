@@ -1101,3 +1101,18 @@ main.page { position: relative; z-index: 1; }
 body:has(.region-scene) main.page { padding-bottom: 180px; }
 @media (max-width: 720px) { body:has(.region-scene) main.page { padding-bottom: 120px; } }
 body:has(.region-scene) main.page > footer { position: relative; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--surface) 92%, transparent); }
+
+/* vidéo de présentation */
+.trailer-backdrop { z-index: 80; background: rgba(8, 6, 12, .88); }
+.trailer-box { position: relative; width: min(1100px, 100%); }
+.trailer-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.trailer-close { position: absolute; top: -14px; right: -14px; z-index: 1; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--surface); color: var(--text); font-size: 22px; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); }
+.trailer-note { color: #ddd; text-align: center; margin-top: 10px; }
+.trailer-card { position: relative; display: flex; gap: 18px; align-items: center; margin-bottom: 16px; padding: 14px 44px 14px 14px; }
+.trailer-thumb { position: relative; flex: 0 0 240px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: #000; }
+.trailer-thumb img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .2s; }
+.trailer-thumb:hover img { transform: scale(1.04); }
+.trailer-play { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; background: rgba(226, 52, 44, .92); color: #fff; font-size: 22px; padding-left: 4px; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+.trailer-title { font-family: var(--font-title, inherit); font-weight: 700; font-size: 1.15rem; margin-bottom: 4px; }
+.trailer-text .btn { margin-top: 10px; }
+@media (max-width: 640px) { .trailer-card { flex-direction: column; align-items: stretch; padding-right: 14px; } .trailer-thumb { flex-basis: auto; } .trailer-close { top: 6px; right: 6px; } }

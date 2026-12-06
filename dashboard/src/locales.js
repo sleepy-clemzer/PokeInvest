@@ -941,6 +941,12 @@ export const EN = {
   "Catalogue japonais : chaque carte a son propre prix Cardmarket (souvent différent de la version française). Le nom entre parenthèses renvoie à l’extension française qui reprend les mêmes cartes.": "Japanese catalog: each card has its own Cardmarket price (often different from the English version). The name in brackets is the international set that reprints the same cards.",
   "🇯🇵 Version japonaise. Les prix des cartes sont relevés chaque nuit dès que l’extension est dans un classeur.": "🇯🇵 Japanese version. Card prices are collected every night once the set is in a binder.",
   "🇯🇵 Version japonaise : prix Cardmarket de la carte japonaise, différent de la version française.": "🇯🇵 Japanese version: Cardmarket price of the Japanese card, different from the English one.",
+  "Présentation de PokeInvest": "PokeInvest trailer",
+  "Démo avec un compte fictif : les cartes du classeur et les prix gradés sont des exemples, les prix du marché sont réels.": "Demo with a fictional account: binder cards and graded prices are examples, market prices are real.",
+  "Voir la présentation (38 s)": "Watch the trailer (38 s)",
+  "Découvre PokeInvest en 38 secondes": "Discover PokeInvest in 38 seconds",
+  "Ton classeur, la valeur de tes cartes, les cartes japonaises, le grading, les boosters virtuels… présentés par Dracaufeu.": "Your binder, your cards' value, Japanese cards, grading, virtual boosters… presented by Charizard.",
+  "▶ Voir la présentation": "▶ Watch the trailer",
 };
 
 export const ES = {
@@ -1670,4 +1676,10 @@ export const ES = {
   "Catalogue japonais : chaque carte a son propre prix Cardmarket (souvent différent de la version française). Le nom entre parenthèses renvoie à l’extension française qui reprend les mêmes cartes.": "Catálogo japonés: cada carta tiene su propio precio en Cardmarket (a menudo distinto de la versión internacional). El nombre entre paréntesis es la expansión internacional con las mismas cartas.",
   "🇯🇵 Version japonaise. Les prix des cartes sont relevés chaque nuit dès que l’extension est dans un classeur.": "🇯🇵 Versión japonesa. Los precios se recogen cada noche en cuanto la expansión está en una carpeta.",
   "🇯🇵 Version japonaise : prix Cardmarket de la carte japonaise, différent de la version française.": "🇯🇵 Versión japonesa: precio en Cardmarket de la carta japonesa, distinto de la versión internacional.",
+  "Présentation de PokeInvest": "Presentación de PokeInvest",
+  "Démo avec un compte fictif : les cartes du classeur et les prix gradés sont des exemples, les prix du marché sont réels.": "Demo con una cuenta ficticia: las cartas de la carpeta y los precios gradeados son ejemplos, los precios de mercado son reales.",
+  "Voir la présentation (38 s)": "Ver la presentación (38 s)",
+  "Découvre PokeInvest en 38 secondes": "Descubre PokeInvest en 38 segundos",
+  "Ton classeur, la valeur de tes cartes, les cartes japonaises, le grading, les boosters virtuels… présentés par Dracaufeu.": "Tu carpeta, el valor de tus cartas, las cartas japonesas, el gradeo, los sobres virtuales… presentados por Charizard.",
+  "▶ Voir la présentation": "▶ Ver la presentación",
 };
