@@ -1,7 +1,7 @@
 // Client navigateur de l'API TCGdex (gratuite, sans clé, CORS ouvert) : https://tcgdex.dev
 
 import { getLang } from './i18n.js';
-import { JP_SETS, isJa, jaId, jaRaw, jpSet } from '../shared/japan.js';
+import { JP_SETS, isJa, jaId, jaRaw, jpExtraCard, jpExtraSet, jpSet } from '../shared/japan.js';
 import { POKEMON, allNames, nameIn, pokemonById } from '../shared/pokedex.js';
 
 // Racine de l'API sans la langue (VITE_TCGDEX_API peut encore finir par /en : on l'enlève).
@@ -82,6 +82,14 @@ export async function listPokemonCards(dexId) {
 /** Extensions japonaises (catalogue à part, identifiants « ja.… »), plus récentes d'abord. */
 export const listJaSets = () => JP_SETS;
 
+/** Extensions japonaises ajoutées à TCGdex depuis la dernière mise à jour du site : ajoutées en tête de liste automatiquement. */
+export async function newJaSets() {
+  const all = await get('/sets', 'ja').catch(() => null);
+  const known = new Set(JP_SETS.map((s) => s.raw));
+  return (all || []).filter((s) => /^[\w.]+$/.test(s.id) && !known.has(s.id) && (s.cardCount?.total ?? 0) > 1)
+    .map((s) => ({ id: jaId(s.id), raw: s.id, name: s.name, releaseDate: null, serie: { id: '', name: '' }, cardCount: s.cardCount, pair: null, lang: 'ja' }));
+}
+
 /** Carte japonaise au format du site : identifiants préfixés, nom du Pokémon dans la langue du site en plus. */
 function jaCard(c) {
   if (!c) return c;
@@ -98,7 +106,7 @@ function jaCard(c) {
 /** Une collection avec ses cartes (id, localId, name, image), traduite quand c'est possible. */
 export async function getSet(id) {
   if (isJa(id)) {
-    const set = await get(`/sets/${encodeURIComponent(jaRaw(id))}`, 'ja');
+    const set = (await get(`/sets/${encodeURIComponent(jaRaw(id))}`, 'ja')) || jpExtraSet(jaRaw(id));
     if (!set) return null;
     return { ...set, ...jpSet(id), cards: (set.cards || []).map((c) => ({ ...c, id: jaId(c.id) })) };
   }
@@ -113,7 +121,7 @@ export async function getSet(id) {
 
 /** Fiche complète d'une carte ; les prix viennent de la version anglaise si la traduction n'en a pas. */
 export async function getCard(id) {
-  if (isJa(id)) return jaCard(await get(`/cards/${encodeURIComponent(jaRaw(id))}`, 'ja'));
+  if (isJa(id)) return jaCard((await get(`/cards/${encodeURIComponent(jaRaw(id))}`, 'ja')) || jpExtraCard(jaRaw(id)));
   const [local, en] = await both(`/cards/${encodeURIComponent(id)}`);
   if (!local) return en;
   return {

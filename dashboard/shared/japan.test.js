@@ -29,3 +29,13 @@ test('images : seulement TCGdex japonais, logo de l’extension équivalente', (
   assert.ok(setLogos(jpSet('SV2a'))[0].includes('/en/sv/sv03.5/logo'));
   assert.deepEqual(setLogos(jpSet('PMCG1')), []);
 });
+
+test('extension japonaise pas encore dans TCGdex : M7 depuis jp-extra.json', async () => {
+  const { jpExtraSet, jpExtraCard } = await import('./japan.js');
+  const s = jpExtraSet('M7');
+  assert.equal(s.cards.length, 114);
+  assert.equal(s.cards[56].name, 'メガルカリオZex');
+  assert.equal(jpExtraCard('M7-114').rarity, 'Mega Hyper Rare');
+  assert.equal(jpSet('M7').pair, 'me07');
+  assert.equal(jpExtraSet('SV2a'), null);
+});

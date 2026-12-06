@@ -18,6 +18,8 @@ async function fetchCard(id: string): Promise<SetCardDoc | null> {
   const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), LIVE_TIMEOUT);
   try {
     const r = await fetch(`${TCGDEX}/${ja ? 'ja' : 'en'}/cards/${encodeURIComponent(raw)}`, { signal: ctrl.signal, headers: { 'User-Agent': 'DresseurCapital (+https://github.com/sleepy-clemzer/PokeInvest)' } });
+    // carte inconnue de TCGdex (extension japonaise trop récente) : on note qu'on a vérifié aujourd'hui
+    if (r.status === 404) return { _id: id, set: setOfCard(id), name: '', rarity: 'None', updated: new Date().toISOString().slice(0, 10) };
     if (!r.ok) return null;
     const c: any = await r.json();
     const cm = c?.pricing?.cardmarket ?? {};
