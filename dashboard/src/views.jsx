@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getSet, listJaSets, listSets, matchSets, searchCards } from './tcgdex.js';
+import { getSet, listJaSets, listSets, matchSets, newJaSets, searchCards } from './tcgdex.js';
 import { cardImages, setLogos } from '../shared/images.js';
 import { CardTile, ErrorMsg, Img, Loading, SetTile, eur } from './components.jsx';
 import { fmtDate, fmtInt, t, useLang } from './i18n.js';
@@ -104,7 +104,9 @@ export function CollectionsView({ onOpenSet }) {
   const [catalog, setCatalog] = useState(readCatalog);
   const [filter, setFilter] = useState('');
   const pick = (c) => { setCatalog(c); try { localStorage.setItem(CATALOG_KEY, c); } catch { /* navigation privée */ } };
-  const sets = useMemo(() => (catalog === 'ja' ? jaSets(intl) : intl), [catalog, intl]);
+  const [fresh, setFresh] = useState([]);
+  useEffect(() => { if (catalog === 'ja') newJaSets().then(setFresh).catch(() => {}); }, [catalog]);
+  const sets = useMemo(() => (catalog === 'ja' ? [...fresh, ...jaSets(intl)] : intl), [catalog, intl, fresh]);
   const shown = useMemo(() => (sets ? matchSets(sets, filter) : []), [sets, filter]);
 
   if (error) return <ErrorMsg error={error} />;

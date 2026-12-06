@@ -1,6 +1,7 @@
 {
 "_source": "Source : api.tcgdex.net/v2/ja (liste des extensions japonaises avec cartes). « pair » = extension internationale qui reprend les mêmes cartes (sources : Bulbapedia, PokeBeach).",
 "sets": [
+{"id": "M7", "name": "ハドウシーカー", "releaseDate": "2026-11-27", "serie": "M", "official": 78, "total": 114, "pair": "me07"},
 {"id": "MF", "name": "30th CELEBRATION プレミアムデッキセット エーフィ・ブラッキー", "releaseDate": "2026-09-16", "serie": "M", "official": 40, "total": 49},
 {"id": "M6a", "name": "30th CELEBRATION", "releaseDate": "2026-09-16", "serie": "M", "official": 103, "total": 176, "pair": "30th"},
 {"id": "M6", "name": "ストームエメラルダ", "releaseDate": "2026-07-31", "serie": "M", "official": 76, "total": 113, "pair": "me06"},
