@@ -35,7 +35,7 @@ export default function DailyQuiz({ backend, onOpen, onProfile }) {
     } catch (e) { setFlash(e.message); } finally { setBusy(false); }
   }, []);
 
-  if (backend.mode !== 'api') return <p className="muted state">{t('Le défi du jour a besoin du serveur PokeInvest (mode en ligne).')}</p>;
+  if (backend.mode !== 'api') return <p className="muted state">{t('Le défi du jour a besoin du serveur Dresseur Capital (mode en ligne).')}</p>;
   if (!backend.loggedIn) {
     return (
       <div className="gate card-box">

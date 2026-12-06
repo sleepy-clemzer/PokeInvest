@@ -129,7 +129,7 @@ export default function TrainerSetup({ user, initial, onDone, onLater }) {
             <p className="dialog">
               {t('C’est parti ! {name} et toi formez une sacrée équipe de type {type}.', { name: nameIn(pokemonById(pokemon), getLang()), type: typeName(type) })}
             </p>
-            <div className="actions center"><button type="button" className="btn btn-primary" onClick={onDone} autoFocus>{t('Explorer PokeInvest')}</button></div>
+            <div className="actions center"><button type="button" className="btn btn-primary" onClick={onDone} autoFocus>{t('Explorer Dresseur Capital')}</button></div>
           </div>
         )}
       </div>

@@ -7,7 +7,7 @@
   <groupId>fr.pokeinvest</groupId>
   <artifactId>collector</artifactId>
   <version>0.1.0</version>
-  <name>PokeInvest collector</name>
+  <name>Dresseur Capital collector</name>
   <description>Collecte quotidienne des prix Pokémon TCG (TCGdex) vers data/prices.csv</description>
 
   <properties>

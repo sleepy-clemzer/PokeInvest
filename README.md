@@ -1,8 +1,8 @@
-# PokeInvest
+# Dresseur Capital
 
 **Le Pokédex du collectionneur-investisseur Pokémon TCG.**
 
-PokeInvest rassemble au même endroit tout ce qu'il faut savoir avant d'acheter une carte Pokémon :
+Dresseur Capital rassemble au même endroit tout ce qu'il faut savoir avant d'acheter une carte Pokémon :
 son prix réel et son évolution, ce qu'elle a de chances de sortir d'un booster, et si c'est un bon moment pour l'acheter.
 Le site ne vend rien. Il t'aide à décider, puis il t'envoie chez les vendeurs (Cardmarket, eBay, TCGplayer).
 
@@ -13,7 +13,7 @@ Le site ne vend rien. Il t'aide à décider, puis il t'envoie chez les vendeurs 
 ## Pourquoi ce site ?
 
 Le marché des cartes Pokémon bouge vite, et l'information est éparpillée : les prix sont sur Cardmarket,
-les taux de drop dans des articles de blog, l'historique nulle part. PokeInvest répond à trois questions simples :
+les taux de drop dans des articles de blog, l'historique nulle part. Dresseur Capital répond à trois questions simples :
 
 1. **Combien vaut ma carte, et est-ce que ça monte ?** Suivi quotidien des prix, courbes et alertes.
 2. **Qu'est-ce que je devrais acheter avec mon budget ?** Recommandations classées et expliquées.
@@ -87,7 +87,7 @@ GitHub Actions (jobs Java, chaque nuit)            │
 - **Logique partagée** front / API (`dashboard/shared`) : moteur Investir, taux de drop, quiz, Pokédex, testée avec `node:test`.
 - **Jobs Java 21** (`collector/`) : collecte, alertes et scan du marché. `dashboard/scripts/sync.ts` fait
   l'aller-retour entre MongoDB et les fichiers que lisent les jobs.
-- **Vidéo de présentation** : `public/trailer.mp4` (720p, 38 s, ~6 Mo) et `public/trailer-poster.jpg`, ouvertes par le bouton ▶ de l'en-tête et par la carte d'accueil des visiteurs non connectés (chargement au clic seulement).
+- **Vidéo de présentation** : `public/trailer.mp4` (720p, 54 s, ~8 Mo) et `public/trailer-poster.jpg`, ouvertes par le bouton ▶ de l'en-tête et par la carte d'accueil des visiteurs non connectés (chargement au clic seulement).
 - **Audience** : Vercel Web Analytics (sans cookie, pas de bandeau de consentement), visible dans le tableau de bord Vercel → projet → onglet Analytics.
 - **MongoDB** : `cards`, `history`, `watchlist`, `users`, `alerts`, `meta`, `setcards`, `quizdays`, `quiz`, `owned` (classeur), `settotals`, `trades`, `push`, `graded`, `sealed`.
 

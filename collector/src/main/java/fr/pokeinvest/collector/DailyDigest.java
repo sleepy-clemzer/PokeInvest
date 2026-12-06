@@ -18,7 +18,7 @@ public final class DailyDigest {
      * @param byTrainer nom du dresseur → ses alertes du jour (clé vide : alertes communes, sans nom)
      */
     public static String message(LocalDate day, Map<String, List<AlertEngine.Alert>> byTrainer, Optional<MarketMood> mood) {
-        StringBuilder sb = new StringBuilder("**📟 PokeInvest — bilan du ").append(day.format(FR)).append("**");
+        StringBuilder sb = new StringBuilder("**📟 Dresseur Capital — bilan du ").append(day.format(FR)).append("**");
         mood.ifPresent(m -> sb.append("\nMarché ").append(m.label()).append(" : ▲ ").append(m.up())
                 .append(" en hausse · ● ").append(m.flat()).append(" stables · ▼ ").append(m.down()).append(" en baisse"));
 

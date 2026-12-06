@@ -63,5 +63,5 @@ test('série et partage', () => {
   assert.equal(streak(['2026-12-04', '2026-12-06'], '2026-12-07'), 1);
   assert.equal(streak([], '2026-12-07'), 0);
   assert.equal(dayNumber('2026-12-05'), 1);
-  assert.equal(shareText('2026-12-06', [100, 50, 10, 0], 160), 'PokeInvest #2 · 160/400\n🟩🟨🟧🟥');
+  assert.equal(shareText('2026-12-06', [100, 50, 10, 0], 160), 'Dresseur Capital #2 · 160/400\n🟩🟨🟧🟥');
 });

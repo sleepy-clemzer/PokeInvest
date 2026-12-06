@@ -32,7 +32,7 @@ export function toIcs(r, lang = 'fr', url = '') {
   const esc = (s) => String(s).replace(/[\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
   const name = releaseName(r, lang);
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PokeInvest//Sorties//FR', 'CALSCALE:GREGORIAN',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dresseur Capital//Sorties//FR', 'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
     `UID:${r.id}-${r.date}@pokeinvest`,
     `DTSTAMP:${day(r.date)}T000000Z`,

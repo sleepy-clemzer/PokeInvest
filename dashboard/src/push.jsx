@@ -61,9 +61,9 @@ export function PushToggle() {
 
   const msg = {
     unsupported: t('Ton navigateur ne gère pas les notifications.'),
-    'ios-install': t('Sur iPhone : installe d’abord PokeInvest sur l’écran d’accueil (Safari → Partager → « Sur l’écran d’accueil »), puis ouvre l’appli pour activer le rappel.'),
+    'ios-install': t('Sur iPhone : installe d’abord Dresseur Capital sur l’écran d’accueil (Safari → Partager → « Sur l’écran d’accueil »), puis ouvre l’appli pour activer le rappel.'),
     'no-key': t('Les notifications ne sont pas encore configurées sur le serveur.'),
-    denied: t('Notifications bloquées : autorise-les pour PokeInvest dans les réglages du téléphone ou du navigateur.'),
+    denied: t('Notifications bloquées : autorise-les pour Dresseur Capital dans les réglages du téléphone ou du navigateur.'),
   }[state];
 
   return (

@@ -1,4 +1,4 @@
-// Vidéo de présentation (38 s) : bouton dans l'en-tête, carte sur l'accueil pour les visiteurs non connectés.
+// Vidéo de présentation (54 s) : bouton dans l'en-tête, carte sur l'accueil pour les visiteurs non connectés.
 // La vidéo n'est téléchargée qu'au clic (preload="none"), pour ne pas alourdir le site.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -20,7 +20,7 @@ export function TrailerModal({ onClose }) {
     return () => { document.body.classList.remove('modal-open'); window.removeEventListener('keydown', onKey); };
   }, [onClose]);
   return createPortal(
-    <div className="modal-backdrop trailer-backdrop" role="dialog" aria-modal="true" aria-label={t('Présentation de PokeInvest')}
+    <div className="modal-backdrop trailer-backdrop" role="dialog" aria-modal="true" aria-label={t('Présentation de Dresseur Capital')}
          onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="trailer-box">
         <button ref={closeRef} type="button" className="trailer-close" onClick={onClose} aria-label={t('Fermer')}>×</button>
@@ -38,7 +38,7 @@ export function TrailerButton() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="help-btn" onClick={() => setOpen(true)} title={t('Voir la présentation (38 s)')} aria-label={t('Voir la présentation (38 s)')}>▶</button>
+      <button type="button" className="help-btn" onClick={() => setOpen(true)} title={t('Voir la présentation (1 min)')} aria-label={t('Voir la présentation (1 min)')}>▶</button>
       {open && <TrailerModal onClose={() => setOpen(false)} />}
     </>
   );
@@ -53,12 +53,12 @@ export function TrailerCard() {
   const hide = () => { try { localStorage.setItem(KEY, '1'); } catch { /* navigation privée */ } setHidden(true); };
   return (
     <aside className="trailer-card card-box">
-      <button type="button" className="trailer-thumb" onClick={() => setOpen(true)} aria-label={t('Voir la présentation (38 s)')}>
+      <button type="button" className="trailer-thumb" onClick={() => setOpen(true)} aria-label={t('Voir la présentation (1 min)')}>
         <img src={POSTER} alt="" loading="lazy" />
         <span className="trailer-play" aria-hidden="true">▶</span>
       </button>
       <div className="trailer-text">
-        <p className="trailer-title">{t('Découvre PokeInvest en 38 secondes')}</p>
+        <p className="trailer-title">{t('Découvre Dresseur Capital en 1 minute')}</p>
         <p className="muted small">{t('Ton classeur, la valeur de tes cartes, les cartes japonaises, le grading, les boosters virtuels… présentés par Dracaufeu.')}</p>
         <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>{t('▶ Voir la présentation')}</button>
       </div>
