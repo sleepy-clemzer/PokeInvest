@@ -144,7 +144,13 @@ export async function collectSealed(db: Db, f: Fetch, env: Record<string, string
   if (env.PPT_API_KEY) out.tcgplayer = await refreshTcgplayer(db, f, env.PPT_API_KEY, sets, Number(env.SEALED_CREDITS || 50));
   else out.tcgplayer = 'PPT_API_KEY absente';
   if (env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET) {
-    out.ebay = await refreshEbay(db, f, await ebayToken(f, env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET), sets, usdEur);
+    try {
+      out.ebay = await refreshEbay(db, f, await ebayToken(f, env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET), sets, usdEur);
+    } catch (e) {
+      // clés refusées (401) ou API indisponible : on garde les prix TCGplayer
+      out.ebay = `eBay indisponible : ${(e as Error).message}`;
+      console.error(out.ebay);
+    }
   } else out.ebay = 'EBAY_CLIENT_ID / EBAY_CLIENT_SECRET absentes';
   await db.collection(C.meta).updateOne({ _id: 'sealed' } as any, { $set: { at: new Date().toISOString() } }, { upsert: true });
   return out;

@@ -86,7 +86,12 @@ export const listJaSets = () => JP_SETS;
 export async function newJaSets() {
   const all = await get('/sets', 'ja').catch(() => null);
   const known = new Set(JP_SETS.map((s) => s.raw));
-  return (all || []).filter((s) => /^[\w.]+$/.test(s.id) && !known.has(s.id) && (s.cardCount?.total ?? 0) > 1)
+  // TCGdex liste aussi de vieux sets (ADV, PCG…) absents de notre catalogue : on ne garde que les sets
+  // de la série en cours (même préfixe que la dernière sortie, ex. « M8 » après « M7 »).
+  const latest = [...JP_SETS].sort((a, b) => String(b.releaseDate).localeCompare(String(a.releaseDate)))[0];
+  const head = latest?.raw.match(/^[A-Za-z]+/)?.[0];
+  const current = head ? new RegExp(`^${head}\\d`) : /^$/;
+  return (all || []).filter((s) => current.test(s.id) && !known.has(s.id) && (s.cardCount?.total ?? 0) > 1)
     .map((s) => ({ id: jaId(s.id), raw: s.id, name: s.name, releaseDate: null, serie: { id: '', name: '' }, cardCount: s.cardCount, pair: null, lang: 'ja' }));
 }
 
