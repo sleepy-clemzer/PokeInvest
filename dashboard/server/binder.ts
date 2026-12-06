@@ -7,6 +7,46 @@ import { valueHistory, valueSummary } from '../shared/collection.js';
 import * as repo from './repo.js';
 
 const MAX_TOGGLE = 500;
+const LIVE_MAX = 40;          // cartes dont on va chercher le prix tout de suite, par ajout
+const LIVE_TIMEOUT = 3500;    // ms par carte
+const TCGDEX = process.env.TCGDEX_API || 'https://api.tcgdex.net/v2';
+
+/** Prix Cardmarket d'une carte, directement chez TCGdex (cartes japonaises « ja.… » : catalogue /ja). */
+async function fetchCard(id: string): Promise<SetCardDoc | null> {
+  const ja = id.startsWith('ja.');
+  const raw = ja ? id.slice(3) : id;
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), LIVE_TIMEOUT);
+  try {
+    const r = await fetch(`${TCGDEX}/${ja ? 'ja' : 'en'}/cards/${encodeURIComponent(raw)}`, { signal: ctrl.signal, headers: { 'User-Agent': 'DresseurCapital (+https://github.com/sleepy-clemzer/PokeInvest)' } });
+    if (!r.ok) return null;
+    const c: any = await r.json();
+    const cm = c?.pricing?.cardmarket ?? {};
+    const trend = [cm.trend, cm.avg, cm.avg7, cm.avg30].find((v) => typeof v === 'number' && v > 0);
+    return {
+      _id: id, set: setOfCard(id), name: String(c?.name ?? ''), localId: c?.localId ?? undefined, rarity: String(c?.rarity ?? 'None'),
+      ...(c?.image ? { image: String(c.image) } : {}), ...(trend ? { trend: Math.round(trend * 100) / 100 } : {}),
+      updated: new Date().toISOString().slice(0, 10),
+    };
+  } catch { return null; } finally { clearTimeout(timer); }
+}
+
+/** Ajout au classeur : va chercher tout de suite le prix des cartes qu'on ne connaît pas encore (sans attendre le scan de nuit). */
+export async function livePrices(db: Db, cards: string[]): Promise<Record<string, number>> {
+  const known = await prices(db, { ids: cards });
+  const today = new Date().toISOString().slice(0, 10);
+  const todo0 = cards.filter((c) => !known.has(c));
+  if (!todo0.length) return {};
+  // déjà vérifiées aujourd'hui (même sans prix) : on ne redemande pas
+  const checked = new Set((await db.collection<SetCardDoc>(C.setcards).find({ _id: { $in: todo0 }, updated: today }, { projection: { _id: 1 } }).toArray()).map((d) => d._id));
+  const todo = todo0.filter((c) => !checked.has(c)).slice(0, LIVE_MAX);
+  const found: SetCardDoc[] = [];
+  for (let i = 0; i < todo.length; i += 10) {
+    const part = await Promise.all(todo.slice(i, i + 10).map(fetchCard));
+    for (const d of part) if (d) found.push(d);
+  }
+  if (found.length) await repo.upsertSetCards(db, found);
+  return Object.fromEntries(found.filter((d) => d.trend).map((d) => [d._id, d.trend as number]));
+}
 
 /** Prix connus (tendance Cardmarket) : toutes les cartes des extensions « taux de drop », et toutes celles à 10 € ou plus. */
 export async function prices(db: Db, filter: { set?: string; ids?: string[] }) {
@@ -52,6 +92,9 @@ export async function ofSet(db: Db, user: string, set: string) {
   // exemplaires dont la version ou la cote change le prix
   const copies = Object.fromEntries(owned.filter((o) => o.variant || o.price != null || o.priceAuto != null)
     .map((o) => [o.card, { lang: o.lang ?? null, variant: o.variant ?? null, price: o.price ?? null, priceAuto: o.priceAuto ?? null }]));
+  // cartes cochées avant que leur prix soit connu : on le cherche maintenant (une fois par jour au plus)
+  const unpriced = owned.map((o) => o.card).filter((c) => !price.has(c));
+  if (unpriced.length) for (const [id, v] of Object.entries(await livePrices(db, unpriced).catch(() => ({})))) price.set(id, v);
   return { set, owned: owned.map((o) => o.card), prices: Object.fromEntries(price), copies };
 }
 
@@ -93,7 +136,8 @@ export async function toggle(db: Db, user: string, body: any) {
   if (Number.isInteger(total) && total > 0 && total < 2000 && cards.every((c) => setOfCard(c) === set)) {
     await db.collection<{ _id: string; total: number }>(C.settotals).updateOne({ _id: set }, { $max: { total } }, { upsert: true });
   }
-  return { ok: true, count: await col.countDocuments({ user }) };
+  const fresh = body?.owned === false ? {} : await livePrices(db, cards).catch(() => ({}));
+  return { ok: true, count: await col.countDocuments({ user }), prices: fresh };
 }
 
 const money = (v: unknown) => (v == null || v === '' ? null : Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) < 10_000_000 ? Math.round(Number(v) * 100) / 100 : NaN);

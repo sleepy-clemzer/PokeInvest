@@ -947,6 +947,7 @@ export const EN = {
   "Découvre Dresseur Capital en 1 minute": "Discover Dresseur Capital in 1 minute",
   "Ton classeur, la valeur de tes cartes, les cartes japonaises, le grading, les boosters virtuels… présentés par Dracaufeu.": "Your binder, your cards' value, Japanese cards, grading, virtual boosters… presented by Charizard.",
   "▶ Voir la présentation": "▶ Watch the trailer",
+  "NOUVEAU DRESSEUR ?": "NEW TRAINER?",
 };
 
 export const ES = {
@@ -1682,4 +1683,5 @@ export const ES = {
   "Découvre Dresseur Capital en 1 minute": "Descubre Dresseur Capital en 1 minuto",
   "Ton classeur, la valeur de tes cartes, les cartes japonaises, le grading, les boosters virtuels… présentés par Dracaufeu.": "Tu carpeta, el valor de tus cartas, las cartas japonesas, el gradeo, los sobres virtuales… presentados por Charizard.",
   "▶ Voir la présentation": "▶ Ver la presentación",
+  "NOUVEAU DRESSEUR ?": "¿NUEVO ENTRENADOR?",
 };
