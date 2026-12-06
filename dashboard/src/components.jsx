@@ -30,6 +30,8 @@ export function Img({ src, alt, className }) {
   const next = () => setState({ key, i: i + 1 });
   if (i >= list.length) {
     const card = /tile-img|bo-face-img|chase-img|modal-img|cv-thumb/.test(className ?? '');
+    // logo d'extension introuvable : un dos de carte Pokémon
+    if (/set-logo/.test(className ?? '')) return <div className={`${className} img-fallback set-back`} aria-hidden="true"><span className="ball" /></div>;
     return (
       <div className={`${className} img-fallback${card ? ' card-fallback' : ''}`} aria-hidden="true">
         {card ? <><span className="ball" /><small>{t('Image bientôt disponible')}</small></> : '?'}
