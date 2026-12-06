@@ -27,6 +27,7 @@ export const JP_SETS = JP.sets.map((s) => ({
   serie: { id: s.serie, name: SERIES[s.serie] || s.serie },
   cardCount: { official: s.official, total: s.total },
   pair: s.pair ?? null,
+  logoOf: s.logoOf ?? null, // extension internationale dont on emprunte seulement le logo (équivalence approximative)
   lang: 'ja',
 }));
 
