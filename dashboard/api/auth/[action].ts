@@ -17,6 +17,15 @@ export default handler({
   GET: async (req, res) => {
     const action = param(req, 'action');
     if (action === 'login') {
+      // le cookie « state » est lié au domaine : on démarre toujours la connexion sur l'adresse officielle (APP_URL),
+      // sinon un visiteur arrivé par une autre adresse du site revient de Discord sans ce cookie
+      const canonical = process.env.APP_URL ? new URL(process.env.APP_URL).host : null;
+      const host = (req.headers['x-forwarded-host'] as string) || req.headers.host;
+      if (canonical && host && host !== canonical) {
+        res.statusCode = 302;
+        res.setHeader('Location', `${appUrl(req)}/api/auth/login`);
+        return void res.end();
+      }
       const state = newState();
       setCookie(res, STATE_COOKIE, state, 600);
       res.statusCode = 302;
