@@ -28,7 +28,7 @@ class DailyDigestTest {
         by.put("@everyone", List.of(new AlertEngine.Alert(D, "sv03.5-199", "Dracaufeu ex", AlertEngine.Type.SEUIL,
                 new BigDecimal("280"), new BigDecimal("290"), null)));
         String msg = DailyDigest.message(D, by, Optional.of(new MarketMood(10, 5, 3)));
-        assertTrue(msg.startsWith("**📟 PokeInvest — bilan du 05/12/2026**"));
+        assertTrue(msg.startsWith("**📟 Dresseur Capital — bilan du 05/12/2026**"));
         assertTrue(msg.contains("Marché plutôt à la hausse : ▲ 10 en hausse"));
         assertTrue(msg.contains("**Clem**\n• 📉 Noctali VMAX (swsh7-215)"));
         assertFalse(msg.contains("**Max**"), "pas de section vide");

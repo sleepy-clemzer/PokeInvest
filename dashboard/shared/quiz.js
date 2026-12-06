@@ -128,5 +128,5 @@ export function streak(dates, today) {
 export const scoreEmoji = (s) => (s >= 80 ? '🟩' : s >= 40 ? '🟨' : s > 0 ? '🟧' : '🟥');
 
 export function shareText(date, scores, total) {
-  return `PokeInvest #${dayNumber(date)} · ${total}/${scores.length * 100}\n${scores.map(scoreEmoji).join('')}`;
+  return `Dresseur Capital #${dayNumber(date)} · ${total}/${scores.length * 100}\n${scores.map(scoreEmoji).join('')}`;
 }

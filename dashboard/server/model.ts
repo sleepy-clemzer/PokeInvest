@@ -1,4 +1,4 @@
-// Schéma MongoDB de PokeInvest et transformations pures (sans accès à la base), testées sans Mongo.
+// Schéma MongoDB de Dresseur Capital et transformations pures (sans accès à la base), testées sans Mongo.
 
 export const COLLECTIONS = {
   cards: 'cards', // une fiche par carte du marché (≥ 10 €), prix du jour

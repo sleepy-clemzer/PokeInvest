@@ -1,4 +1,4 @@
-// Service worker de PokeInvest : ouverture rapide (fichiers du site en cache) et notifications du Défi du jour.
+// Service worker de Dresseur Capital : ouverture rapide (fichiers du site en cache) et notifications du Défi du jour.
 const CACHE = 'pokeinvest-v1';
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
-  event.waitUntil(self.registration.showNotification(data.title || 'PokeInvest', {
+  event.waitUntil(self.registration.showNotification(data.title || 'Dresseur Capital', {
     body: data.body || '',
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-192.png',

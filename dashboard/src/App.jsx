@@ -125,7 +125,7 @@ export default function App() {
           <button type="button" className="brand" onClick={() => goTab('watchlist')}>
             <span className="dex-lens" aria-hidden="true" />
             <span className="dex-leds" aria-hidden="true"><i /><i /><i /></span>
-            <span className="brand-name">PokeInvest</span>
+            <span className="brand-name">Dresseur Capital</span>
           </button>
           <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); setQuery(input.trim()); }}>
             <input type="search" value={input} onChange={(e) => setInput(e.target.value)}
@@ -145,9 +145,11 @@ export default function App() {
             <a className="btn btn-discord" href={LOGIN_URL}>{t('Se connecter')}</a>
           ))}
           <ThemeToggle />
-          <TrailerButton />
-          <button type="button" className="help-btn" data-tour="help" onClick={() => startTour({ loggedIn: Boolean(user) })}
-                  title={t('Visite guidée')} aria-label={t('Visite guidée')}>?</button>
+          <div className="help-group">
+            <TrailerButton />
+            <button type="button" className="help-btn" data-tour="help" onClick={() => startTour({ loggedIn: Boolean(user) })}
+                    title={t('Visite guidée')} aria-label={t('Visite guidée')}>?</button>
+          </div>
           <div className="langs" role="group" aria-label={t('Langue')}>
             {Object.entries(LANGS).map(([k, l]) => (
               <button key={k} type="button" className={lang === k ? 'on' : ''} aria-pressed={lang === k} title={l.name}
@@ -249,7 +251,7 @@ function LoginGate() {
   return (
     <div className="gate card-box">
       <h2>{t("Bienvenue, Dresseur !")}</h2>
-      <p className="muted">{t('Connecte-toi avec Discord : chacun a sa propre watchlist, privée. PokeInvest ne reçoit que ton pseudo et ton avatar.')}</p>
+      <p className="muted">{t('Connecte-toi avec Discord : chacun a sa propre watchlist, privée. Dresseur Capital ne reçoit que ton pseudo et ton avatar.')}</p>
       <a className="btn btn-discord" href={LOGIN_URL}>{t('Se connecter avec Discord')}</a>
       <p className="muted small">{t('Les onglets Collections, Investir et Taux de drop restent accessibles sans compte.')}</p>
     </div>

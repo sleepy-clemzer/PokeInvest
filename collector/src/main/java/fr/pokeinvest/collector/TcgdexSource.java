@@ -52,7 +52,7 @@ public final class TcgdexSource implements PriceSource {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url(cardId)))
                 .timeout(Duration.ofSeconds(20))
                 .header("Accept", "application/json")
-                .header("User-Agent", "PokeInvest-collector (+https://github.com/sleepy-clemzer/PokeInvest)")
+                .header("User-Agent", "DresseurCapital-collector (+https://github.com/sleepy-clemzer/PokeInvest)")
                 .GET()
                 .build();
 

@@ -22,7 +22,7 @@ function FlipCard({ pull, flipped, onClick }) {
     <button type="button" className={`bo-card holo${flipped ? ' flipped' : ''}${hit ? ' is-hit' : ''}${pull.slot === 'reverse' ? ' is-reverse' : ''}`}
             onClick={onClick} {...tilt} aria-label={flipped ? (pull.card.name ?? '') : t('Retourner la carte')}>
       <span className="bo-inner">
-        <span className="bo-back" aria-hidden="true"><span className="ball ball-lg" /><span className="bo-back-name">PokeInvest</span></span>
+        <span className="bo-back" aria-hidden="true"><span className="ball ball-lg" /><span className="bo-back-name">Dresseur Capital</span></span>
         <span className="bo-front"><CardFace pull={pull} quality={hit ? 'high' : 'low'} /></span>
       </span>
       {hit && flipped && <span className="bo-sparkles" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</span>}

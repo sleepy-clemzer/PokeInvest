@@ -781,7 +781,7 @@ footer { line-height: 1.7; }
   .topbar .account, .topbar > .topbar-inner > .btn-discord { grid-area: account; }
   .topbar .search { grid-area: search; }
   .topbar .themes { grid-area: themes; }
-  .topbar .help-btn { grid-area: help; justify-self: start; }
+  .topbar .help-group { grid-area: help; justify-self: start; }
   .topbar .langs { grid-area: langs; }
   .driver-popover.pi-tour { max-width: calc(100vw - 24px); }
 }
@@ -1116,3 +1116,5 @@ body:has(.region-scene) main.page > footer { position: relative; padding: 10px 1
 .trailer-title { font-family: var(--font-title, inherit); font-weight: 700; font-size: 1.15rem; margin-bottom: 4px; }
 .trailer-text .btn { margin-top: 10px; }
 @media (max-width: 640px) { .trailer-card { flex-direction: column; align-items: stretch; padding-right: 14px; } .trailer-thumb { flex-basis: auto; } .trailer-close { top: 6px; right: 6px; } }
+
+.help-group { display: flex; gap: 8px; align-items: center; }

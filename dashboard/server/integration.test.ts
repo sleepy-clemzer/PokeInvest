@@ -192,7 +192,7 @@ test('défi du jour : questions figées, correction serveur, une partie par jour
   assert.equal((await play({ index: 1, action: 'price', price: 5 })).status, 409, 'une seule réponse par question');
   assert.equal(last.body.done, true);
   assert.equal(last.body.total, 60 + 5 * 100);
-  assert.match(last.body.share, /^PokeInvest #\d+ · 560\/1000\n/);
+  assert.match(last.body.share, /^Dresseur Capital #\d+ · 560\/1000\n/);
   assert.equal(last.body.streak, 1);
 
   const lb = await call('../api/quiz/[action].js', 'GET', { query: { action: 'leaderboard', period: 'week' }, user: 'discord:9' });

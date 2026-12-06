@@ -42,7 +42,7 @@ public final class HttpJsonFetcher implements JsonFetcher {
                 HttpResponse<String> res = http.send(HttpRequest.newBuilder(URI.create(baseUrl + path))
                         .timeout(Duration.ofSeconds(20))
                         .header("Accept", "application/json")
-                        .header("User-Agent", "PokeInvest-market-scan (+https://github.com/sleepy-clemzer/PokeInvest)")
+                        .header("User-Agent", "DresseurCapital-market-scan (+https://github.com/sleepy-clemzer/PokeInvest)")
                         .GET().build(), HttpResponse.BodyHandlers.ofString());
                 int s = res.statusCode();
                 if (s == 404) {
