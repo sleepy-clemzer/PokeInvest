@@ -95,12 +95,27 @@ export const setKey = (name) => deaccent(String(name).replace(/^[^:]{1,12}:\s*/,
 export const DEFAULT_TYPES = ['booster', 'bundle', 'etb', 'display', 'upc'];
 
 /** Liens de recherche vers les boutiques, dans l'ordre d'affichage : [[nom, adresse]…] (prix à vérifier sur place). */
-export function shopLinks(setName, type) {
-  const words = SEARCH_WORDS[type] ?? '';
-  const q = encodeURIComponent(`pokemon ${setName} ${words}`.trim());
+// mots-clés anglais : Cardmarket nomme les produits en anglais (« Delta Reign Elite Trainer Box »)
+export const EN_WORDS = {
+  booster: 'booster pack', blister: 'blister', bundle: 'booster bundle', tin: 'tin', etb: 'elite trainer box',
+  'etb-pc': 'pokemon center elite trainer box', display: 'booster box', upc: 'ultra premium collection',
+};
+
+/** Liens précis pour un produit : Cardmarket (nom anglais) et eBay (achat immédiat, neuf). */
+export function productLinks(names, type) {
+  const en = `${names.en || names.fr} ${EN_WORDS[type] ?? ''}`.trim();
+  const fr = encodeURIComponent(`pokemon ${names.fr || names.en} ${SEARCH_WORDS[type] ?? ''}`.trim());
   return [
-    ['Cardmarket', `https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(`${setName} ${words}`.trim())}`],
-    ['eBay', `https://www.ebay.fr/sch/i.html?_nkw=${q}&LH_BIN=1&LH_ItemCondition=1000`],
+    ['Cardmarket', `https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(en)}`],
+    ['eBay', `https://www.ebay.fr/sch/i.html?_nkw=${fr}&LH_BIN=1&LH_ItemCondition=1000`],
+  ];
+}
+
+/** Liens boutiques pour une extension : recherche large « pokemon <extension> » (les moteurs des boutiques
+ *  ne trouvent rien avec une requête trop précise du genre « coffret dresseur d'élite Règne Delta »). */
+export function storeLinks(name) {
+  const q = encodeURIComponent(`pokemon ${name}`.trim());
+  return [
     ['Amazon', `https://www.amazon.fr/s?k=${q}`],
     ['Fnac', `https://www.fnac.com/SearchResult/ResultList.aspx?Search=${q}`],
     ['Micromania', `https://www.micromania.fr/on/demandware.store/Sites-Micromania-Site/fr_FR/Search-Show?q=${q}`],
@@ -108,6 +123,11 @@ export function shopLinks(setName, type) {
     ['Carrefour', `https://www.carrefour.fr/s?q=${q}`],
     ['Philibert', `https://www.philibertnet.com/fr/recherche?search_query=${q}`],
   ];
+}
+
+/** Compatibilité : liens produit + boutiques. */
+export function shopLinks(setName, type) {
+  return [...productLinks({ fr: setName, en: setName }, type), ...storeLinks(setName)];
 }
 
 /** Meilleur prix connu d'une ligne (en €) et sa source. */

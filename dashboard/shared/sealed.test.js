@@ -52,10 +52,20 @@ test('rapprochement des noms et liens', () => {
   assert.equal(setKey('SV: Prismatic Evolutions'), 'prismatic evolutions');
   assert.equal(setKey('Scarlet & Violet—151'), 'scarlet violet 151');
   const l = Object.fromEntries(shopLinks('Nuit Noire', 'etb'));
-  assert.match(l.Amazon, /^https:\/\/www\.amazon\.fr\/s\?k=pokemon%20Nuit%20Noire/);
+  assert.equal(l.Amazon, 'https://www.amazon.fr/s?k=pokemon%20Nuit%20Noire');
   assert.match(l.eBay, /LH_BIN=1/);
   assert.equal(Object.keys(l).length, 8);
   for (const u of Object.values(l)) assert.match(u, /^https:\/\//);
+});
+
+test('liens : Cardmarket en anglais, boutiques en recherche large', async () => {
+  const { productLinks, storeLinks } = await import('./sealed.js');
+  const p = Object.fromEntries(productLinks({ fr: 'Règne Delta', en: 'Delta Reign' }, 'etb'));
+  assert.match(p.Cardmarket, /searchString=Delta%20Reign%20elite%20trainer%20box$/);
+  assert.match(p.eBay, /_nkw=pokemon%20R%C3%A8gne%20Delta%20coffret/);
+  const st = Object.fromEntries(storeLinks('Règne Delta'));
+  assert.equal(Object.keys(st).length, 6);
+  assert.match(st.Micromania, /q=pokemon%20R%C3%A8gne%20Delta$/);
 });
 
 test('meilleur prix', () => {

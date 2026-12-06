@@ -1,7 +1,7 @@
 // Page « Scellé » : benchmark des prix des boosters, ETB, displays, UPC… par extension, sur plusieurs sources.
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
-import { DEFAULT_TYPES, SEALED_TYPES, bestPrice, shopLinks } from '../shared/sealed.js';
+import { SEALED_TYPES, bestPrice, productLinks, storeLinks } from '../shared/sealed.js';
 import { listSets } from './tcgdex.js';
 import { setLogos } from '../shared/images.js';
 import { ErrorMsg, Img, Loading, eur } from './components.jsx';
@@ -10,13 +10,10 @@ import { fmtDate, getLang, t, useLang } from './i18n.js';
 const typeLabel = (type) => t(`sealed.type.${type}`);
 const setName = (s) => (getLang() === 'en' ? s.names.en : s.names.fr || s.names.en);
 const rank = (type) => SEALED_TYPES.indexOf(type);
-/** Lignes d'une extension : les types relevés, plus les types courants sans prix (pour les liens boutiques). */
-const withDefaults = (rows) => {
-  const have = new Set(rows.map((r) => r.type));
-  return [...rows, ...DEFAULT_TYPES.filter((x) => !have.has(x)).map((type) => ({ type, tcgplayer: null, products: [], ebay: null }))]
-    .sort((a, b) => rank(a.type) - rank(b.type));
-};
 const priced = (r) => r.tcgplayer != null || r.ebay?.all || r.ebay?.fr || r.ebay?.en;
+/** Lignes d'une extension : seulement les produits dont on connaît au moins un prix, dans l'ordre habituel. */
+const pricedRows = (rows) => rows.filter(priced).sort((a, b) => rank(a.type) - rank(b.type));
+const SOURCE = { tcgplayer: 'TCGplayer', 'ebay-fr': 'eBay VF', 'ebay-en': 'eBay VA' };
 
 function Price({ value, best, count, title }) {
   if (value == null) return <span className="muted">–</span>;
@@ -27,11 +24,11 @@ function Price({ value, best, count, title }) {
   );
 }
 
-/** Une ligne : un type de produit d'une extension, avec chaque source et les liens boutiques. */
-function Row({ row, set, label }) {
+/** Une ligne : un type de produit d'une extension, le meilleur prix et le détail des sources. */
+function Row({ row, set, label, cols }) {
   const best = bestPrice(row);
-  const links = shopLinks(set.names.fr || set.names.en, row.type);
   const product = row.products?.[0];
+  const links = productLinks(set.names, row.type);
   return (
     <tr>
       <th scope="row">
@@ -40,47 +37,67 @@ function Row({ row, set, label }) {
           <span>{label}{row.products?.length > 1 && <small className="muted"> · {t('{n} versions', { n: row.products.length })}</small>}</span>
         </span>
       </th>
-      <td data-label="TCGplayer">
-        {product?.url ? <a href={product.url} target="_blank" rel="noreferrer"><Price value={row.tcgplayer} best={best?.source === 'tcgplayer'} /></a>
-          : <Price value={row.tcgplayer} best={best?.source === 'tcgplayer'} />}
+      <td data-label={t('Meilleur prix')}>
+        {best ? (() => {
+          const inner = <span className="sealed-best">{eur(best.price)}<small>{SOURCE[best.source]}</small></span>;
+          const url = best.source === 'tcgplayer' ? product?.url : null;
+          return url ? <a href={url} target="_blank" rel="noreferrer" className="plain-link">{inner}</a> : inner;
+        })() : <span className="muted">–</span>}
       </td>
-      <td data-label={t('eBay VF')}>
-        <Price value={row.ebay?.fr?.low} count={row.ebay?.fr?.count} best={best?.source === 'ebay-fr'}
-               title={row.ebay?.fr ? t('Médiane : {m}', { m: eur(row.ebay.fr.median) }) : undefined} />
-      </td>
-      <td data-label={t('eBay VA')}>
-        <Price value={row.ebay?.en?.low} count={row.ebay?.en?.count} best={best?.source === 'ebay-en'}
-               title={row.ebay?.en ? t('Médiane : {m}', { m: eur(row.ebay.en.median) }) : undefined} />
-      </td>
-      <td data-label={t('Moins cher sur eBay')}>
-        {row.ebay?.cheapest?.[0]
-          ? <a href={row.ebay.cheapest[0].url} target="_blank" rel="noreferrer" title={row.ebay.cheapest[0].title}>{eur(row.ebay.cheapest[0].price)}</a>
-          : <span className="muted">–</span>}
-      </td>
-      <td><span className="sealed-links">
-        {links.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer">{name}</a>)}
+      {cols.tcgplayer && (
+        <td data-label="TCGplayer">
+          {product?.url ? <a href={product.url} target="_blank" rel="noreferrer"><Price value={row.tcgplayer} /></a> : <Price value={row.tcgplayer} />}
+        </td>
+      )}
+      {cols.ebay && (
+        <>
+          <td data-label={t('eBay VF')}><Price value={row.ebay?.fr?.low} count={row.ebay?.fr?.count}
+               title={row.ebay?.fr ? t('Médiane : {m}', { m: eur(row.ebay.fr.median) }) : undefined} /></td>
+          <td data-label={t('eBay VA')}><Price value={row.ebay?.en?.low} count={row.ebay?.en?.count}
+               title={row.ebay?.en ? t('Médiane : {m}', { m: eur(row.ebay.en.median) }) : undefined} /></td>
+        </>
+      )}
+      <td data-label={t('Acheter')}><span className="sealed-buy">
+        {row.ebay?.cheapest?.[0] && <a className="chip-link hot" href={row.ebay.cheapest[0].url} target="_blank" rel="noreferrer" title={row.ebay.cheapest[0].title}>{t('Annonce à {p}', { p: eur(row.ebay.cheapest[0].price) })}</a>}
+        {links.map(([name, url]) => <a key={name} className="chip-link" href={url} target="_blank" rel="noreferrer">{name}</a>)}
       </span></td>
     </tr>
   );
 }
 
-function Table({ rows }) {
+function Table({ rows, cols }) {
   return (
     <div className="sealed-table-wrap">
       <table className="sealed-table">
         <thead>
           <tr>
             <th scope="col">{t('Produit')}</th>
-            <th scope="col" title={t('sealed.tcgplayer.help')}>TCGplayer</th>
-            <th scope="col" title={t('sealed.ebay.help')}>{t('eBay VF')}</th>
-            <th scope="col" title={t('sealed.ebay.help')}>{t('eBay VA')}</th>
-            <th scope="col">{t('Moins cher sur eBay')}</th>
-            <th scope="col">{t('Chercher en boutique')}</th>
+            <th scope="col">{t('Meilleur prix')}</th>
+            {cols.tcgplayer && <th scope="col" title={t('sealed.tcgplayer.help')}>TCGplayer</th>}
+            {cols.ebay && <th scope="col" title={t('sealed.ebay.help')}>{t('eBay VF')}</th>}
+            {cols.ebay && <th scope="col" title={t('sealed.ebay.help')}>{t('eBay VA')}</th>}
+            <th scope="col">{t('Acheter')}</th>
           </tr>
         </thead>
         <tbody>{rows}</tbody>
       </table>
     </div>
+  );
+}
+
+/** Colonnes utiles : on n'affiche pas une source sans aucun prix. */
+const columns = (rows) => {
+  const ebay = rows.some((r) => r.ebay?.fr || r.ebay?.en);
+  // une seule source : la colonne « Meilleur prix » suffit
+  return { ebay, tcgplayer: ebay && rows.some((r) => r.tcgplayer != null) };
+};
+
+function Stores({ name }) {
+  return (
+    <p className="sealed-stores small">
+      <span className="muted">{t('Chercher « {s} » en boutique :', { s: name })}</span>
+      {storeLinks(name).map(([n, url]) => <a key={n} className="chip-link" href={url} target="_blank" rel="noreferrer">{n}</a>)}
+    </p>
   );
 }
 
@@ -107,7 +124,7 @@ export default function SealedView({ mode }) {
 
   const set = data?.sets.find((s) => s.id === setId);
   const types = useMemo(() => {
-    const all = new Set([...DEFAULT_TYPES, ...(data?.sets ?? []).flatMap((s) => s.rows.map((r) => r.type))]);
+    const all = new Set((data?.sets ?? []).flatMap((s) => s.rows.filter(priced).map((r) => r.type)));
     return SEALED_TYPES.filter((x) => all.has(x));
   }, [data]);
 
@@ -142,11 +159,12 @@ export default function SealedView({ mode }) {
               {set && (
                 <>
                   <h3>{setName(set)}{set.releaseDate && <small className="muted"> · {t('sortie le {d}', { d: fmtDate(set.releaseDate) })}</small>}</h3>
-                  <Table rows={withDefaults(set.rows).map((r) => <Row key={r.type} row={r} set={set} label={typeLabel(r.type)} />)} />
-                  {(set.tcgplayerAt || set.ebayAt) && <p className="small muted">{t('sealed.dates', {
-                    tp: set.tcgplayerAt ? fmtDate(set.tcgplayerAt) : t('pas encore'),
-                    eb: set.ebayAt ? fmtDate(set.ebayAt) : t('pas encore'),
-                  })}</p>}
+                  {pricedRows(set.rows).length
+                    ? <Table cols={columns(pricedRows(set.rows))} rows={pricedRows(set.rows).map((r) => <Row key={r.type} row={r} set={set} label={typeLabel(r.type)} cols={columns(pricedRows(set.rows))} />)} />
+                    : <p className="card-box small muted">{t('Pas encore de prix relevés pour cette extension : regarde directement en boutique.')}</p>}
+                  <Stores name={setName(set)} />
+                  {set.tcgplayerAt && set.ebayAt && <p className="small muted">{t('sealed.dates', { tp: fmtDate(set.tcgplayerAt), eb: fmtDate(set.ebayAt) })}</p>}
+                  {set.tcgplayerAt && !set.ebayAt && <p className="small muted">{t('Prix TCGplayer du {d}.', { d: fmtDate(set.tcgplayerAt) })}</p>}
                 </>
               )}
             </>
@@ -159,8 +177,13 @@ export default function SealedView({ mode }) {
                   <button key={x} type="button" className={type === x ? 'on' : ''} aria-pressed={type === x} onClick={() => setType(x)}>{typeLabel(x)}</button>
                 ))}
               </div>
-              <Table rows={data.sets.map((s) => ({ s, row: withDefaults(s.rows).find((r) => r.type === type) })).filter((x) => x.row)
-                .map(({ s, row }) => <Row key={s.id} row={row} set={s} label={setName(s)} />)} />
+              {(() => {
+                const list = data.sets.map((s) => ({ s, row: s.rows.find((r) => r.type === type && priced(r)) })).filter((x) => x.row);
+                const cols = columns(list.map((x) => x.row));
+                return list.length
+                  ? <Table cols={cols} rows={list.map(({ s, row }) => <Row key={s.id} row={row} set={s} label={setName(s)} cols={cols} />)} />
+                  : <p className="card-box small muted">{t('Pas encore de prix relevés pour ce produit.')}</p>;
+              })()}
             </>
           )}
         </>

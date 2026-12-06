@@ -1134,3 +1134,13 @@ body:has(.region-scene) main.page > footer { position: relative; padding: 10px 1
 .trailer-hero-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .55); color: #fff; font-size: 20px; cursor: pointer; }
 @media (max-width: 640px) { .trailer-hero { border-radius: 16px; } .trailer-hero-text { padding: 14px 16px 16px; } .trailer-hero-sub, .trailer-hero-kicker { display: none; } .trailer-hero-title { font-size: 1.15rem; } .trailer-play-lg { width: 70px; height: 70px; font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { .trailer-play-lg { animation: none; } .trailer-hero-media:hover img { transform: none; } }
+
+/* Scellé : meilleur prix + liens d'achat compacts */
+.sealed-best { display: inline-flex; flex-direction: column; font-weight: 700; font-size: 1.05rem; color: var(--good, #3fb96b); line-height: 1.1; }
+.sealed-best small { font-size: .7rem; font-weight: 600; color: var(--muted); }
+.sealed-buy, .sealed-stores { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sealed-stores { margin: 10px 0 4px; }
+.chip-link { display: inline-block; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.chip-link:hover { border-color: var(--accent, #e2342c); color: var(--accent, #e2342c); }
+.chip-link.hot { background: var(--accent, #e2342c); border-color: transparent; color: #fff; }
+.plain-link { text-decoration: none; }
