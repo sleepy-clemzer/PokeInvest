@@ -11,6 +11,7 @@ import FocusView from './FocusView.jsx';
 import CalendarView from './CalendarView.jsx';
 import SealedView from './SealedView.jsx';
 import Lore from './Lore.jsx';
+import { TrailerButton, TrailerCard } from './Trailer.jsx';
 import Partner from './Partner.jsx';
 import Celebrate from './Celebrate.jsx';
 import RegionScene from './RegionScene.jsx';
@@ -144,6 +145,7 @@ export default function App() {
             <a className="btn btn-discord" href={LOGIN_URL}>{t('Se connecter')}</a>
           ))}
           <ThemeToggle />
+          <TrailerButton />
           <button type="button" className="help-btn" data-tour="help" onClick={() => startTour({ loggedIn: Boolean(user) })}
                   title={t('Visite guidée')} aria-label={t('Visite guidée')}>?</button>
           <div className="langs" role="group" aria-label={t('Langue')}>
@@ -192,6 +194,7 @@ export default function App() {
         {query && (
           <SearchView query={query} trackedIds={tracked} onOpen={setCardId} onOpenSet={showSet} />
         )}
+        {!query && tab === 'watchlist' && data && !user && <TrailerCard />}
         {!query && tab === 'watchlist' && <Lore />}
         {!query && tab === 'watchlist' && (
           error ? <p className="error state">{t('Impossible de charger la watchlist : {e}', { e: error })}</p>
