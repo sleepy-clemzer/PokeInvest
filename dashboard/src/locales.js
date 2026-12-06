@@ -948,6 +948,13 @@ export const EN = {
   "Ton classeur, la valeur de tes cartes, les cartes japonaises, le grading, les boosters virtuels… présentés par Dracaufeu.": "Your binder, your cards' value, Japanese cards, grading, virtual boosters… presented by Charizard.",
   "▶ Voir la présentation": "▶ Watch the trailer",
   "NOUVEAU DRESSEUR ?": "NEW TRAINER?",
+  "Meilleur prix": "Best price",
+  "Acheter": "Buy",
+  "Annonce à {p}": "Listing at {p}",
+  "Chercher « {s} » en boutique :": "Search “{s}” in shops:",
+  "Pas encore de prix relevés pour cette extension : regarde directement en boutique.": "No prices collected for this set yet: check the shops directly.",
+  "Pas encore de prix relevés pour ce produit.": "No prices collected for this product yet.",
+  "Prix TCGplayer du {d}.": "TCGplayer prices from {d}.",
 };
 
 export const ES = {
@@ -1684,4 +1691,11 @@ export const ES = {
   "Ton classeur, la valeur de tes cartes, les cartes japonaises, le grading, les boosters virtuels… présentés par Dracaufeu.": "Tu carpeta, el valor de tus cartas, las cartas japonesas, el gradeo, los sobres virtuales… presentados por Charizard.",
   "▶ Voir la présentation": "▶ Ver la presentación",
   "NOUVEAU DRESSEUR ?": "¿NUEVO ENTRENADOR?",
+  "Meilleur prix": "Mejor precio",
+  "Acheter": "Comprar",
+  "Annonce à {p}": "Anuncio a {p}",
+  "Chercher « {s} » en boutique :": "Buscar «{s}» en tiendas:",
+  "Pas encore de prix relevés pour cette extension : regarde directement en boutique.": "Aún no hay precios para esta expansión: mira directamente en las tiendas.",
+  "Pas encore de prix relevés pour ce produit.": "Aún no hay precios para este producto.",
+  "Prix TCGplayer du {d}.": "Precios de TCGplayer del {d}.",
 };
