@@ -223,7 +223,8 @@ function useBinderSet(setId, enabled, total, cards, name) {
     flip(!has);
     setError(null);
     try {
-      await binderApi.toggle([cardId], !has, total);
+      const r = await binderApi.toggle([cardId], !has, total);
+      if (r?.prices && Object.keys(r.prices).length) setData((d) => ({ ...d, prices: { ...d.prices, ...r.prices } }));
       if (!has) cheer(new Set([...data.owned, cardId]));
     } catch (e) { flip(has); setError(e); }
   };
@@ -233,7 +234,8 @@ function useBinderSet(setId, enabled, total, cards, name) {
     const before = data.owned;
     setData((d) => { const owned = new Set(d.owned); ids.forEach((id) => (on ? owned.add(id) : owned.delete(id))); return { ...d, owned }; });
     try {
-      await binderApi.toggle(ids, on, total);
+      const r = await binderApi.toggle(ids, on, total);
+      if (r?.prices && Object.keys(r.prices).length) setData((d) => ({ ...d, prices: { ...d.prices, ...r.prices } }));
       if (on) cheer(new Set([...before, ...ids]));
     } catch (e) { setData((d) => ({ ...d, owned: before })); setError(e); }
   };

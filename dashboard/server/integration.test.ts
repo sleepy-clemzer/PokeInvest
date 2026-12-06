@@ -17,6 +17,7 @@ before(async () => {
   if (skip) return;
   process.env.MONGODB_URI = URI;
   process.env.MONGODB_DB = `pokeinvest_test_${process.pid}`;
+  process.env.TCGDEX_API = 'http://127.0.0.1:9/v2'; // pas d'appel réseau vers TCGdex pendant les tests
   process.env.SESSION_SECRET = 'x'.repeat(40);
   const { getDb } = await import('./db.js');
   db = await getDb();

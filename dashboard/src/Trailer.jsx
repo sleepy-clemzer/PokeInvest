@@ -52,18 +52,19 @@ export function TrailerCard() {
   if (hidden) return null;
   const hide = () => { try { localStorage.setItem(KEY, '1'); } catch { /* navigation privée */ } setHidden(true); };
   return (
-    <aside className="trailer-card card-box">
-      <button type="button" className="trailer-thumb" onClick={() => setOpen(true)} aria-label={t('Voir la présentation (1 min)')}>
-        <img src={POSTER} alt="" loading="lazy" />
-        <span className="trailer-play" aria-hidden="true">▶</span>
+    <section className="trailer-hero" aria-label={t('Présentation de Dresseur Capital')}>
+      <button type="button" className="trailer-hero-media" onClick={() => setOpen(true)} aria-label={t('Voir la présentation (1 min)')}>
+        <img src={POSTER} alt="" />
+        <span className="trailer-hero-shade" aria-hidden="true" />
+        <span className="trailer-play trailer-play-lg" aria-hidden="true">▶</span>
+        <span className="trailer-hero-text">
+          <span className="trailer-hero-kicker">{t('NOUVEAU DRESSEUR ?')}</span>
+          <span className="trailer-hero-title">{t('Découvre Dresseur Capital en 1 minute')}</span>
+          <span className="trailer-hero-sub">{t('Ton classeur, la valeur de tes cartes, les cartes japonaises, le grading, les boosters virtuels… présentés par Dracaufeu.')}</span>
+        </span>
       </button>
-      <div className="trailer-text">
-        <p className="trailer-title">{t('Découvre Dresseur Capital en 1 minute')}</p>
-        <p className="muted small">{t('Ton classeur, la valeur de tes cartes, les cartes japonaises, le grading, les boosters virtuels… présentés par Dracaufeu.')}</p>
-        <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>{t('▶ Voir la présentation')}</button>
-      </div>
-      <button type="button" className="lore-close" onClick={hide} aria-label={t('Masquer')} title={t('Masquer')}>×</button>
+      <button type="button" className="trailer-hero-close" onClick={hide} aria-label={t('Masquer')} title={t('Masquer')}>×</button>
       {open && <TrailerModal onClose={() => setOpen(false)} />}
-    </aside>
+    </section>
   );
 }

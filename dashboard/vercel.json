@@ -27,5 +27,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/trainer/[action].ts": {
+      "maxDuration": 30
+    }
+  }
 }
