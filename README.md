@@ -87,6 +87,7 @@ GitHub Actions (jobs Java, chaque nuit)            │
 - **Logique partagée** front / API (`dashboard/shared`) : moteur Investir, taux de drop, quiz, Pokédex, testée avec `node:test`.
 - **Jobs Java 21** (`collector/`) : collecte, alertes et scan du marché. `dashboard/scripts/sync.ts` fait
   l'aller-retour entre MongoDB et les fichiers que lisent les jobs.
+- **Audience** : Vercel Web Analytics (sans cookie, pas de bandeau de consentement), visible dans le tableau de bord Vercel → projet → onglet Analytics.
 - **MongoDB** : `cards`, `history`, `watchlist`, `users`, `alerts`, `meta`, `setcards`, `quizdays`, `quiz`, `owned` (classeur), `settotals`, `trades`, `push`, `graded`, `sealed`.
 
 ### Installer sa propre instance
