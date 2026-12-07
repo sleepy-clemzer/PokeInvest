@@ -5,6 +5,8 @@
 import type { Db } from 'mongodb';
 import { COLLECTIONS as C, type JpPriceDoc } from '../server/model.js';
 import * as repo from '../server/repo.js';
+import { createRequire } from 'node:module';
+const JP: { sets: { id: string; official?: number }[] } = createRequire(import.meta.url)('../shared/jp-sets.json');
 
 const PPT = 'https://www.pokemonpricetracker.com/api/v2';
 const REFRESH_DAYS = 2;   // une carte est re-relevée au plus tous les 2 jours
@@ -56,7 +58,7 @@ export async function refreshJpPrices(db: Db, f: Fetch, key: string, budget: num
   // jamais relevées d'abord, puis les plus anciennes
   const todo = owned.filter((c) => !fresh(known.get(c))).sort((a, b) => String(known.get(a)?.at ?? '').localeCompare(String(known.get(b)?.at ?? '')));
   let spent = 0, done = 0, missing = 0, unknownSet = 0;
-  let sets: Record<string, number> | null = null; let refetched = false;
+  let sets: Record<string, number> | null = null; let refetched = false; const probed = new Set<string>();
   for (const id of todo) {
     if (spent >= budget) break;
     const raw = id.slice(3); const cut = raw.lastIndexOf('-');
@@ -70,6 +72,17 @@ export async function refreshJpPrices(db: Db, f: Fetch, key: string, budget: num
       } else {
         if (!sets) { sets = await pptSets(db, f, key); spent += 1; }
         if (!(code in sets) && !refetched) { sets = await pptSets(db, f, key, true); spent += 1; refetched = true; }
+        if (!(code in sets) && !probed.has(code)) {
+          // set absent de la liste PPT (sets récents) : on le retrouve par une carte « n°/total officiel »
+          probed.add(code);
+          const off = JP.sets.find((x) => x.id.toLowerCase() === code)?.official;
+          const j = await getJson(f, `${PPT}/cards?language=japanese&search=${encodeURIComponent(off ? `${local}/${off}` : local)}&limit=5`, key); spent += 5;
+          const hit = (j.data ?? []).find((c: any) => setCode(String(c.setName ?? '')) === code);
+          if (hit) {
+            sets[code] = hit.setId;
+            await db.collection(C.meta).updateOne({ _id: 'pptJaSets' } as any, { $set: { [`sets.${code}`]: hit.setId } }, { upsert: true });
+          }
+        }
         const setId = sets[code];
         if (!setId) { console.log(`set PPT introuvable pour ${id} (code « ${code} »)`); unknownSet++; continue; }
         {
