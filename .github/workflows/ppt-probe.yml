@@ -1,8 +1,12 @@
 name: Sonde PokemonPriceTracker (japonais)
 
-# Lancement manuel : affiche la forme des réponses PPT pour les cartes japonaises (≈ 5 crédits)
+# Lancement manuel : affiche les sets japonais de PPT et une recherche de carte (quelques crédits)
 on:
   workflow_dispatch:
+    inputs:
+      search:
+        description: Recherche de carte (vide = liste des sets seulement)
+        default: ""
 
 jobs:
   probe:
@@ -14,13 +18,17 @@ jobs:
       - name: Sonde
         env:
           PPT_API_KEY: ${{ secrets.PPT_API_KEY }}
+          SEARCH: ${{ inputs.search }}
         run: |
-          node --input-type=module -e '
+          cat > probe.mjs <<'JS'
           const H = { headers: { Authorization: `Bearer ${process.env.PPT_API_KEY}` } };
-          const B = "https://www.pokemonpricetracker.com/api/v2";
-          const show = (label, j) => console.log(`\n=== ${label}\n` + JSON.stringify(j, null, 1).slice(0, 6000));
-          const r = await fetch(`${B}/sets?language=japanese&sortBy=releaseDate&sortOrder=desc&limit=200`, H);
-          const j = await r.json();
-          console.log("sets:", j.metadata?.total, "keys:", Object.keys(j.data?.[0] ?? {}).join(","));
-          for (const s of j.data ?? []) console.log(JSON.stringify(s).slice(0, 220));
-          }'
+          const B = 'https://www.pokemonpricetracker.com/api/v2';
+          const sets = await (await fetch(`${B}/sets?language=japanese&sortBy=releaseDate&sortOrder=desc&limit=200`, H)).json();
+          console.log('sets:', sets.metadata?.total, 'keys:', Object.keys(sets.data?.[0] ?? {}).join(','));
+          for (const s of sets.data ?? []) console.log(JSON.stringify(s).slice(0, 220));
+          if (process.env.SEARCH) {
+            const c = await (await fetch(`${B}/cards?language=japanese&search=${encodeURIComponent(process.env.SEARCH)}&limit=5`, H)).json();
+            for (const x of c.data ?? []) console.log('CARD', x.setId, x.setName, '|', x.name, '|', x.cardNumber, '|', x.rarity, '|', x.prices?.market, JSON.stringify(x.prices?.variants));
+          }
+          JS
+          node probe.mjs
