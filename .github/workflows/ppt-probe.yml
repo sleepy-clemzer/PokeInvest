@@ -19,11 +19,8 @@ jobs:
           const H = { headers: { Authorization: `Bearer ${process.env.PPT_API_KEY}` } };
           const B = "https://www.pokemonpricetracker.com/api/v2";
           const show = (label, j) => console.log(`\n=== ${label}\n` + JSON.stringify(j, null, 1).slice(0, 6000));
-          for (const u of [
-            `${B}/sets?language=japanese&search=30th&limit=5`,
-            `${B}/cards?language=japanese&search=Lugia&limit=3`,
-          ]) {
-            const r = await fetch(u, H);
-            console.log(u.replace(B, ""), r.status, "credits:", r.headers.get("x-ratelimit-remaining") ?? r.headers.get("x-credits-remaining"));
-            show(u, await r.json().catch(() => null));
+          const r = await fetch(`${B}/sets?language=japanese&sortBy=releaseDate&sortOrder=desc&limit=200`, H);
+          const j = await r.json();
+          console.log("sets:", j.metadata?.total, "keys:", Object.keys(j.data?.[0] ?? {}).join(","));
+          for (const s of j.data ?? []) console.log(JSON.stringify(s).slice(0, 220));
           }'
