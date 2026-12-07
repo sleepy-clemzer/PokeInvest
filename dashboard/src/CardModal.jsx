@@ -89,17 +89,40 @@ function MyVersion({ card, state, onSaved }) {
     }
   }, [card.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!variants.length) return null;
-  const save = async () => {
+  const save = async (clear = false) => {
     setSaving(true); setError(null); setSaved(false);
     try {
       const r = await trainerApi.copy({
         card: card.id, lang: multiLang ? lang : null, variant: chosen ? variant : null,
-        priceAuto: chosen?.eur ?? null, price: price === '' ? null : Number(String(price).replace(',', '.')),
+        priceAuto: chosen?.eur ?? null, price: clear || price === '' ? null : Number(String(price).replace(',', '.')),
       });
+      if (clear) setPrice('');
       onSaved(r); setSaved(true);
     } catch (e) { setError(e); } finally { setSaving(false); }
   };
+  // carte à une seule version : juste « ma cote », pour corriger un prix absent ou qui ne convient pas
+  if (!variants.length) {
+    const market = state.market ?? null;
+    return (
+      <div className="my-version">
+        <p className="my-copy-title">{t('Ma cote')}</p>
+        <label className="field">
+          <span>{market == null
+            ? t('Pas de prix récent pour cette carte : saisis ta cote (€), elle comptera dans la valeur de ton classeur.')
+            : t('Le prix relevé ne te convient pas ? Saisis ta cote (€) : elle remplace le prix automatique dans ton classeur.')}</span>
+          <input className="input" type="number" inputMode="decimal" min="0" step="any" value={price}
+                 placeholder={market != null ? String(Math.round(market)) : '—'}
+                 onChange={(e) => { setPrice(e.target.value); setSaved(false); }} />
+        </label>
+        <div className="actions">
+          <button type="button" className="btn btn-primary" onClick={() => save()} disabled={saving || price === ''}>{t('Enregistrer ma cote')}</button>
+          {copy.price != null && <button type="button" className="btn" onClick={() => save(true)} disabled={saving}>{t('Revenir au prix automatique')}</button>}
+          {saved && <span className="muted small">{t('Enregistré.')}</span>}
+        </div>
+        {error && <p className="hint error">{t('Échec : {e}', { e: error.message })}</p>}
+      </div>
+    );
+  }
   return (
     <div className="my-version">
       <p className="my-copy-title">{t('Ma version')}</p>
@@ -131,7 +154,7 @@ function MyVersion({ card, state, onSaved }) {
                onChange={(e) => { setPrice(e.target.value); setSaved(false); }} />
       </label>
       <div className="actions">
-        <button type="button" className="btn btn-primary" onClick={save} disabled={saving}>{t('Enregistrer ma version')}</button>
+        <button type="button" className="btn btn-primary" onClick={() => save()} disabled={saving}>{t('Enregistrer ma version')}</button>
         {saved && <span className="muted small">{t('Enregistré.')}</span>}
       </div>
       {error && <p className="hint error">{t('Échec : {e}', { e: error.message })}</p>}
@@ -140,7 +163,7 @@ function MyVersion({ card, state, onSaved }) {
 }
 
 /** « Ma carte » : possédée (classeur), en double ou recherchée (échanges entre potes). */
-function MyCopy({ card }) {
+function MyCopy({ card, market = null }) {
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -174,7 +197,7 @@ function MyCopy({ card }) {
           {state.wanted ? '✓ ' : ''}{t('Je la cherche')}
         </button>
       </div>
-      {state.owned && <MyVersion card={card} state={state} onSaved={(copy) => setState((s) => ({ ...s, copy }))} />}
+      {state.owned && <MyVersion card={card} state={{ ...state, market }} onSaved={(copy) => setState((s) => ({ ...s, copy }))} />}
       <p className="muted small">{t('Ton classeur et tes échanges : tes doubles et tes recherches sont visibles par les autres dresseurs pour trouver des échanges.')}</p>
       {error && <p className="hint error">{t('Échec : {e}', { e: error.message })}</p>}
     </div>
@@ -316,7 +339,7 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
               </div>
               {card.lang === 'ja' && <p className="muted small">{t('🇯🇵 Version japonaise. Sur Cardmarket, la fiche mélange les versions japonaise, coréenne et chinoise : filtre la langue « japonais » pour comparer.')}</p>}
               {card.lang !== 'ja' && <Grading key={card.id} card={card} raw={cm?.trend ?? cm?.avg ?? null} backend={backend} />}
-              {backend.loggedIn && <MyCopy card={card} />}
+              {backend.loggedIn && <MyCopy card={card} market={jp?.eur ?? cm?.trend ?? cm?.avg ?? null} />}
               {tracked && backend.canWrite && <WatchEditor entry={entry} backend={backend} onDone={onClose} />}
               {copied === 'saved' && <p className="hint">{t("Carte capturée ! Elle rejoint ta watchlist et ses prix seront relevés chaque nuit.")}</p>}
               {typeof copied === 'string' && copied.startsWith('error:') && <p className="hint error">{t('Échec : {e}', { e: copied.slice(6) })}</p>}
