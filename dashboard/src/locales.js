@@ -955,6 +955,10 @@ export const EN = {
   "Pas encore de prix relevés pour cette extension : regarde directement en boutique.": "No prices collected for this set yet: check the shops directly.",
   "Pas encore de prix relevés pour ce produit.": "No prices collected for this product yet.",
   "Prix TCGplayer du {d}.": "TCGplayer prices from {d}.",
+  "Prix japonais": "Japanese price",
+  "TCGplayer, version japonaise uniquement ({usd})": "TCGplayer, Japanese version only ({usd})",
+  "Cardmarket (toutes langues asiatiques)": "Cardmarket (all Asian languages)",
+  "🇯🇵 Version japonaise. Sur Cardmarket, la fiche mélange les versions japonaise, coréenne et chinoise : filtre la langue « japonais » pour comparer.": "🇯🇵 Japanese version. On Cardmarket the product mixes Japanese, Korean and Chinese copies: filter on “Japanese” to compare.",
 };
 
 export const ES = {
@@ -1698,4 +1702,8 @@ export const ES = {
   "Pas encore de prix relevés pour cette extension : regarde directement en boutique.": "Aún no hay precios para esta expansión: mira directamente en las tiendas.",
   "Pas encore de prix relevés pour ce produit.": "Aún no hay precios para este producto.",
   "Prix TCGplayer du {d}.": "Precios de TCGplayer del {d}.",
+  "Prix japonais": "Precio japonés",
+  "TCGplayer, version japonaise uniquement ({usd})": "TCGplayer, solo versión japonesa ({usd})",
+  "Cardmarket (toutes langues asiatiques)": "Cardmarket (todos los idiomas asiáticos)",
+  "🇯🇵 Version japonaise. Sur Cardmarket, la fiche mélange les versions japonaise, coréenne et chinoise : filtre la langue « japonais » pour comparer.": "🇯🇵 Versión japonesa. En Cardmarket la ficha mezcla las versiones japonesa, coreana y china: filtra por «japonés» para comparar.",
 };

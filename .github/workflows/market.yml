@@ -68,6 +68,15 @@ jobs:
           SEALED_CREDITS: ${{ vars.SEALED_CREDITS || '50' }}
         run: npx tsx scripts/sealed.ts
 
+      - name: Prix des cartes japonaises (TCGplayer JP, cartes des classeurs)
+        if: env.MONGODB_URI != ''
+        working-directory: dashboard
+        continue-on-error: true
+        env:
+          PPT_API_KEY: ${{ secrets.PPT_API_KEY }}
+          JP_CREDITS: ${{ vars.JP_CREDITS || '40' }}
+        run: npx tsx scripts/jp-prices.ts
+
       - name: Commit du scan
         if: env.MONGODB_URI == ''
         run: |
