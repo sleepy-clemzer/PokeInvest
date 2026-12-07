@@ -57,8 +57,10 @@ export async function refreshJpPrices(db: Db, f: Fetch, key: string, budget: num
   const fresh = (d?: JpPriceDoc) => d?.at && (d.eur != null || d.tcgPlayerId) && Date.now() - Date.parse(d.at) < REFRESH_DAYS * 864e5;
   // jamais relevées d'abord (les plus chères en tête, d'après Cardmarket), puis les plus anciennes
   const trend = new Map((await db.collection(C.setcards).find({ _id: { $in: owned } } as any, { projection: { trend: 1 } }).toArray()).map((d: any) => [d._id, d.trend ?? 0]));
+  const hasPrice = (c: string) => (known.get(c)?.eur != null ? 1 : 0);
   const todo = owned.filter((c) => !fresh(known.get(c))).sort((a, b) =>
-    String(known.get(a)?.at ?? '').localeCompare(String(known.get(b)?.at ?? '')) || (trend.get(b) ?? 0) - (trend.get(a) ?? 0));
+    hasPrice(a) - hasPrice(b)
+    || (hasPrice(a) ? String(known.get(a)?.at ?? '').localeCompare(String(known.get(b)?.at ?? '')) : (trend.get(b) ?? 0) - (trend.get(a) ?? 0)));
   let spent = 0, done = 0, missing = 0, unknownSet = 0;
   let sets: Record<string, number> | null = null; let refetched = false; const probed = new Set<string>();
   for (const id of todo) {
