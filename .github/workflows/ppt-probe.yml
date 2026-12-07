@@ -1,0 +1,29 @@
+name: Sonde PokemonPriceTracker (japonais)
+
+# Lancement manuel : affiche la forme des réponses PPT pour les cartes japonaises (≈ 5 crédits)
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sonde
+        env:
+          PPT_API_KEY: ${{ secrets.PPT_API_KEY }}
+        run: |
+          node --input-type=module -e '
+          const H = { headers: { Authorization: `Bearer ${process.env.PPT_API_KEY}` } };
+          const B = "https://www.pokemonpricetracker.com/api/v2";
+          const show = (label, j) => console.log(`\n=== ${label}\n` + JSON.stringify(j, null, 1).slice(0, 6000));
+          for (const u of [
+            `${B}/sets?language=japanese&search=30th&limit=5`,
+            `${B}/cards?language=japanese&search=Lugia&limit=3`,
+          ]) {
+            const r = await fetch(u, H);
+            console.log(u.replace(B, ""), r.status, "credits:", r.headers.get("x-ratelimit-remaining") ?? r.headers.get("x-credits-remaining"));
+            show(u, await r.json().catch(() => null));
+          }'
