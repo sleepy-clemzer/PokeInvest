@@ -55,7 +55,8 @@ export async function refreshJpPrices(db: Db, f: Fetch, pause = PAUSE) {
   const at = new Date().toISOString();
   let sets = 0, cards = 0; const missing: string[] = [];
   for (const s of JP.sets) {
-    const g = byCode.get(s.id.toLowerCase());
+    // « SM5p » chez TCGdex = « SM5+ » chez TCGplayer
+    const c = s.id.toLowerCase(); const g = byCode.get(c) ?? byCode.get(c.replace(/p$/, '+'));
     if (!g) { missing.push(s.id); continue; }
     try {
       const products = await getJson(f, `${BASE}/${g.groupId}/products`); await sleep(pause);
