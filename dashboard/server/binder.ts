@@ -1,6 +1,6 @@
 // Classeur : cartes possédées par chaque dresseur, progression par extension et valeur.
 import type { Db } from 'mongodb';
-import { COLLECTIONS as C, type CardDoc, type OwnedDoc, type SetCardDoc, isCardId, setOfCard } from './model.js';
+import { COLLECTIONS as C, type CardDoc, type JpPriceDoc, type OwnedDoc, type SetCardDoc, isCardId, setOfCard } from './model.js';
 import { HttpError } from './http.js';
 import { copyValue } from '../shared/variants.js';
 import { valueHistory, valueSummary } from '../shared/collection.js';
@@ -60,6 +60,11 @@ export async function prices(db: Db, filter: { set?: string; ids?: string[] }) {
   const out = new Map<string, number>();
   for (const c of small) if (c.trend) out.set(c._id, c.trend);
   for (const c of big) if (c.cm?.trend) out.set(c._id, c.cm.trend);
+  // cartes japonaises : le prix « japonais seul » (TCGplayer JP) l'emporte sur Cardmarket, qui mélange JP / KR / CN
+  const jq: any = filter.set ? { _id: { $regex: `^${filter.set.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-` } } : { _id: { $in: (filter.ids ?? []).filter((i) => i.startsWith('ja.')) } };
+  if (!filter.set || filter.set.startsWith('ja.')) {
+    for (const d of await db.collection<JpPriceDoc>(C.jpprices).find({ ...jq, eur: { $gt: 0 } }, { projection: { eur: 1 } }).toArray()) out.set(d._id, d.eur as number);
+  }
   return out;
 }
 

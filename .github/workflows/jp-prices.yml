@@ -1,0 +1,26 @@
+name: Prix japonais (relance manuelle)
+
+# Relevé des prix « japonais seul » des cartes des classeurs (aussi fait chaque nuit par le scan du marché).
+on:
+  workflow_dispatch:
+
+jobs:
+  jp:
+    runs-on: ubuntu-latest
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - name: Prix des cartes japonaises
+        working-directory: dashboard
+        env:
+          PPT_API_KEY: ${{ secrets.PPT_API_KEY }}
+          JP_CREDITS: ${{ vars.JP_CREDITS || '40' }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsx scripts/jp-prices.ts

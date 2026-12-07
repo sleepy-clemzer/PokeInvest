@@ -195,6 +195,13 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
   const [card, setCard] = useState(null);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
+  // cartes japonaises : prix « japonais seul » relevé chaque nuit pour les cartes des classeurs
+  const [jp, setJp] = useState(null);
+  useEffect(() => {
+    setJp(null);
+    if (!cardId.startsWith('ja.') || backend.mode !== 'api') return;
+    api(`/market?view=jp&id=${encodeURIComponent(cardId)}`).then((r) => r?.eur && setJp(r)).catch(() => {});
+  }, [cardId, backend.mode]);
   const closeRef = useRef(null);
 
   useEffect(() => {
@@ -264,9 +271,16 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
               </div>
 
               <section className="price-box">
-                <div className="price-main">
-                  <span className="stat-label">{t('Cardmarket (tendance)')}</span>
-                  <span className="price-big">{eur(cm?.trend ?? cm?.avg)}</span>
+                {jp && (
+                  <div className="price-main">
+                    <span className="stat-label">{t('Prix japonais')}</span>
+                    <span className="price-big">{eur(jp.eur)}</span>
+                    <span className="muted small">{t('TCGplayer, version japonaise uniquement ({usd})', { usd: usd(jp.usd) })}</span>
+                  </div>
+                )}
+                <div className={jp ? 'price-main price-second' : 'price-main'}>
+                  <span className="stat-label">{jp ? t('Cardmarket (toutes langues asiatiques)') : t('Cardmarket (tendance)')}</span>
+                  <span className={jp ? 'price-mid' : 'price-big'}>{eur(cm?.trend ?? cm?.avg)}</span>
                   {trend && (
                     <span className="price-deltas">
                       <Delta value={variation(trend, 7)} label={t('sur 7 j')} />
@@ -300,7 +314,7 @@ export default function CardModal({ cardId, entry, series: watchSeries, backend,
                     ? <a className="btn btn-discord" href="/api/auth/login">{t('Se connecter pour suivre cette carte')}</a>
                   : <button type="button" className="btn btn-primary" onClick={follow}>{t('Suivre cette carte')}</button>}
               </div>
-              {card.lang === 'ja' && <p className="muted small">{t('🇯🇵 Version japonaise : prix Cardmarket de la carte japonaise, différent de la version française.')}</p>}
+              {card.lang === 'ja' && <p className="muted small">{t('🇯🇵 Version japonaise. Sur Cardmarket, la fiche mélange les versions japonaise, coréenne et chinoise : filtre la langue « japonais » pour comparer.')}</p>}
               {card.lang !== 'ja' && <Grading key={card.id} card={card} raw={cm?.trend ?? cm?.avg ?? null} backend={backend} />}
               {backend.loggedIn && <MyCopy card={card} />}
               {tracked && backend.canWrite && <WatchEditor entry={entry} backend={backend} onDone={onClose} />}
