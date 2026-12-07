@@ -5,6 +5,7 @@ import { HttpError } from './http.js';
 import { copyValue } from '../shared/variants.js';
 import { valueHistory, valueSummary } from '../shared/collection.js';
 import * as repo from './repo.js';
+import { jpKey } from '../shared/jpkey.js';
 
 const MAX_TOGGLE = 500;
 const LIVE_MAX = 40;          // cartes dont on va chercher le prix tout de suite, par ajout
@@ -61,9 +62,17 @@ export async function prices(db: Db, filter: { set?: string; ids?: string[] }) {
   for (const c of small) if (c.trend) out.set(c._id, c.trend);
   for (const c of big) if (c.cm?.trend) out.set(c._id, c.cm.trend);
   // cartes japonaises : le prix « japonais seul » (TCGplayer JP) l'emporte sur Cardmarket, qui mélange JP / KR / CN
-  const jq: any = filter.set ? { _id: { $regex: `^${filter.set.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-` } } : { _id: { $in: (filter.ids ?? []).filter((i) => i.startsWith('ja.')) } };
-  if (!filter.set || filter.set.startsWith('ja.')) {
-    for (const d of await db.collection<JpPriceDoc>(C.jpprices).find({ ...jq, eur: { $gt: 0 } }, { projection: { eur: 1 } }).toArray()) out.set(d._id, d.eur as number);
+  const jaIds = filter.set ? null : (filter.ids ?? []).filter((i) => i.startsWith('ja.'));
+  if (filter.set ? filter.set.startsWith('ja.') : jaIds!.length) {
+    const q: any = filter.set ? { set: filter.set } : { _id: { $in: [...new Set(jaIds!.map(jpKey))] } };
+    const docs = await db.collection<JpPriceDoc>(C.jpprices).find({ ...q, eur: { $gt: 0 } }, { projection: { eur: 1 } }).toArray();
+    const eurOf = new Map(docs.map((d) => [d._id, d.eur as number]));
+    if (jaIds) for (const id of jaIds) { const v = eurOf.get(jpKey(id)); if (v) out.set(id, v); }
+    else for (const [k, v] of eurOf) {
+      // le site numérote « 017 » ou « 17 » selon les sets : on donne les deux écritures
+      const i = k.lastIndexOf('-'); const n = k.slice(i + 1); const head = k.slice(0, i);
+      for (const w of /^\d+$/.test(n) ? [n, n.padStart(2, '0'), n.padStart(3, '0')] : [n]) out.set(`${head}-${w}`, v);
+    }
   }
   return out;
 }
