@@ -15,7 +15,7 @@ export const COLLECTIONS = {
   trades: 'trades', // doubles et cartes recherchées : { _id: "<user>|<carte>|<kind>", user, card, kind, name, image }
   push: 'push', // abonnements aux notifications : { _id: endpoint, user, sub }
   sealed: 'sealed', // produits scellés par extension : prix TCGplayer et annonces eBay par type (ETB, display…)
-  jpprices: 'jpprices', // prix des cartes japonaises seules (PokemonPriceTracker / TCGplayer JP) : { _id: 'ja.…', eur, usd, at }
+  jpprices: 'jpprices', // prix des cartes japonaises seules (TCGplayer JP via TCGCSV) : { _id: 'ja.…', eur, usd, at }
   graded: 'graded', // cote des cartes gradées (PokemonPriceTracker), en cache une semaine : { _id: carte, at, … }
 } as const;
 
@@ -48,7 +48,8 @@ export interface CardDoc {
   updated: string;
 }
 
-export interface JpPriceDoc { _id: string; at: string; usd: number | null; eur: number | null; tcgPlayerId: string | null; setName: string | null }
+/** _id normalisé : « ja.M6a-17 » (numéro sans zéros devant), voir jpKey. */
+export interface JpPriceDoc { _id: string; set?: string; at: string; usd: number | null; eur: number | null; tcgPlayerId: string | null; setName: string | null }
 
 export interface SetCardDoc {
   _id: string;

@@ -1,6 +1,6 @@
 name: Prix japonais (relance manuelle)
 
-# Relevé des prix « japonais seul » des cartes des classeurs (aussi fait chaque nuit par le scan du marché).
+# Relevé des prix « japonais seul » (TCGplayer JP via TCGCSV) de tout le catalogue japonais (aussi fait chaque nuit par le scan du marché).
 on:
   workflow_dispatch:
 
@@ -18,9 +18,6 @@ jobs:
           cache-dependency-path: dashboard/package-lock.json
       - name: Prix des cartes japonaises
         working-directory: dashboard
-        env:
-          PPT_API_KEY: ${{ secrets.PPT_API_KEY }}
-          JP_CREDITS: ${{ vars.JP_CREDITS || '40' }}
         run: |
           npm ci --no-audit --no-fund
           npx tsx scripts/jp-prices.ts
