@@ -36,10 +36,12 @@ async function pptSets(db: Db, f: Fetch, key: string): Promise<Record<string, nu
   const sets: Record<string, number> = {};
   for (let offset = 0; offset < 2000; offset += 200) {
     const j = await getJson(f, `${PPT}/sets?language=japanese&limit=200&offset=${offset}`, key);
-    for (const s of j.data ?? []) { const c = setCode(s.name); if (c && !(c in sets)) sets[c] = s.tcgPlayerNumericId; }
-    if (!j.metadata?.hasMore) break;
+    const page = j.data ?? [];
+    for (const s of page) { const c = setCode(s.name); if (c && !(c in sets)) sets[c] = s.tcgPlayerNumericId; }
+    if (page.length < 200) break;
   }
-  await db.collection(C.meta).updateOne({ _id: 'pptJaSets' } as any, { $set: { sets, at: new Date().toISOString() } }, { upsert: true });
+  console.log(`sets PPT japonais : ${Object.keys(sets).length} codes (ex. ${Object.keys(sets).slice(0, 8).join(', ')})`);
+  if (Object.keys(sets).length) await db.collection(C.meta).updateOne({ _id: 'pptJaSets' } as any, { $set: { sets, at: new Date().toISOString() } }, { upsert: true });
   return sets;
 }
 
@@ -50,10 +52,10 @@ export async function refreshJpPrices(db: Db, f: Fetch, key: string, budget: num
   if (!owned.length) return { cards: 0 };
   const col = db.collection<JpPriceDoc>(C.jpprices);
   const known = new Map((await col.find({ _id: { $in: owned } }).toArray()).map((d) => [d._id, d]));
-  const fresh = (d?: JpPriceDoc) => d?.at && Date.now() - Date.parse(d.at) < REFRESH_DAYS * 864e5;
+  const fresh = (d?: JpPriceDoc) => d?.at && (d.eur != null || d.tcgPlayerId) && Date.now() - Date.parse(d.at) < REFRESH_DAYS * 864e5;
   // jamais relevées d'abord, puis les plus anciennes
   const todo = owned.filter((c) => !fresh(known.get(c))).sort((a, b) => String(known.get(a)?.at ?? '').localeCompare(String(known.get(b)?.at ?? '')));
-  let spent = 0, done = 0, missing = 0;
+  let spent = 0, done = 0, missing = 0, unknownSet = 0;
   let sets: Record<string, number> | null = null;
   for (const id of todo) {
     if (spent >= budget) break;
@@ -68,7 +70,8 @@ export async function refreshJpPrices(db: Db, f: Fetch, key: string, budget: num
       } else {
         if (!sets) { sets = await pptSets(db, f, key); spent += 1; }
         const setId = sets[code];
-        if (setId) {
+        if (!setId) { console.log(`set PPT introuvable pour ${id} (code « ${code} »)`); unknownSet++; continue; }
+        {
           for (const q of [...new Set([local, numKey(local)])]) {
             const j = await getJson(f, `${PPT}/cards?language=japanese&setId=${setId}&search=${encodeURIComponent(q)}&limit=3`, key); spent += 3;
             card = (j.data ?? []).find((c: any) => numKey(c.cardNumber) === numKey(local)) ?? null;
@@ -89,7 +92,7 @@ export async function refreshJpPrices(db: Db, f: Fetch, key: string, budget: num
       if (e.status === 429 || e.status === 401 || e.status === 403) break;
     }
   }
-  return { owned: owned.length, refreshed: done, notFound: missing, credits: spent };
+  return { owned: owned.length, refreshed: done, notFound: missing, unknownSet, credits: spent };
 }
 
 if (process.argv[1]?.endsWith('jp-prices.ts')) {
