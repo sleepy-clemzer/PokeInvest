@@ -30,9 +30,9 @@ export function usdOf(card: any): number | null {
   return null;
 }
 
-async function pptSets(db: Db, f: Fetch, key: string): Promise<Record<string, number>> {
+async function pptSets(db: Db, f: Fetch, key: string, force = false): Promise<Record<string, number>> {
   const meta: any = await db.collection(C.meta).findOne({ _id: 'pptJaSets' } as any);
-  if (meta?.at && Date.now() - Date.parse(meta.at) < SETS_DAYS * 864e5) return meta.sets;
+  if (!force && meta?.at && Date.now() - Date.parse(meta.at) < SETS_DAYS * 864e5) return meta.sets;
   const sets: Record<string, number> = {};
   for (let offset = 0; offset < 2000; offset += 200) {
     const j = await getJson(f, `${PPT}/sets?language=japanese&limit=200&offset=${offset}`, key);
@@ -56,7 +56,7 @@ export async function refreshJpPrices(db: Db, f: Fetch, key: string, budget: num
   // jamais relevées d'abord, puis les plus anciennes
   const todo = owned.filter((c) => !fresh(known.get(c))).sort((a, b) => String(known.get(a)?.at ?? '').localeCompare(String(known.get(b)?.at ?? '')));
   let spent = 0, done = 0, missing = 0, unknownSet = 0;
-  let sets: Record<string, number> | null = null;
+  let sets: Record<string, number> | null = null; let refetched = false;
   for (const id of todo) {
     if (spent >= budget) break;
     const raw = id.slice(3); const cut = raw.lastIndexOf('-');
@@ -69,6 +69,7 @@ export async function refreshJpPrices(db: Db, f: Fetch, key: string, budget: num
         card = j.data?.[0] ?? null;
       } else {
         if (!sets) { sets = await pptSets(db, f, key); spent += 1; }
+        if (!(code in sets) && !refetched) { sets = await pptSets(db, f, key, true); spent += 1; refetched = true; }
         const setId = sets[code];
         if (!setId) { console.log(`set PPT introuvable pour ${id} (code « ${code} »)`); unknownSet++; continue; }
         {
