@@ -959,6 +959,11 @@ export const EN = {
   "TCGplayer, version japonaise uniquement ({usd})": "TCGplayer, Japanese version only ({usd})",
   "Cardmarket (toutes langues asiatiques)": "Cardmarket (all Asian languages)",
   "🇯🇵 Version japonaise. Sur Cardmarket, la fiche mélange les versions japonaise, coréenne et chinoise : filtre la langue « japonais » pour comparer.": "🇯🇵 Japanese version. On Cardmarket the product mixes Japanese, Korean and Chinese copies: filter on “Japanese” to compare.",
+  "Ma cote": "My price",
+  "Pas de prix récent pour cette carte : saisis ta cote (€), elle comptera dans la valeur de ton classeur.": "No recent price for this card: enter your own (€), it will count in your binder value.",
+  "Le prix relevé ne te convient pas ? Saisis ta cote (€) : elle remplace le prix automatique dans ton classeur.": "Not happy with the collected price? Enter your own (€): it replaces the automatic price in your binder.",
+  "Enregistrer ma cote": "Save my price",
+  "Revenir au prix automatique": "Back to the automatic price",
 };
 
 export const ES = {
@@ -1706,4 +1711,9 @@ export const ES = {
   "TCGplayer, version japonaise uniquement ({usd})": "TCGplayer, solo versión japonesa ({usd})",
   "Cardmarket (toutes langues asiatiques)": "Cardmarket (todos los idiomas asiáticos)",
   "🇯🇵 Version japonaise. Sur Cardmarket, la fiche mélange les versions japonaise, coréenne et chinoise : filtre la langue « japonais » pour comparer.": "🇯🇵 Versión japonesa. En Cardmarket la ficha mezcla las versiones japonesa, coreana y china: filtra por «japonés» para comparar.",
+  "Ma cote": "Mi precio",
+  "Pas de prix récent pour cette carte : saisis ta cote (€), elle comptera dans la valeur de ton classeur.": "No hay precio reciente para esta carta: introduce el tuyo (€), contará en el valor de tu carpeta.",
+  "Le prix relevé ne te convient pas ? Saisis ta cote (€) : elle remplace le prix automatique dans ton classeur.": "¿No te convence el precio? Introduce el tuyo (€): sustituye al precio automático en tu carpeta.",
+  "Enregistrer ma cote": "Guardar mi precio",
+  "Revenir au prix automatique": "Volver al precio automático",
 };
