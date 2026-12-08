@@ -1,6 +1,6 @@
 // Page « Scellé » : benchmark des prix des boosters, ETB, displays, UPC… par extension, sur plusieurs sources.
 import { useEffect, useMemo, useState } from 'react';
-import { api } from './api.js';
+import { api, trainerApi } from './api.js';
 import { SEALED_TYPES, bestPrice, productLinks, storeLinks } from '../shared/sealed.js';
 import { listSets } from './tcgdex.js';
 import { setLogos } from '../shared/images.js';
@@ -13,7 +13,19 @@ const rank = (type) => SEALED_TYPES.indexOf(type);
 const priced = (r) => r.tcgplayer != null || r.ebay?.all || r.ebay?.fr || r.ebay?.en;
 /** Lignes d'une extension : seulement les produits dont on connaît au moins un prix, dans l'ordre habituel. */
 const pricedRows = (rows) => rows.filter(priced).sort((a, b) => rank(a.type) - rank(b.type));
-const SOURCE = { tcgplayer: 'TCGplayer', 'ebay-fr': 'eBay VF', 'ebay-en': 'eBay VA' };
+const SOURCE = { tcgplayer: 'TCGplayer', 'ebay-fr': 'eBay VF', 'ebay-en': 'eBay VA', ebay: 'eBay' };
+const ownKey = (set, type) => `${set}|${type}`;
+
+/** − n + : nombre d'exemplaires possédés. */
+function Stepper({ qty, onChange, busy }) {
+  return (
+    <span className="stepper">
+      <button type="button" className="btn btn-sm" disabled={busy || !qty} onClick={() => onChange(qty - 1)} aria-label={t('Un de moins')}>−</button>
+      <span className="stepper-n">{qty}</span>
+      <button type="button" className="btn btn-sm" disabled={busy} onClick={() => onChange(qty + 1)} aria-label={t('Un de plus')}>+</button>
+    </span>
+  );
+}
 
 function Price({ value, best, count, title }) {
   if (value == null) return <span className="muted">–</span>;
@@ -25,7 +37,7 @@ function Price({ value, best, count, title }) {
 }
 
 /** Une ligne : un type de produit d'une extension, le meilleur prix et le détail des sources. */
-function Row({ row, set, label, cols }) {
+function Row({ row, set, label, cols, own }) {
   const best = bestPrice(row);
   const product = row.products?.[0];
   const links = productLinks(set.names, row.type);
@@ -57,6 +69,7 @@ function Row({ row, set, label, cols }) {
                title={row.ebay?.en ? t('Médiane : {m}', { m: eur(row.ebay.en.median) }) : undefined} /></td>
         </>
       )}
+      {own && <td data-label={t('Ma collection')}><Stepper qty={own.qty(set.id, row.type)} busy={own.busy} onChange={(q) => own.set(set.id, row.type, q)} /></td>}
       <td data-label={t('Acheter')}><span className="sealed-buy">
         {row.ebay?.cheapest?.[0] && <a className="chip-link hot" href={row.ebay.cheapest[0].url} target="_blank" rel="noreferrer" title={row.ebay.cheapest[0].title}>{t('Annonce à {p}', { p: eur(row.ebay.cheapest[0].price) })}</a>}
         {links.map(([name, url]) => <a key={name} className="chip-link" href={url} target="_blank" rel="noreferrer">{name}</a>)}
@@ -65,7 +78,7 @@ function Row({ row, set, label, cols }) {
   );
 }
 
-function Table({ rows, cols }) {
+function Table({ rows, cols, own }) {
   return (
     <div className="sealed-table-wrap">
       <table className="sealed-table">
@@ -76,6 +89,7 @@ function Table({ rows, cols }) {
             {cols.tcgplayer && <th scope="col" title={t('sealed.tcgplayer.help')}>TCGplayer</th>}
             {cols.ebay && <th scope="col" title={t('sealed.ebay.help')}>{t('eBay VF')}</th>}
             {cols.ebay && <th scope="col" title={t('sealed.ebay.help')}>{t('eBay VA')}</th>}
+            {own && <th scope="col">{t('Ma collection')}</th>}
             <th scope="col">{t('Acheter')}</th>
           </tr>
         </thead>
@@ -101,7 +115,7 @@ function Stores({ name }) {
   );
 }
 
-export default function SealedView({ mode }) {
+export default function SealedView({ mode, backend }) {
   useLang();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -122,6 +136,16 @@ export default function SealedView({ mode }) {
       .catch(setError);
   }, [mode]);
 
+  // scellé du dresseur connecté : « j'en ai » directement depuis le tableau
+  const [mine, setMine] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (backend?.loggedIn) trainerApi.sealed().then(setMine).catch(() => {}); }, [backend?.loggedIn]);
+  const own = mine && {
+    busy,
+    qty: (set, type) => mine.items.find((i) => i.set === set && i.type === type)?.qty ?? 0,
+    set: async (set, type, qty) => { setBusy(true); try { setMine(await trainerApi.setSealed({ set, type, qty })); } finally { setBusy(false); } },
+  };
+
   const set = data?.sets.find((s) => s.id === setId);
   const types = useMemo(() => {
     const all = new Set((data?.sets ?? []).flatMap((s) => s.rows.filter(priced).map((r) => r.type)));
@@ -136,6 +160,8 @@ export default function SealedView({ mode }) {
     <section className="sealed">
       <h2>{t('Produits scellés')}</h2>
       <p className="muted">{t('sealed.intro')}</p>
+      {mine?.qty > 0 && <p className="small">{t('Ton scellé : {n} produit(s), {v} au prix du jour (détail dans « Mon classeur »).', { n: mine.qty, v: eur(mine.value) })}</p>}
+      {backend?.loggedIn && !mine?.qty && <p className="small muted">{t('Connecté : utilise + dans la colonne « Ma collection » pour ajouter tes ETB, displays, boosters… à ton classeur.')}</p>}
       {empty && <p className="card-box small">{t('sealed.empty')}</p>}
       {data.sets.length > 0 && (
         <>
@@ -160,7 +186,7 @@ export default function SealedView({ mode }) {
                 <>
                   <h3>{setName(set)}{set.releaseDate && <small className="muted"> · {t('sortie le {d}', { d: fmtDate(set.releaseDate) })}</small>}</h3>
                   {pricedRows(set.rows).length
-                    ? <Table cols={columns(pricedRows(set.rows))} rows={pricedRows(set.rows).map((r) => <Row key={r.type} row={r} set={set} label={typeLabel(r.type)} cols={columns(pricedRows(set.rows))} />)} />
+                    ? <Table own={own} cols={columns(pricedRows(set.rows))} rows={pricedRows(set.rows).map((r) => <Row key={r.type} row={r} set={set} label={typeLabel(r.type)} cols={columns(pricedRows(set.rows))} own={own} />)} />
                     : <p className="card-box small muted">{t('Pas encore de prix relevés pour cette extension : regarde directement en boutique.')}</p>}
                   <Stores name={setName(set)} />
                   {set.tcgplayerAt && set.ebayAt && <p className="small muted">{t('sealed.dates', { tp: fmtDate(set.tcgplayerAt), eb: fmtDate(set.ebayAt) })}</p>}
@@ -181,7 +207,7 @@ export default function SealedView({ mode }) {
                 const list = data.sets.map((s) => ({ s, row: s.rows.find((r) => r.type === type && priced(r)) })).filter((x) => x.row);
                 const cols = columns(list.map((x) => x.row));
                 return list.length
-                  ? <Table cols={cols} rows={list.map(({ s, row }) => <Row key={s.id} row={row} set={s} label={setName(s)} cols={cols} />)} />
+                  ? <Table own={own} cols={cols} rows={list.map(({ s, row }) => <Row key={s.id} row={row} set={s} label={setName(s)} cols={cols} own={own} />)} />
                   : <p className="card-box small muted">{t('Pas encore de prix relevés pour ce produit.')}</p>;
               })()}
             </>
@@ -189,6 +215,64 @@ export default function SealedView({ mode }) {
         </>
       )}
       {!empty && <p className="small muted">{t('sealed.footer', { d: data.at ? fmtDate(data.at) : '–' })}</p>}
+    </section>
+  );
+}
+
+/** « Mon scellé » dans le classeur : produits possédés, valeur du jour, prix d'achat et cote personnelle. */
+export function MySealed() {
+  useLang();
+  const [data, setData] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  useEffect(() => { trainerApi.sealed().then(setData).catch(setError); }, []);
+  const save = async (it, patch) => {
+    setBusy(true); setError(null);
+    try { setData(await trainerApi.setSealed({ set: it.set, type: it.type, qty: it.qty, buy: it.buy, price: it.price, ...patch })); }
+    catch (e) { setError(e); } finally { setBusy(false); }
+  };
+  const num = (v) => (v === '' || v == null ? null : Number(String(v).replace(',', '.')));
+  if (!data) return null;
+  return (
+    <section className="my-sealed">
+      <h3>{t('Mon scellé')}</h3>
+      {!data.items.length ? (
+        <p className="muted small">{t('Aucun produit scellé pour l’instant. Dans l’onglet « Scellé », clique sur + pour ajouter tes ETB, displays, boosters, UPC…')}</p>
+      ) : (
+        <>
+          <p className="small">
+            {t('{n} produit(s) · valeur du jour {v}', { n: data.qty, v: eur(data.value) })}
+            {data.buy > 0 && <> · {t('payé {b}', { b: eur(data.buy) })} · <b className={data.value - data.buy >= 0 ? 'up' : 'down'}>{data.value - data.buy >= 0 ? '+' : ''}{eur(data.value - data.buy)}</b></>}
+          </p>
+          <div className="sealed-table-wrap">
+            <table className="sealed-table">
+              <thead><tr>
+                <th scope="col">{t('Produit')}</th><th scope="col">{t('Quantité')}</th><th scope="col">{t('Prix du jour')}</th>
+                <th scope="col">{t('Ma cote')}</th><th scope="col">{t("Prix d'achat")}</th><th scope="col">{t('Total')}</th>
+              </tr></thead>
+              <tbody>
+                {data.items.map((it) => (
+                  <tr key={ownKey(it.set, it.type)}>
+                    <th scope="row"><span className="sealed-product">
+                      {it.image ? <img src={it.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <Img src={setLogos({ id: it.set, logo: it.logo })} alt="" className="sealed-mini-logo" />}
+                      <span>{typeLabel(it.type)}<small className="muted"> · {setName(it)}</small></span>
+                    </span></th>
+                    <td data-label={t('Quantité')}><Stepper qty={it.qty} busy={busy} onChange={(q) => save(it, { qty: q })} /></td>
+                    <td data-label={t('Prix du jour')}>{it.market ? <span className="sealed-best">{eur(it.market.eur)}<small>{SOURCE[it.market.source]}{it.market.count ? ` · ${t('médiane de {n} ann.', { n: it.market.count })}` : ''}</small></span> : <span className="muted">–</span>}</td>
+                    <td data-label={t('Ma cote')}><input className="input input-sm" type="number" min="0" step="any" inputMode="decimal" defaultValue={it.price ?? ''} placeholder="—"
+                      onBlur={(e) => num(e.target.value) !== it.price && save(it, { price: num(e.target.value) })} /></td>
+                    <td data-label={t("Prix d'achat")}><input className="input input-sm" type="number" min="0" step="any" inputMode="decimal" defaultValue={it.buy ?? ''} placeholder="—"
+                      onBlur={(e) => num(e.target.value) !== it.buy && save(it, { buy: num(e.target.value) })} /></td>
+                    <td data-label={t('Total')}><b>{it.value != null ? eur(it.value) : '–'}</b></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted">{t('Valeur : médiane des annonces eBay du jour (VF en priorité), sinon prix TCGplayer ; ta cote la remplace. Prix d’achat et cote : à l’unité.')}</p>
+        </>
+      )}
+      {error && <p className="hint error">{t('Échec : {e}', { e: error.message })}</p>}
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { HttpError, handler, jsonBody, param, send } from '../../server/http.js'
 import { requireUser } from '../../server/auth.js';
 import { history, ofCards, ofSet, setCopy, summary, toggle } from '../../server/binder.js';
 import { graded } from '../../server/graded.js';
+import { sealedList, setSealed } from '../../server/sealedOwned.js';
 import { cardStatus, profile, pushKey, saveSettings, setPush, setTrade, trades } from '../../server/trainer.js';
 
 /**
@@ -15,6 +16,8 @@ import { cardStatus, profile, pushKey, saveSettings, setPush, setTrade, trades }
  *   GET  card          → ?id=sv03.5-199 : possédée (version, cote), en double, recherchée
  *   POST copy          → { card, variant, priceAuto, price } : version possédée et cote
  *   GET  graded      → ?id=base1-4 : cote PSA 10 / PSA 9 (eBay via PokemonPriceTracker), en cache une semaine
+ *   GET  sealed        → mon scellé (ETB, displays…) : quantités et valeur du jour
+ *   POST sealed        → { set, type, qty, buy?, price? } (qty 0 = retirer)
  *   GET  trades        → mes doubles, mes recherches, échanges possibles
  *   POST trade         → { card, kind: double|wanted, on, name, image }
  *   GET  profile       → ?id=discord:… : profil public (badges, classeur, quiz)
@@ -34,6 +37,7 @@ export default handler({
     if (action === 'card') return send(res, 200, await cardStatus(db, user, String(param(req, 'id') ?? '')));
     if (action === 'graded') return send(res, 200, await graded(db, String(param(req, 'id') ?? '')));
     if (action === 'trades') return send(res, 200, await trades(db, user));
+    if (action === 'sealed') return send(res, 200, await sealedList(db, user));
     if (action === 'profile') return send(res, 200, await profile(db, user, String(param(req, 'id') || user)));
     throw new HttpError(404, 'action inconnue');
   },
@@ -48,6 +52,7 @@ export default handler({
     if (action === 'copy') return send(res, 200, await setCopy(db, user, body));
     if (action === 'settings') return send(res, 200, await saveSettings(db, user, body));
     if (action === 'push') return send(res, 200, await setPush(db, user, body));
+    if (action === 'sealed') return send(res, 200, await setSealed(db, user, body));
     throw new HttpError(404, 'action inconnue');
   },
 });

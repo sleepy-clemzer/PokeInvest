@@ -213,7 +213,7 @@ export default function App() {
         {!query && tab === 'focus' && mode && <FocusView backend={backend} onOpen={setCardId} />}
         {!query && tab === 'calendar' && mode && <CalendarView backend={backend} onOpenSet={showSet} />}
         {!query && tab === 'invest' && mode && <InvestView trackedIds={tracked} onOpen={setCardId} backend={backend} />}
-        {!query && tab === 'sealed' && mode && <SealedView mode={mode} />}
+        {!query && tab === 'sealed' && mode && <SealedView mode={mode} backend={backend} />}
         {!query && tab === 'quiz' && mode && <QuizView mode={mode} backend={backend} onOpen={setCardId} onProfile={setProfileId}
                                                        initialGame={startParams.get('tab') === 'quiz' ? startParams.get('game') : null} />}
         {!query && tab === 'trades' && mode && <TradesView backend={backend} onOpen={setCardId} onProfile={setProfileId} />}

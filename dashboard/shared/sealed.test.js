@@ -72,3 +72,11 @@ test('meilleur prix', () => {
   assert.deepEqual(bestPrice({ tcgplayer: 55, ebay: { fr: { low: 59 }, en: { low: 52 } } }), { source: 'ebay-en', price: 52 });
   assert.equal(bestPrice({}), null);
 });
+
+test('valeur du scellé possédé : médiane eBay VF, puis VA, puis TCGplayer', async () => {
+  const { sealedValue } = await import('./sealed.js');
+  assert.deepEqual(sealedValue({ tcgplayer: 70, ebay: { fr: { low: 80, median: 92, count: 21 } } }), { eur: 92, source: 'ebay-fr', count: 21 });
+  assert.equal(sealedValue({ tcgplayer: 70, ebay: { fr: { low: 80, median: 92, count: 1 }, en: { low: 60, median: 75, count: 4 } } }).source, 'ebay-en');
+  assert.deepEqual(sealedValue({ tcgplayer: 70, ebay: null }), { eur: 70, source: 'tcgplayer' });
+  assert.equal(sealedValue({ tcgplayer: null, ebay: null }), null);
+});
