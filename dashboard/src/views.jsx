@@ -7,6 +7,7 @@ import { binderApi } from './api.js';
 import { copyValue } from '../shared/variants.js';
 import { findSet } from '../shared/pullrates.js';
 import CollectionValue from './CollectionValue.jsx';
+import { MySealed } from './SealedView.jsx';
 import { celebrate } from './fx.js';
 import { regionOf, useRegion } from './region.js';
 
@@ -348,6 +349,7 @@ export function BinderView({ backend, onOpenSet, onOpen }) {
         <div className="stat"><span className="stat-label">{t('Extensions complètes')}</span><span className="stat-value">{fmtInt(complete)}</span></div>
       </div>
       {data.cards > 0 && <CollectionValue onOpen={onOpen} />}
+      <MySealed />
       {data.cards > data.priced && <p className="muted small">{t('Valeur calculée sur {n} carte(s) au prix connu ; les autres valent en général moins de 10 €.', { n: fmtInt(data.priced) })}</p>}
       {started.length === 0 ? (
         <p className="dialog">{t('Ton classeur est vide ! Ouvre une extension dans « Collections » et clique sur « Cocher mes cartes ».')}</p>

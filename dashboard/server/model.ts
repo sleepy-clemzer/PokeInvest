@@ -15,12 +15,19 @@ export const COLLECTIONS = {
   trades: 'trades', // doubles et cartes recherchées : { _id: "<user>|<carte>|<kind>", user, card, kind, name, image }
   push: 'push', // abonnements aux notifications : { _id: endpoint, user, sub }
   sealed: 'sealed', // produits scellés par extension : prix TCGplayer et annonces eBay par type (ETB, display…)
+  sealedowned: 'sealedowned', // scellé possédé par chaque dresseur : { _id: 'user|set|type', qty, buy, price }
   jpprices: 'jpprices', // prix des cartes japonaises seules (TCGplayer JP via TCGCSV) : { _id: 'ja.…', eur, usd, at }
   graded: 'graded', // cote des cartes gradées (PokemonPriceTracker), en cache une semaine : { _id: carte, at, … }
 } as const;
 
 export interface TradeDoc { _id: string; user: string; card: string; kind: 'double' | 'wanted'; name: string; image?: string | null; addedAt: string }
 export interface PushDoc { _id: string; user: string; sub: { endpoint: string; keys: { p256dh: string; auth: string } }; createdAt: string }
+
+export interface SealedOwnedDoc {
+  _id: string; user: string; set: string; type: string; qty: number; addedAt: string;
+  buy?: number | null;   // prix d'achat unitaire (facultatif)
+  price?: number | null; // cote saisie par le dresseur, prioritaire sur eBay / TCGplayer
+}
 
 export interface OwnedDoc {
   _id: string; user: string; card: string; set: string; addedAt: string;

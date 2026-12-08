@@ -59,6 +59,8 @@ export const trainerApi = {
   trade: (body) => api('/trainer/trade', { method: 'POST', body }),
   copy: (body) => api('/trainer/copy', { method: 'POST', body }),
   graded: (id) => api(`/trainer/graded?id=${encodeURIComponent(id)}`),
+  sealed: () => api('/trainer/sealed'),
+  setSealed: (body) => api('/trainer/sealed', { method: 'POST', body }),
   trades: () => api('/trainer/trades'),
   profile: (id) => api(`/trainer/profile${id ? `?id=${encodeURIComponent(id)}` : ''}`),
   settings: (body) => api('/trainer/settings', { method: 'POST', body }),

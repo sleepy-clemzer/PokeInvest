@@ -42,6 +42,7 @@ declare module '*/shared/sealed.js' {
   export function productType(name: string): string | null;
   export function groupListings(items: { title: string; price: number; url: string }[]): Record<string, Group>;
   export function setKey(name: string): string;
+  export function sealedValue(row: { tcgplayer: number | null; ebay: Partial<Group> | null }): { eur: number; source: string; count?: number } | null;
 }
 declare module '*/shared/collection.js' {
   export function valueHistory(a: { owned: { card: string; addedAt?: string; price?: number | null; priceAuto?: number | null }[];

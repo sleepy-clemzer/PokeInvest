@@ -1155,3 +1155,12 @@ body:has(.region-scene) main.page > footer { position: relative; padding: 10px 1
 /* fiche carte japonaise : prix japonais en premier, Cardmarket en second */
 .price-second { margin-top: 10px; opacity: .85; }
 .price-mid { font-size: 1.25rem; font-weight: 700; }
+
+/* scellé possédé */
+.stepper { display: inline-flex; align-items: center; gap: 6px; }
+.stepper .btn-sm { min-width: 30px; padding: 2px 8px; }
+.stepper-n { min-width: 1.5em; text-align: center; font-weight: 700; }
+.my-sealed { margin: 18px 0; }
+.input-sm { max-width: 110px; padding: 4px 8px; }
+.sealed-mini-logo { width: 54px; height: 30px; object-fit: contain; }
+.my-sealed .up { color: var(--good, #3fb96b); } .my-sealed .down { color: var(--bad, #e2342c); }

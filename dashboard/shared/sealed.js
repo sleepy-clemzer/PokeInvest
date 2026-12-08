@@ -142,3 +142,14 @@ export function bestPrice(row) {
   const [source, price] = c.sort((a, b) => a[1] - b[1])[0];
   return { source, price };
 }
+
+/** Valeur d'un produit pour une collection : médiane des annonces eBay (VF, puis VA, puis toutes), sinon TCGplayer.
+ *  La médiane plutôt que le prix le plus bas : une annonce isolée bradée ou fantaisiste ne fait pas la valeur. */
+export function sealedValue(row) {
+  for (const [source, g] of [['ebay-fr', row?.ebay?.fr], ['ebay-en', row?.ebay?.en], ['ebay', row?.ebay?.all]]) {
+    if (g?.median > 0 && (g.count ?? 0) >= 2) return { eur: g.median, source, count: g.count };
+  }
+  if (row?.tcgplayer > 0) return { eur: row.tcgplayer, source: 'tcgplayer' };
+  for (const [source, g] of [['ebay-fr', row?.ebay?.fr], ['ebay-en', row?.ebay?.en]]) if (g?.median > 0) return { eur: g.median, source, count: g.count };
+  return null;
+}
