@@ -50,3 +50,8 @@ declare module '*/shared/collection.js' {
     { points: { date: string; value: number; cards: number }[]; cards: { card: string; addedAt: string; then: number | null; now: number | null; gain: number | null }[]; start: string | null };
   export function valueSummary(r: any, days?: number): { value: number; gain: number; invested: number; change: number; changePct: number | null };
 }
+
+declare module '*/shared/jpname.js' {
+  export function enName(product: string): string;
+  export function translateJa(en: string | null | undefined, lang: string): string | null;
+}

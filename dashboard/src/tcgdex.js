@@ -3,6 +3,20 @@
 import { getLang } from './i18n.js';
 import { JP_SETS, isJa, jaId, jaRaw, jpExtraCard, jpExtraSet, jpSet } from '../shared/japan.js';
 import { POKEMON, allNames, nameIn, pokemonById } from '../shared/pokedex.js';
+import { numKey } from '../shared/jpkey.js';
+import { translateJa } from '../shared/jpname.js';
+
+// noms anglais (TCGplayer) des cartes d'un set japonais, servis par notre API ; rien si le site tourne sans API
+const NAMES = new Map();
+function jaNames(setId) {
+  if (!NAMES.has(setId)) {
+    NAMES.set(setId, fetch(`/api/market?view=jp-names&set=${encodeURIComponent(setId)}`)
+      .then((r) => (r.ok ? r.json() : null)).then((j) => j?.names ?? {}).catch(() => ({})));
+  }
+  return NAMES.get(setId);
+}
+/** Nom traduit d'une carte japonaise (« ja.M6a-142 » → « Lugia »), ou null. */
+const jaLocal = (names, id) => translateJa(names[numKey(id.slice(id.lastIndexOf('-') + 1))], getLang());
 
 // Racine de l'API sans la langue (VITE_TCGDEX_API peut encore finir par /en : on l'enlève).
 export const API_ROOT = (import.meta.env?.VITE_TCGDEX_API || 'https://api.tcgdex.net/v2').replace(/\/(en|fr|es)?\/?$/, '');
@@ -113,7 +127,14 @@ export async function getSet(id) {
   if (isJa(id)) {
     const set = (await get(`/sets/${encodeURIComponent(jaRaw(id))}`, 'ja')) || jpExtraSet(jaRaw(id));
     if (!set) return null;
-    return { ...set, ...jpSet(id), cards: (set.cards || []).map((c) => ({ ...c, id: jaId(c.id) })) };
+    const names = await jaNames(jaId(set.id ?? jaRaw(id)));
+    return {
+      ...set, ...jpSet(id),
+      cards: (set.cards || []).map((c) => {
+        const cid = jaId(c.id); const local = jaLocal(names, cid);
+        return { ...c, id: cid, nameJa: c.name, nameLocal: local, name: local || c.name };
+      }),
+    };
   }
   const [local, en] = await both(`/sets/${encodeURIComponent(id)}`);
   if (!local || !en) return local || en;
@@ -126,7 +147,12 @@ export async function getSet(id) {
 
 /** Fiche complète d'une carte ; les prix viennent de la version anglaise si la traduction n'en a pas. */
 export async function getCard(id) {
-  if (isJa(id)) return jaCard((await get(`/cards/${encodeURIComponent(jaRaw(id))}`, 'ja')) || jpExtraCard(jaRaw(id)));
+  if (isJa(id)) {
+    const [c, names] = await Promise.all([get(`/cards/${encodeURIComponent(jaRaw(id))}`, 'ja'), jaNames(id.slice(0, id.lastIndexOf('-')))]);
+    const card = jaCard(c || jpExtraCard(jaRaw(id)));
+    const local = card && jaLocal(names, card.id);
+    return local ? { ...card, nameLocal: local, name: `${local} · ${card.nameJa}` } : card;
+  }
   const [local, en] = await both(`/cards/${encodeURIComponent(id)}`);
   if (!local) return en;
   return {

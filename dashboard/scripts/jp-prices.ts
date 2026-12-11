@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { COLLECTIONS as C, type JpPriceDoc } from '../server/model.js';
 import * as repo from '../server/repo.js';
 import { jpKey, numKey } from '../shared/jpkey.js';
+import { enName } from '../shared/jpname.js';
 
 const JP: { sets: { id: string }[] } = createRequire(import.meta.url)('../shared/jp-sets.json');
 const BASE = process.env.TCGCSV || 'https://tcgcsv.com/tcgplayer/85';   // 85 = Pokémon Japan chez TCGplayer
@@ -65,13 +66,13 @@ export async function refreshJpPrices(db: Db, f: Fetch, pause = PAUSE) {
       for (const p of prices) byProduct.set(p.productId, [...(byProduct.get(p.productId) ?? []), p]);
       const ops = [];
       for (const [num, p] of cardsOf(products)) {
+        // nom anglais toujours gardé (traduction des cartes japonaises), prix quand il existe
         const usd = usdOf(byProduct.get(p.productId) ?? []);
-        if (usd == null) continue;
-        const doc: Omit<JpPriceDoc, '_id'> = { set: `ja.${s.id}`, at, usd, eur: Math.round(usd * usdEur * 100) / 100, tcgPlayerId: String(p.productId), setName: g.name };
+        const doc: Omit<JpPriceDoc, '_id'> = { set: `ja.${s.id}`, at, usd, eur: usd != null ? Math.round(usd * usdEur * 100) / 100 : null, tcgPlayerId: String(p.productId), setName: g.name, en: enName(p.name) };
         ops.push({ updateOne: { filter: { _id: `ja.${s.id}-${num}` }, update: { $set: doc }, upsert: true } });
       }
       if (ops.length) await db.collection<JpPriceDoc>(C.jpprices).bulkWrite(ops as any, { ordered: false });
-      sets++; cards += ops.length;
+      sets++; cards += ops.filter((o: any) => o.updateOne.update.$set.eur != null).length;
     } catch (e: any) { console.error(`TCGCSV ${s.id} :`, e.message); }
   }
   return { sets, cards, sansCorrespondance: missing.length, exemples: missing.slice(0, 10) };
