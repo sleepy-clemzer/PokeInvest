@@ -56,7 +56,7 @@ export interface CardDoc {
 }
 
 /** _id normalisé : « ja.M6a-17 » (numéro sans zéros devant), voir jpKey. */
-export interface JpPriceDoc { _id: string; set?: string; at: string; usd: number | null; eur: number | null; tcgPlayerId: string | null; setName: string | null }
+export interface JpPriceDoc { _id: string; set?: string; at: string; usd: number | null; eur: number | null; tcgPlayerId: string | null; setName: string | null; en?: string | null }
 
 export interface SetCardDoc {
   _id: string;

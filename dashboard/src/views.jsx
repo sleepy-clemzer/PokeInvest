@@ -150,7 +150,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
   const cards = useMemo(() => {
     const list = set?.cards || [];
     const q = filter.toLowerCase().trim();
-    return q ? list.filter((c) => c.name.toLowerCase().includes(q) || c.localId === q) : list;
+    return q ? list.filter((c) => c.name.toLowerCase().includes(q) || (c.nameJa ?? '').includes(q) || c.localId === q) : list;
   }, [set, filter]);
 
   return (
@@ -193,7 +193,7 @@ export function SetView({ setId, trackedIds, onBack, onOpen, onShowPulls, backen
           </div>
           <div className="tiles">
             {cards.filter((c) => show === 'all' || !binder.data || (show === 'owned') === binder.data.owned.has(c.id)).map((c) => (
-              <CardTile key={c.id} image={cardImages(c.id, c.image ?? null)} name={c.name} sub={t('n° {n}', { n: c.localId })}
+              <CardTile key={c.id} image={cardImages(c.id, c.image ?? null)} name={c.name} sub={c.nameLocal && c.nameJa ? `${t('n° {n}', { n: c.localId })} · ${c.nameJa}` : t('n° {n}', { n: c.localId })}
                         tracked={trackedIds.has(c.id)} owned={binder.data?.owned.has(c.id)} picking={picking}
                         missing={Boolean(binder.data) && !binder.data.owned.has(c.id)}
                         edition={binder.data?.owned.has(c.id) ? binder.data.copies?.[c.id] : null}
